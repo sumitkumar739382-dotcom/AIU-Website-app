@@ -3,6 +3,25 @@
   "installCommand": "",
   "buildCommand": "",
   "outputDirectory": ".",
+  "redirects": [
+    { "source": "/admin", "destination": "/#/admin", "permanent": false },
+    { "source": "/staff-login", "destination": "/#/admin", "permanent": false },
+    { "source": "/events", "destination": "/#/events", "permanent": false },
+    { "source": "/events/:id", "destination": "/#/events/:id", "permanent": false },
+    { "source": "/venues", "destination": "/#/venues", "permanent": false },
+    { "source": "/venues/:id", "destination": "/#/venues/:id", "permanent": false },
+    { "source": "/notices", "destination": "/#/notices", "permanent": false },
+    { "source": "/notices/:id", "destination": "/#/notices/:id", "permanent": false },
+    { "source": "/gallery", "destination": "/#/gallery", "permanent": false },
+    { "source": "/lost-found", "destination": "/#/lost-found", "permanent": false },
+    { "source": "/accommodation", "destination": "/#/accommodation", "permanent": false },
+    { "source": "/help", "destination": "/#/help", "permanent": false },
+    { "source": "/messages", "destination": "/#/messages", "permanent": false },
+    { "source": "/committee", "destination": "/#/committee", "permanent": false },
+    { "source": "/rules-info", "destination": "/#/rules-info", "permanent": false },
+    { "source": "/about", "destination": "/#/about", "permanent": false },
+    { "source": "/settings", "destination": "/#/settings", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)",
