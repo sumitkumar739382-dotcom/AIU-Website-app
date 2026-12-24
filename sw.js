@@ -1,5 +1,5 @@
 /* Service Worker for Kashi Yuva Mahotsav 2027 — Offline-first static PWA */
-const SHELL_CACHE = 'kym-2027-v3';
+const SHELL_CACHE = 'kym-2027-v4';
 const DATA_CACHE = 'kym-2027-data-v1';
 const IMG_CACHE = 'kym-2027-img-v1';
 const MAX_IMG_ENTRIES = 80;
@@ -29,7 +29,6 @@ const PRECACHE_URLS = [
   '/images/official_header.png',
   '/images/official_footer.png',
   '/images/launcher_emblem.jpg',
-  '/images/img_bhu_campus_map.jpg',
   '/images/img_bhu_hero_banner.webp',
   '/images/img_cultural_music_dance.webp',
   '/images/img_theatre_literary_arts.webp',

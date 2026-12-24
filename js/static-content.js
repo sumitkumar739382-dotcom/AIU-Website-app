@@ -226,8 +226,6 @@ export function resolveGalleryImage(imageKey) {
       return '/images/img_cultural_music_dance.webp';
     case 'theatre_arts':
       return '/images/img_theatre_literary_arts.webp';
-    case 'campus_map':
-      return '/images/img_bhu_campus_map.jpg';
     case 'bhu_hero':
     default:
       return '/images/img_bhu_hero_banner.webp';

@@ -880,14 +880,28 @@ export function renderVenues(container) {
       'section',
       { className: 'fest-card fest-card-pad stack-sm' },
       sectionHeader(s.campus_map_title, 'compass'),
-      el('img', {
-        src: '/images/img_bhu_campus_map.jpg',
-        alt: s.campus_map_title,
-        className: 'campus-map-img',
-        width: '1200',
-        height: '800',
-        loading: 'lazy',
-      }),
+      el(
+        'div',
+        { className: 'map-embed-wrap' },
+        el('iframe', {
+          className: 'map-embed-frame map-embed-frame-lg',
+          title: s.campus_map_title,
+          src: 'https://maps.google.com/maps?q=Banaras%20Hindu%20University%2C%20Varanasi&z=15&output=embed',
+          loading: 'lazy',
+          referrerpolicy: 'no-referrer-when-downgrade',
+        }),
+      ),
+      el(
+        'a',
+        {
+          href: 'https://www.google.com/maps/search/?api=1&query=Banaras+Hindu+University+Varanasi',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          className: 'btn btn-primary btn-full',
+        },
+        icon('nav', 16),
+        s.get_directions_google_maps,
+      ),
     ),
     sectionHeader(s.all_venues_heading, 'pin', String(state.venues.length)),
     el(
