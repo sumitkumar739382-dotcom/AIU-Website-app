@@ -314,3 +314,56 @@ export function isStrongStaffPassword(pw) {
   const s = String(pw || '');
   return s.length >= 12 && /[A-Za-z]/.test(s) && /[0-9]/.test(s);
 }
+
+/**
+ * Checks whether a normalized route path equals a prefix or is a nested child of it.
+ * @param {string} path
+ * @param {string} prefix
+ * @returns {boolean}
+ */
+export function matchesRoutePrefix(path, prefix) {
+  const p = path && path.length > 1 ? path.replace(/\/+$/, '') : (path || '/');
+  const pre = prefix && prefix.length > 1 ? prefix.replace(/\/+$/, '') : (prefix || '/');
+  if (pre === '/') return p === '/';
+  return p === pre || p.startsWith(`${pre}/`);
+}
+
+/**
+ * Returns the single navigation item id that should be active for a given route path.
+ * Returns null for routes without a dedicated navigation item (e.g. /admin, /staff-login).
+ * @param {string} path
+ * @returns {string | null}
+ */
+export function getActiveNavId(path) {
+  const p = path && path.length > 1 ? path.replace(/\/+$/, '') : (path || '/');
+  if (p === '/') return 'home';
+  if (matchesRoutePrefix(p, '/events')) return 'events';
+  if (matchesRoutePrefix(p, '/venues')) return 'venues';
+  if (matchesRoutePrefix(p, '/notices')) return 'notices';
+  if (matchesRoutePrefix(p, '/gallery')) return 'gallery';
+  if (matchesRoutePrefix(p, '/lost-found')) return 'lost-found';
+  if (matchesRoutePrefix(p, '/accommodation')) return 'accommodation';
+  if (matchesRoutePrefix(p, '/settings')) return 'settings';
+  if (matchesRoutePrefix(p, '/help')) return 'help';
+  return null;
+}
+
+/**
+ * Checks whether a latitude/longitude pair is present and finite.
+ * @param {unknown} lat
+ * @param {unknown} lng
+ * @returns {boolean}
+ */
+export function hasValidCoordinates(lat, lng) {
+  return (
+    typeof lat === 'number' &&
+    Number.isFinite(lat) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    typeof lng === 'number' &&
+    Number.isFinite(lng) &&
+    lng >= -180 &&
+    lng <= 180
+  );
+}
+

@@ -12,14 +12,14 @@ This runbook documents environments, configuration, deployments, rollbacks, Supa
 
 ## 2. Configuration (`js/config.js`)
 
-Because this site has **no build step**, runtime settings live directly in `js/config.js`:
+Because this site has **no build step** (no Vite, no npm build, Vercel environment variables are not injected), runtime settings live directly in `js/config.js`:
 
 - `SUPABASE_URL` — Public Supabase project URL (`https://<ref>.supabase.co`).
-- `SUPABASE_ANON_KEY` — Public anon key (protected by Row Level Security).
+- `SUPABASE_ANON_KEY` — Public anon/publishable key (protected by Row Level Security).
 - `DRIVE_UPLOAD_URL` — Deployed Google Apps Script Web App URL (empty string disables Gallery upload & Lost & Found submission).
 - `INTERNAL_EMAIL_DOMAIN` — Internal staff login domain (`aiuBHU.internal`).
 
-**Security rule:** Never place a Supabase `service_role` key, database password, or private API secret in `js/config.js` or any repository file.
+**Security rule:** Never place a Supabase `service_role` key, database password, or private API secret in `js/config.js` or any repository file. See [DEPLOYMENT.md](../DEPLOYMENT.md) for initial setup and verification.
 
 ## 3. Deployment & Rollback
 
@@ -49,7 +49,7 @@ Because this site has **no build step**, runtime settings live directly in `js/c
 ### Supabase Anon Key / JWT Secret
 1. Generate the replacement key in Supabase Dashboard → **Project Settings → API**.
 2. Update `SUPABASE_ANON_KEY` in `js/config.js` on a branch, verify on Vercel Preview, and merge to `main`.
-3. Bump `SHELL_CACHE` in `sw.js` so offline clients refresh `js/config.js`.
+3. Bump `SHELL_CACHE` in `sw.js` (currently `kym-2027-v9`) so offline/installed PWAs update cleanly (online clients already fetch `/js/config.js` network-first).
 4. Confirm old tokens are rejected and staff can sign in again.
 
 ### Google Apps Script URL
@@ -64,7 +64,7 @@ Because this site has **no build step**, runtime settings live directly in `js/c
 ## 6. Incident Response Checklist
 
 1. **Assess impact:** Confirm whether the issue affects public reads, staff admin, Google Drive gallery/Lost & Found, or static hosting.
-2. **Verify fallback behavior:** If Supabase is unreachable, confirm the site serves the bundled schedule from `data/` and shows the saved-schedule notice.
+2. **Verify fallback behavior:** If offline, confirm the offline banner appears with bundled data. If online and Supabase is unconfigured or unreachable, confirm schedule/notice pages accurately report bundled data (never claiming the user is offline).
 3. **Mitigate quickly:**
    - Hosting/JS regression → Roll back in Vercel immediately.
    - Data error → Correct via Admin panel or restore from Supabase backup.

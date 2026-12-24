@@ -6,11 +6,11 @@ import {
   SUPABASE_ANON_KEY,
   SUPABASE_URL,
 } from './config.js';
-import { startTimeToMinutes } from './utils.js';
+import { hasValidCoordinates, startTimeToMinutes } from './utils.js';
 
 /**
  * @typedef {{ id: string, title: string, hindiName: string, category: string, description: string, rules: string, judgingCriteria: string, day: number, startTime: string, durationMin: number, venueId: string, maxParticipants: number, maxAccompanists: number, maxTotal: number, minMinutes: number | null, maxMinutes: number | null, setupMinutes: number | null, entriesPerUniversity: number, coordinatorName: string, coordinatorPhone: string, _order?: number }} FestEvent
- * @typedef {{ id: string, name: string, description: string, capacity: number, facilities: string[], liveStatus: string, lat: number, lng: number, mapX: number, mapY: number, howToReach: string, mapsUrl: string, coordinatorName: string, directions: any[], qrOnBrochure: boolean }} FestVenue
+ * @typedef {{ id: string, name: string, description: string, capacity: number, facilities: string[], liveStatus: string, lat: number | null, lng: number | null, mapX: number | null, mapY: number | null, howToReach: string, mapsUrl: string, coordinatorName: string, directions: any[], qrOnBrochure: boolean }} FestVenue
  * @typedef {{ id: string, title: string, body: string, type: string, eventId: string | null, pinned: boolean, createdBy: string, createdAt: Date | null }} FestNotice
  * @typedef {{ id: string, userId: string, displayName: string, role: string, venueId: string | null, disabled: boolean, mustChangePassword: boolean, createdBy: string, createdAt: Date | null, lastLoginAt: Date | null }} StaffProfile
  * @typedef {{ access_token: string, refresh_token: string, expires_at: number, user: any }} StaffSession
@@ -64,6 +64,7 @@ export async function loadBundledData() {
 
     const enrichVenue = (v) => {
       const ov = ovByNorm.get(normalizeText(v.name));
+      const coordsOk = hasValidCoordinates(v.lat, v.lng);
       return {
         id: String(v.id || ''),
         name: String(v.name || ''),
@@ -71,10 +72,10 @@ export async function loadBundledData() {
         capacity: Number(v.capacity ?? 0),
         facilities: Array.isArray(v.facilities) ? v.facilities.map(String) : [],
         liveStatus: String(v.liveStatus || ''),
-        lat: Number(v.lat ?? 25.2677),
-        lng: Number(v.lng ?? 82.9913),
-        mapX: Number(v.mapX ?? 0.5),
-        mapY: Number(v.mapY ?? 0.5),
+        lat: coordsOk ? Number(v.lat) : null,
+        lng: coordsOk ? Number(v.lng) : null,
+        mapX: typeof v.mapX === 'number' && Number.isFinite(v.mapX) ? v.mapX : null,
+        mapY: typeof v.mapY === 'number' && Number.isFinite(v.mapY) ? v.mapY : null,
         howToReach: String(v.howToReach || ''),
         mapsUrl: v.mapsUrl ? String(v.mapsUrl) : '',
         coordinatorName: String(v.coordinatorName || ''),
@@ -207,6 +208,8 @@ export function sortEvents(events) {
 export function mapVenueRow(row, bundledById) {
   const id = String(row.id || '');
   const bundled = bundledById.get(id);
+  const remoteCoordsOk = hasValidCoordinates(row.lat, row.lng);
+  const bundledCoordsOk = hasValidCoordinates(bundled?.lat, bundled?.lng);
   return {
     id,
     name: String(row.name || bundled?.name || ''),
@@ -214,10 +217,10 @@ export function mapVenueRow(row, bundledById) {
     capacity: typeof row.capacity === 'number' ? row.capacity : (bundled?.capacity ?? 0),
     facilities: Array.isArray(row.facilities) && row.facilities.length > 0 ? row.facilities.map(String) : (bundled?.facilities ?? []),
     liveStatus: String(row.live_status || bundled?.liveStatus || 'Open'),
-    lat: typeof row.lat === 'number' ? row.lat : (bundled?.lat ?? 0),
-    lng: typeof row.lng === 'number' ? row.lng : (bundled?.lng ?? 0),
-    mapX: typeof row.map_x === 'number' ? row.map_x : (bundled?.mapX ?? 0),
-    mapY: typeof row.map_y === 'number' ? row.map_y : (bundled?.mapY ?? 0),
+    lat: remoteCoordsOk ? row.lat : (bundledCoordsOk ? bundled.lat : null),
+    lng: remoteCoordsOk ? row.lng : (bundledCoordsOk ? bundled.lng : null),
+    mapX: typeof row.map_x === 'number' && Number.isFinite(row.map_x) ? row.map_x : (bundled?.mapX ?? null),
+    mapY: typeof row.map_y === 'number' && Number.isFinite(row.map_y) ? row.map_y : (bundled?.mapY ?? null),
     howToReach: String(row.how_to_reach || bundled?.howToReach || ''),
     mapsUrl: row.maps_url ? String(row.maps_url) : (bundled?.mapsUrl || ''),
     coordinatorName: String(row.coordinator_name || bundled?.coordinatorName || ''),
@@ -457,6 +460,7 @@ export async function fetchAllPublicData(bundled) {
   if (!isSupabaseConfigured()) {
     return {
       source: 'bundled',
+      fallbackReason: 'unconfigured',
       venues: bundled.venues,
       events: bundled.events,
       notices: bundled.notices,
@@ -478,10 +482,10 @@ export async function fetchAllPublicData(bundled) {
     fetchTablePublic('event_slots', 'select=*'),
     fetchTablePublic('notices', 'select=*&order=pinned.desc,created_at.desc'),
     fetchTablePublic('contingents', 'select=*&order=university_name.asc'),
-    fetchTablePublic('festival_contacts', 'select=*&order=display_order.asc'),
-    fetchTablePublic('highlights', 'select=*&order=display_order.asc'),
-    fetchTablePublic('gallery_images', 'select=*&order=day.asc,display_order.asc'),
-    fetchTablePublic('performances', 'select=*&order=slot_order.asc'),
+    fetchTablePublic('festival_contacts', 'select=*&order=position.asc'),
+    fetchTablePublic('highlights', 'select=*&order=position.asc'),
+    fetchTablePublic('gallery_images', 'select=*&order=day.asc,position.asc'),
+    fetchTablePublic('performances', 'select=*&order=position.asc'),
     fetchTablePublic('app_config', 'select=*'),
   ]);
 
@@ -544,7 +548,7 @@ export async function fetchAllPublicData(bundled) {
         id: String(r.id || `fc_${idx + 1}`),
         label: String(r.label || r.name || ''),
         phone: String(r.phone || ''),
-        order: Number(r.display_order ?? idx),
+        order: Number(r.position ?? r.display_order ?? idx),
       }))
     : bundled.emergencyContacts;
 
@@ -554,19 +558,19 @@ export async function fetchAllPublicData(bundled) {
         title: String(r.title || ''),
         subtitle: String(r.subtitle || ''),
         eventId: String(r.event_id || ''),
-        order: Number(r.display_order ?? idx),
+        order: Number(r.position ?? r.display_order ?? idx),
       }))
     : bundled.highlights;
 
   const gallery = galleryRows && galleryRows.length > 0
     ? galleryRows.map((r, idx) => ({
         id: String(r.id || `g_${idx + 1}`),
-        title: String(r.title || ''),
+        title: String(r.title || r.caption || 'Festival Photo'),
         caption: String(r.caption || ''),
         day: Number(r.day ?? 1),
-        imageKey: String(r.image_key || r.image_url || 'bhu_hero'),
+        imageKey: String(r.image_url || r.image_key || 'bhu_hero'),
         featured: Boolean(r.featured),
-        order: Number(r.display_order ?? idx + 1),
+        order: Number(r.position ?? r.display_order ?? idx + 1),
       }))
     : bundled.gallery;
 
@@ -579,7 +583,7 @@ export async function fetchAllPublicData(bundled) {
       if (!grouped[evId]) grouped[evId] = [];
       grouped[evId].push({
         id: String(p.id || ''),
-        order: Number(p.slot_order ?? 1),
+        order: Number(p.position ?? p.slot_order ?? 1),
         name: String(p.participant_name || p.team_name || ''),
         university: String(p.university_name || ''),
         startTime: String(p.start_time || ''),
@@ -595,12 +599,22 @@ export async function fetchAllPublicData(bundled) {
   const appConfig = {};
   if (configRows) {
     for (const row of configRows) {
-      if (row.key) appConfig[String(row.key)] = String(row.value || '');
+      if (!row.key) continue;
+      if (typeof row.value === 'string') {
+        appConfig[String(row.key)] = row.value;
+      } else if (row.value && typeof row.value === 'object' && typeof row.value.url === 'string') {
+        appConfig[String(row.key)] = row.value.url;
+      } else if (row.value != null && typeof row.value !== 'object') {
+        appConfig[String(row.key)] = String(row.value);
+      }
     }
   }
 
+  const anyRejected = results.some((r) => r.status === 'rejected');
+
   return {
     source: anyRemote ? 'supabase' : 'bundled',
+    fallbackReason: anyRemote ? 'none' : (anyRejected ? 'error' : 'empty'),
     venues,
     events,
     notices,
@@ -753,13 +767,15 @@ export async function changeOwnPassword(newPassword) {
 // ---------------------------------------------------------------------------
 
 export async function upsertNotice(payload) {
+  const isUuid = typeof payload.createdBy === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.createdBy);
   const body = {
     title: payload.title,
     body: payload.body,
     type: payload.type || 'general',
     event_id: payload.eventId || null,
     pinned: Boolean(payload.pinned),
-    created_by: payload.createdBy || 'staff',
+    created_by: isUuid ? payload.createdBy : null,
   };
   if (payload.id) {
     return restFetch(`/rest/v1/notices?id=eq.${encodeURIComponent(payload.id)}`, {
@@ -858,7 +874,7 @@ export async function upsertContact(payload) {
   const body = {
     label: payload.label,
     phone: payload.phone,
-    display_order: Number(payload.order || 0),
+    position: Number(payload.order || 0),
   };
   if (payload.id) {
     return restFetch(`/rest/v1/festival_contacts?id=eq.${encodeURIComponent(payload.id)}`, {
@@ -868,11 +884,12 @@ export async function upsertContact(payload) {
       body,
     });
   }
+  const newId = `fc_${Date.now()}`;
   return restFetch('/rest/v1/festival_contacts', {
     method: 'POST',
     auth: true,
     prefer: 'return=representation',
-    body,
+    body: { id: newId, ...body },
   });
 }
 
@@ -884,17 +901,18 @@ export async function deleteContact(id) {
 }
 
 export async function insertGalleryRow(payload) {
+  const imgUrl = String(payload.imageUrl || payload.imageKey || '');
   return restFetch('/rest/v1/gallery_images', {
     method: 'POST',
     auth: true,
     prefer: 'return=representation',
     body: {
-      title: payload.title || payload.caption || 'Festival Photo',
-      caption: payload.caption || '',
+      storage_path: String(payload.storagePath || imgUrl),
+      image_url: imgUrl,
+      caption: payload.caption || payload.title || '',
       day: Math.min(5, Math.max(1, Number(payload.day || 1))),
-      image_key: payload.imageUrl || payload.imageKey,
-      featured: Boolean(payload.featured),
-      display_order: Number(payload.order || 100),
+      event_id: payload.eventId || null,
+      position: Number(payload.order || 100),
     },
   });
 }

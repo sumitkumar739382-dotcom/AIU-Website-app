@@ -1479,6 +1479,146 @@ img {
   height: 380px;
 }
 
+/* Interactive Coordinate-Projected Venue Map */
+.venue-pin-map-wrap {
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-variant);
+}
+
+.venue-pin-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+}
+
+.venue-map-bg {
+  fill: var(--bhu-cream);
+}
+
+.venue-map-grid {
+  stroke: var(--bhu-sand-border);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+  opacity: 0.7;
+}
+
+.venue-map-compass-ring {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.venue-map-compass-arrow {
+  fill: var(--bhu-maroon);
+}
+
+.venue-map-compass-text {
+  fill: var(--text);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+
+.venue-map-leader {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.venue-map-anchor-dot {
+  fill: var(--text-muted);
+}
+
+.venue-map-marker {
+  cursor: pointer;
+  outline: none;
+}
+
+.venue-map-pin-halo {
+  fill: var(--bhu-maroon-container);
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+
+.venue-map-pin-circle {
+  fill: var(--bhu-maroon);
+  stroke: var(--bhu-white);
+  stroke-width: 2.5;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.venue-map-marker:hover .venue-map-pin-circle,
+.venue-map-marker:focus-visible .venue-map-pin-circle {
+  fill: var(--bhu-indigo);
+}
+
+.venue-map-marker:focus-visible .venue-map-pin-halo {
+  fill: var(--bhu-indigo-container);
+  opacity: 1;
+}
+
+.venue-map-marker.is-selected .venue-map-pin-halo {
+  fill: var(--bhu-saffron-container);
+  opacity: 1;
+}
+
+.venue-map-marker.is-selected .venue-map-pin-circle {
+  fill: var(--bhu-saffron);
+  stroke: var(--bhu-ink);
+  stroke-width: 2.5;
+}
+
+.venue-map-pin-label {
+  fill: var(--bhu-white);
+  font-size: var(--fs-support);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.venue-map-marker.is-selected .venue-map-pin-label {
+  fill: var(--bhu-ink);
+}
+
+.venue-map-text {
+  fill: var(--text);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--bhu-cream);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.venue-map-text.is-selected {
+  fill: var(--bhu-maroon-dark);
+}
+
+.venue-map-scale-line {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.venue-map-scale-text {
+  fill: var(--text);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+
+.venue-map-info {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-variant);
+}
+
+.venue-map-legend {
+  gap: 6px;
+}
+
 /* Gallery */
 .gallery-card {
   overflow: hidden;

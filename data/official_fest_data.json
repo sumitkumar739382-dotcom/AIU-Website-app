@@ -5,6 +5,8 @@
       "name": "Swatantrata Bhawan",
       "qrOnBrochure": true,
       "hasCoordinates": true,
+      "lat": 25.2607344,
+      "lng": 82.994527,
       "mapsUrl": "https://maps.app.goo.gl/JBTq7K3Bby4drHuF7",
       "coordinatorName": "Prof. Seema Tiwari"
     },
@@ -13,6 +15,8 @@
       "name": "Pt. Onkar Nath Thakur Prekshagrih",
       "qrOnBrochure": true,
       "hasCoordinates": true,
+      "lat": 25.2716977,
+      "lng": 82.9973377,
       "mapsUrl": "https://maps.app.goo.gl/LQ7FUaxK7xqzuaVE7",
       "coordinatorName": "Prof. Sangeeta Pandit"
     },
@@ -21,6 +25,8 @@
       "name": "Faculty Lounge, Faculty of Law",
       "qrOnBrochure": true,
       "hasCoordinates": true,
+      "lat": 25.2696384,
+      "lng": 82.9982958,
       "mapsUrl": "https://maps.app.goo.gl/oyfynVaCKB89rKfJ8",
       "coordinatorName": "Prof. Krishna Nand Singh"
     },
@@ -29,6 +35,8 @@
       "name": "Faculty of Visual Arts",
       "qrOnBrochure": true,
       "hasCoordinates": true,
+      "lat": 25.2711838,
+      "lng": 82.9967198,
       "mapsUrl": "https://maps.app.goo.gl/JTPGZovuwxSJW9Ad7",
       "coordinatorName": "Prof. Jasminder Kaur"
     },
@@ -37,6 +45,8 @@
       "name": "K N Udupa Auditorium",
       "qrOnBrochure": true,
       "hasCoordinates": true,
+      "lat": 25.2736273,
+      "lng": 82.9997481,
       "mapsUrl": "https://maps.app.goo.gl/MXY7k2Uk7DqcmHtp6",
       "coordinatorName": ""
     }

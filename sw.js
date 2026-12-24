@@ -1,5 +1,5 @@
 /* Service Worker for Kashi Yuva Mahotsav 2027 — Offline-first static PWA */
-const SHELL_CACHE = 'kym-2027-v8';
+const SHELL_CACHE = 'kym-2027-v9';
 const DATA_CACHE = 'kym-2027-data-v1';
 const IMG_CACHE = 'kym-2027-img-v1';
 const MAX_IMG_ENTRIES = 80;
@@ -211,8 +211,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets (CSS, JS, JSON, fonts): cache-first with network fallback
-  if (url.origin === self.location.origin) {
+  // Same-origin runtime config: network-first so updated Supabase settings take effect immediately
+  if (url.origin === self.location.origin && url.pathname === '/js/config.js') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(SHELL_CACHE).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || Response.error())),
+    );
+    return;
+  }
+
+  // Same-origin immutable fonts: cache-first
+  if (url.origin === self.location.origin && url.pathname.startsWith('/fonts/')) {
     event.respondWith(
       caches.match(req).then(
         (cached) =>
@@ -225,6 +241,23 @@ self.addEventListener('fetch', (event) => {
             return res;
           }),
       ),
+    );
+    return;
+  }
+
+  // Same-origin static assets (CSS, JS, JSON): stale-while-revalidate for fast offline load + fresh updates
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.open(SHELL_CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        const networkPromise = fetch(req)
+          .then((res) => {
+            if (res.ok) cache.put(req, res.clone());
+            return res;
+          })
+          .catch(() => null);
+        return cached || (await networkPromise) || Response.error();
+      }),
     );
   }
 });

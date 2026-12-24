@@ -204,7 +204,7 @@ function renderLogin(container, rerender) {
       ? el(
           'div',
           { className: 'fest-card fest-card-secondary fest-card-pad text-sm' },
-          'Supabase is not configured yet. Add SUPABASE_URL and SUPABASE_ANON_KEY to js/config.js to enable staff sign-in.',
+          'Staff sign-in is disabled because this static deployment does not have SUPABASE_URL and SUPABASE_ANON_KEY configured in js/config.js. See DEPLOYMENT.md for static runtime setup.',
         )
       : null,
     locked
@@ -358,7 +358,7 @@ function renderNoticesTab(host, rerender) {
             type: typeSel.value,
             eventId: eventSel.value || null,
             pinned: pinChk.checked,
-            createdBy: state.staff?.userId || 'staff',
+            createdBy: state.staff?.id || null,
           });
           adminUi.editingNotice = null;
           await refreshData();
@@ -408,7 +408,7 @@ function renderNoticesTab(host, rerender) {
               className: 'btn btn-outline btn-sm',
               onClick: async () => {
                 try {
-                  await upsertNotice({ ...n, pinned: !n.pinned, createdBy: state.staff?.userId || 'staff' });
+                  await upsertNotice({ ...n, pinned: !n.pinned, createdBy: state.staff?.id || null });
                   await refreshData();
                   rerender();
                 } catch (err) {
@@ -967,7 +967,7 @@ function renderStaffTab(host, rerender) {
   const roleSel = el(
     'select',
     { id: 'st-role', className: 'input-field' },
-    ...['volunteer', 'organiser', 'official', 'developer'].map((r) => el('option', { value: r, text: r })),
+    ...['organiser', 'official', 'developer', 'super_admin'].map((r) => el('option', { value: r, text: r })),
   );
 
   const createForm = el(

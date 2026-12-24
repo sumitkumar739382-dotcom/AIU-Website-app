@@ -1,5 +1,5 @@
 // Main application shell, clean History API router, dynamic page imports, SEO meta updates, and SW registration
-import { clear, el, navigate, parseRoute } from './utils.js';
+import { clear, el, getActiveNavId, navigate, parseRoute } from './utils.js';
 import { icon, mountIconSprite } from './icons.js';
 import { initStore, state, strings, subscribe, unreadNoticeCount } from './store.js';
 
@@ -29,22 +29,26 @@ function updateSeoMeta(path, title, description) {
 function navItems() {
   const s = strings();
   return [
-    { id: 'home', path: '/', label: s.nav_home, icon: 'home', match: (p) => p === '/' },
-    { id: 'events', path: '/events', label: s.nav_events, icon: 'calendar', match: (p) => p.startsWith('/events') },
-    { id: 'venues', path: '/venues', label: s.nav_venues, icon: 'compass', match: (p) => p.startsWith('/venues') },
-    { id: 'notices', path: '/notices', label: s.nav_notices, icon: 'megaphone', match: (p) => p.startsWith('/notices'), badge: unreadNoticeCount() },
-    { id: 'help', path: '/help', label: s.nav_help, icon: 'help', match: (p) => ['/help', '/settings', '/accommodation', '/committee', '/rules-info', '/about', '/messages', '/gallery', '/lost-found', '/admin'].some((r) => p.startsWith(r)) },
+    { id: 'home', path: '/', label: s.nav_home, icon: 'home' },
+    { id: 'events', path: '/events', label: s.nav_events, icon: 'calendar' },
+    { id: 'venues', path: '/venues', label: s.nav_venues, icon: 'compass' },
+    { id: 'notices', path: '/notices', label: s.nav_notices, icon: 'megaphone', badge: unreadNoticeCount() },
+    { id: 'help', path: '/help', label: s.nav_help, icon: 'help' },
   ];
 }
 
 function desktopExtras() {
   const s = strings();
   return [
-    { path: '/gallery', label: s.nav_gallery, icon: 'image' },
-    { path: '/lost-found', label: s.nav_lost_found, icon: 'package' },
-    { path: '/accommodation', label: s.nav_accommodation, icon: 'building' },
-    { path: '/settings', label: s.nav_settings, icon: 'settings' },
+    { id: 'gallery', path: '/gallery', label: s.nav_gallery, icon: 'image' },
+    { id: 'lost-found', path: '/lost-found', label: s.nav_lost_found, icon: 'package' },
+    { id: 'accommodation', path: '/accommodation', label: s.nav_accommodation, icon: 'building' },
+    { id: 'settings', path: '/settings', label: s.nav_settings, icon: 'settings' },
   ];
+}
+
+function shouldShowFallbackBanner(path) {
+  return path === '/' || path === '/events' || path.startsWith('/events/') || path === '/notices' || path.startsWith('/notices/');
 }
 
 function resolveRouteConfig(route, s) {
@@ -198,6 +202,7 @@ function renderShell() {
   const s = strings();
   const route = parseRoute();
   const isHome = route.path === '/';
+  const activeNavId = getActiveNavId(route.path);
   const items = navItems();
   const currentSeq = ++renderSeq;
 
@@ -257,10 +262,19 @@ function renderShell() {
 
   const fallbackBanner = document.getElementById('fallback-banner');
   if (fallbackBanner) {
-    if (state.online && !state.loading && state.source !== 'supabase') {
+    if (
+      state.online &&
+      !state.loading &&
+      state.source !== 'supabase' &&
+      shouldShowFallbackBanner(route.path)
+    ) {
+      const msg =
+        state.fallbackReason === 'unconfigured'
+          ? s.fallback_notice_unconfigured
+          : s.fallback_notice;
       clear(fallbackBanner);
       fallbackBanner.appendChild(icon('info', 16));
-      fallbackBanner.appendChild(document.createTextNode(s.fallback_notice));
+      fallbackBanner.appendChild(document.createTextNode(msg));
       fallbackBanner.classList.remove('hidden');
     } else {
       fallbackBanner.classList.add('hidden');
@@ -286,7 +300,7 @@ function renderShell() {
       ),
     );
     items.forEach((item) => {
-      const active = item.match(route.path);
+      const active = activeNavId === item.id;
       rail.appendChild(
         el(
           'button',
@@ -308,7 +322,7 @@ function renderShell() {
     });
     rail.appendChild(el('div', { className: 'divider' }));
     desktopExtras().forEach((extra) => {
-      const active = route.path.startsWith(extra.path);
+      const active = activeNavId === extra.id;
       rail.appendChild(
         el(
           'button',
@@ -331,7 +345,7 @@ function renderShell() {
     clear(dock);
     dock.setAttribute('aria-label', 'Mobile navigation');
     items.forEach((item) => {
-      const active = item.match(route.path);
+      const active = activeNavId === item.id;
       dock.appendChild(
         el(
           'button',
@@ -467,6 +481,11 @@ function registerServiceWorker() {
               showUpdateToast(nw);
             }
           });
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            reg.update().catch(() => {});
+          }
         });
       })
       .catch(() => {});

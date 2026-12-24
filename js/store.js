@@ -69,6 +69,7 @@ export const state = {
   prefs: loadPrefs(),
   loading: true,
   source: 'bundled',
+  fallbackReason: 'unconfigured',
   online: typeof navigator !== 'undefined' ? navigator.onLine : true,
   officialContent: null,
   events: [],
@@ -235,6 +236,7 @@ export async function refreshData() {
   try {
     const remote = await fetchAllPublicData(bundled);
     state.source = remote.source;
+    state.fallbackReason = remote.fallbackReason || (remote.source === 'supabase' ? 'none' : 'empty');
     state.events = remote.events;
     state.venues = remote.venues;
     state.notices = remote.notices;
@@ -246,6 +248,7 @@ export async function refreshData() {
     state.appConfig = remote.appConfig || {};
   } catch {
     state.source = 'bundled';
+    state.fallbackReason = 'error';
     state.events = bundled.events;
     state.venues = bundled.venues;
     state.notices = bundled.notices;
