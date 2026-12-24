@@ -203,14 +203,101 @@ export function venueMapById() {
   return new Map(state.venues.map((v) => [v.id, v]));
 }
 
+export function openInstallGuide() {
+  const s = strings();
+  const primaryTip = state.isIos
+    ? s.install_guide_ios
+    : state.isAndroid
+      ? s.install_guide_android
+      : s.install_guide_desktop;
+  const steps = [primaryTip];
+  if (state.isInAppBrowser) steps.push(s.install_guide_inapp);
+  if (!state.isIos && !state.isAndroid) {
+    steps.push(s.install_guide_android, s.install_guide_ios);
+  }
+
+  openModal(
+    el(
+      'div',
+      { className: 'stack-sm' },
+      el(
+        'div',
+        { className: 'row-between' },
+        el('h2', { className: 'card-heading', text: s.install_guide_title }),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'icon-btn',
+            'aria-label': s.close_button,
+            onClick: () => closeModal(),
+          },
+          icon('close', 20),
+        ),
+      ),
+      el('p', { className: 'm-0 text-sm muted-text', text: s.install_card_sub }),
+      el('ol', { className: 'list-styled stack-xs' }, ...steps.map((step) => el('li', { text: step }))),
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'btn btn-primary btn-full',
+          onClick: () => closeModal(),
+        },
+        s.close_button,
+      ),
+    ),
+    false,
+    s.install_guide_title,
+  );
+}
+
 export function triggerInstallPrompt(rerender) {
-  if (!state.deferredInstallPrompt) return;
+  if (!state.deferredInstallPrompt) {
+    openInstallGuide();
+    return;
+  }
   const prompt = state.deferredInstallPrompt;
   prompt.prompt();
   prompt.userChoice
     .catch(() => {})
     .finally(() => {
       state.deferredInstallPrompt = null;
-      rerender();
+      if (typeof rerender === 'function') rerender();
     });
+}
+
+export function buildInstallCard(rerender, compact = false) {
+  if (state.isStandalone) return null;
+  const s = strings();
+  const subText = state.deferredInstallPrompt
+    ? s.install_card_sub
+    : state.isIos
+      ? s.ios_install_hint
+      : s.install_card_sub;
+
+  return el(
+    'section',
+    {
+      className: compact
+        ? 'fest-card fest-card-secondary fest-card-pad stack-sm'
+        : 'fest-card fest-card-secondary fest-card-pad row-between-wrap',
+    },
+    el(
+      'div',
+      { className: 'stack-xs install-card-copy' },
+      el('div', { className: 'font-bold', text: s.install_card_title }),
+      el('div', { className: 'text-sm muted-text', text: subText }),
+    ),
+    el(
+      'button',
+      {
+        type: 'button',
+        className: 'btn btn-primary',
+        onClick: () => triggerInstallPrompt(rerender),
+      },
+      icon('download', 16),
+      s.install_app,
+    ),
+  );
 }

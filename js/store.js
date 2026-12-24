@@ -86,6 +86,8 @@ export const state = {
   deferredInstallPrompt: null,
   isStandalone: false,
   isIos: false,
+  isAndroid: false,
+  isInAppBrowser: false,
 };
 
 const listeners = new Set();
@@ -107,6 +109,19 @@ export function notify() {
 
 export function strings() {
   return getStrings(state.prefs.lang);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.deferredInstallPrompt = e;
+    notify();
+  });
+  window.addEventListener('appinstalled', () => {
+    state.deferredInstallPrompt = null;
+    state.isStandalone = true;
+    notify();
+  });
 }
 
 export function driveUrl() {
@@ -267,7 +282,10 @@ export async function initStore() {
   state.isStandalone =
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
-  state.isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+  const ua = window.navigator.userAgent || '';
+  state.isIos = /iphone|ipad|ipod/i.test(ua);
+  state.isAndroid = /android/i.test(ua);
+  state.isInAppBrowser = /FBAN|FBAV|Instagram|Line\/|WhatsApp|wv\)/i.test(ua);
 
   syncDocumentLang();
 
@@ -278,17 +296,6 @@ export async function initStore() {
   });
   window.addEventListener('offline', () => {
     state.online = false;
-    notify();
-  });
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    state.deferredInstallPrompt = e;
-    notify();
-  });
-  window.addEventListener('appinstalled', () => {
-    state.deferredInstallPrompt = null;
-    state.isStandalone = true;
     notify();
   });
 

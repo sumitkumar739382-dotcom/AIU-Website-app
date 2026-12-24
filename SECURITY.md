@@ -7,7 +7,7 @@ If you discover a security issue in the festival website or backend configuratio
 - **Email:** [youthfest@bhu.ac.in](mailto:youthfest@bhu.ac.in) (include `[Security]` in the subject line)
 - Please include steps to reproduce, affected URLs/pages, and any relevant screenshots or logs. Do not publicly disclose issues before they are reviewed and patched.
 
-See also [`public/.well-known/security.txt`](public/.well-known/security.txt).
+See also [`.well-known/security.txt`](.well-known/security.txt).
 
 ## Operations & Deployment Security Checklist
 

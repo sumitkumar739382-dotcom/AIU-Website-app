@@ -11,7 +11,7 @@
  *      - Execute as: Me
  *      - Who has access: Anyone
  * 4. Copy the Web App URL (https://script.google.com/macros/s/.../exec)
- *    and configure it via VITE_GDRIVE_UPLOAD_URL or Admin -> Gallery -> Google Drive Web App URL.
+ *    and configure it in Admin -> Gallery -> Google Drive Web App URL.
  */
 
 var DEFAULT_FOLDER_NAME = 'Kashi_Yuva_Mahotsav_Gallery';

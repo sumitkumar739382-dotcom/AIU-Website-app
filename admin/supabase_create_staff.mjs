@@ -20,7 +20,7 @@ if (!url || !key) {
   process.exit(1);
 }
 
-const email = `${userId.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@staff.aiufest.local`;
+const email = `${userId.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@aiubhu.internal`;
 if (dryRun) {
   console.log('[DRY-RUN] Would create staff:', { userId, email, displayName, role, venueId });
   process.exit(0);

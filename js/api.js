@@ -752,13 +752,17 @@ export async function changeOwnPassword(newPassword) {
     const json = await res.json().catch(() => ({}));
     throw new Error(json?.msg || json?.error_description || 'Could not update password.');
   }
-  const uid = readStoredSession()?.user?.id;
-  if (uid) {
-    await restFetch(`/rest/v1/staff?id=eq.${encodeURIComponent(uid)}`, {
-      method: 'PATCH',
+  try {
+    await restFetch('/rest/v1/rpc/clear_must_change_password', {
+      method: 'POST',
       auth: true,
-      body: { must_change_password: false },
-    }).catch(() => {});
+    });
+  } catch (err) {
+    throw new Error(
+      err?.message
+        ? `Password was updated, but clearing the password-change prompt failed: ${err.message}`
+        : 'Password was updated, but clearing the password-change prompt failed. Please try again or contact an administrator.',
+    );
   }
 }
 

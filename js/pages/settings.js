@@ -4,12 +4,12 @@ import { formatDay } from '../i18n.js';
 import { icon } from '../icons.js';
 import { setLanguage, setMyContingent, state, strings, toggleSavedEvent } from '../store.js';
 import {
+  buildInstallCard,
   cardKeyActivate,
   closeModal,
   openModal,
   pageTopBar,
   sectionHeader,
-  triggerInstallPrompt,
   venueMapById,
 } from './common.js';
 
@@ -149,17 +149,7 @@ export function renderSettings(container, rerender) {
         ),
       ),
     ),
-    !state.isStandalone && (state.deferredInstallPrompt || state.isIos)
-      ? el(
-          'section',
-          { className: 'fest-card fest-card-secondary fest-card-pad stack-sm' },
-          el('div', { className: 'font-bold', text: s.install_card_title }),
-          el('p', { className: 'm-0 text-sm muted-text', text: state.deferredInstallPrompt ? s.install_card_sub : s.ios_install_hint }),
-          state.deferredInstallPrompt
-            ? el('button', { type: 'button', className: 'btn btn-primary', onClick: () => triggerInstallPrompt(rerender) }, icon('download', 16), s.install_app)
-            : null,
-        )
-      : null,
+    buildInstallCard(rerender, true),
     el(
       'section',
       { className: 'fest-card fest-card-pad stack-xs' },

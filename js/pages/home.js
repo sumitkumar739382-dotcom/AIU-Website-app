@@ -3,7 +3,7 @@ import { clear, el, navigate, safeMailtoHref, safeTelHref } from '../utils.js';
 import { icon } from '../icons.js';
 import { OFFICIAL_MESSAGES } from '../static-content.js';
 import { state, strings } from '../store.js';
-import { cardKeyActivate, sectionHeader, triggerInstallPrompt } from './common.js';
+import { buildInstallCard, cardKeyActivate, sectionHeader } from './common.js';
 
 export function renderHome(container, rerender) {
   const s = strings();
@@ -23,35 +23,8 @@ export function renderHome(container, rerender) {
     ),
   );
 
-  if (!state.isStandalone && (state.deferredInstallPrompt || state.isIos)) {
-    root.appendChild(
-      el(
-        'section',
-        { className: 'fest-card fest-card-secondary fest-card-pad row-between-wrap' },
-        el(
-          'div',
-          { className: 'stack-xs flex-1' },
-          el('div', { className: 'font-bold', text: s.install_card_title }),
-          el('div', {
-            className: 'text-sm muted-text',
-            text: state.deferredInstallPrompt ? s.install_card_sub : s.ios_install_hint,
-          }),
-        ),
-        state.deferredInstallPrompt
-          ? el(
-              'button',
-              {
-                type: 'button',
-                className: 'btn btn-primary',
-                onClick: () => triggerInstallPrompt(rerender),
-              },
-              icon('download', 16),
-              s.install_app,
-            )
-          : null,
-      ),
-    );
-  }
+  const installCard = buildInstallCard(rerender);
+  if (installCard) root.appendChild(installCard);
 
   const brochurePath = '/brochure/Kashi_Yuva_Mahotsav_2027_Brochure.pdf';
   root.appendChild(

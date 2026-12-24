@@ -49,7 +49,7 @@ Because this site has **no build step** (no Vite, no npm build, Vercel environme
 ### Supabase Anon Key / JWT Secret
 1. Generate the replacement key in Supabase Dashboard → **Project Settings → API**.
 2. Update `SUPABASE_ANON_KEY` in `js/config.js` on a branch, verify on Vercel Preview, and merge to `main`.
-3. Bump `SHELL_CACHE` in `sw.js` (currently `kym-2027-v10`) so offline/installed PWAs update cleanly (online clients already fetch `/js/config.js` network-first).
+3. Bump `SHELL_CACHE` in `sw.js` (currently `kym-2027-v11`) so offline/installed PWAs update cleanly (online clients already fetch `/js/config.js` network-first).
 4. Confirm old tokens are rejected and staff can sign in again.
 
 ### Google Apps Script URL

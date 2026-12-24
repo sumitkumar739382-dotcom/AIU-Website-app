@@ -878,6 +878,11 @@ img {
   color: var(--on-secondary-container);
 }
 
+.install-card-copy {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
 .fest-card-alert {
   background: var(--alert-crimson-container);
   color: var(--on-alert-crimson-container);
