@@ -2,11 +2,11 @@
 import {
   categorySlug,
   clear,
-  DAY_DATES,
   downloadEventIcs,
   el,
   EVENT_CATEGORIES,
   formatBrochureTiming,
+  formatEventDate,
   navigate,
   safeTelHref,
 } from '../utils.js';
@@ -44,9 +44,10 @@ function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
   list.forEach((ev) => {
     const venueName = venueMap.get(ev.venueId)?.name || s.to_be_announced;
     const isSaved = savedSet.has(ev.id);
+    const dateLabel = ev.day > 0 ? formatEventDate(ev.day, state.prefs.lang) : '';
     const dayText =
       ev.day > 0
-        ? `${formatDay(state.prefs.lang, ev.day)}${DAY_DATES[ev.day] ? ` (${DAY_DATES[ev.day]})` : ''}`
+        ? `${formatDay(state.prefs.lang, ev.day)}${dateLabel ? ` (${dateLabel})` : ''}`
         : s.to_be_announced;
     const timeText = ev.startTime || s.to_be_announced;
     const catLabel = formatCategory(state.prefs.lang, ev.category);
@@ -163,64 +164,73 @@ export function renderEvents(container, rerender) {
     ),
     el(
       'div',
-      { className: 'chip-row' },
-      ...categories.map((cat) =>
+      { className: 'events-filters stack-sm' },
+      el(
+        'div',
+        { className: 'chip-row', role: 'group', 'aria-label': s.events_filter_categories },
+        ...categories.map((cat) =>
+          el(
+            'button',
+            {
+              type: 'button',
+              className: ui.eventCategory === cat ? 'chip active' : 'chip',
+              'aria-pressed': ui.eventCategory === cat ? 'true' : 'false',
+              dataset: cat === 'All' ? undefined : { category: categorySlug(cat) },
+              onClick: () => {
+                ui.eventCategory = cat;
+                rerender();
+              },
+            },
+            cat === 'All' ? s.all_categories : formatCategory(state.prefs.lang, cat),
+          ),
+        ),
         el(
           'button',
           {
             type: 'button',
-            className: ui.eventCategory === cat ? 'chip active' : 'chip',
-            dataset: cat === 'All' ? undefined : { category: categorySlug(cat) },
+            className: ui.eventSavedOnly ? 'chip active' : 'chip',
+            'aria-pressed': ui.eventSavedOnly ? 'true' : 'false',
             onClick: () => {
-              ui.eventCategory = cat;
+              ui.eventSavedOnly = !ui.eventSavedOnly;
               rerender();
             },
           },
-          cat === 'All' ? s.all_categories : formatCategory(state.prefs.lang, cat),
+          icon('bookmarkCheck', 15),
+          `${s.tile_schedule} (${savedSet.size})`,
         ),
       ),
       el(
-        'button',
-        {
-          type: 'button',
-          className: ui.eventSavedOnly ? 'chip active' : 'chip',
-          onClick: () => {
-            ui.eventSavedOnly = !ui.eventSavedOnly;
-            rerender();
-          },
-        },
-        icon('bookmarkCheck', 15),
-        `${s.tile_schedule} (${savedSet.size})`,
-      ),
-    ),
-    el(
-      'div',
-      { className: 'chip-row' },
-      el(
-        'button',
-        {
-          type: 'button',
-          className: ui.eventDay === 0 ? 'chip active' : 'chip',
-          onClick: () => {
-            ui.eventDay = 0;
-            rerender();
-          },
-        },
-        s.all_days,
-      ),
-      ...days.map((d) =>
+        'div',
+        { className: 'chip-row', role: 'group', 'aria-label': s.events_filter_days },
         el(
           'button',
           {
             type: 'button',
-            className: ui.eventDay === d ? 'chip active' : 'chip',
+            className: ui.eventDay === 0 ? 'chip active' : 'chip',
+            'aria-pressed': ui.eventDay === 0 ? 'true' : 'false',
             onClick: () => {
-              ui.eventDay = d;
+              ui.eventDay = 0;
               rerender();
             },
           },
-          `${formatDay(state.prefs.lang, d)} • ${DAY_DATES[d].slice(0, 5)}`,
+          s.all_days,
         ),
+        ...days.map((d) => {
+          const dateLabel = formatEventDate(d, state.prefs.lang);
+          return el(
+            'button',
+            {
+              type: 'button',
+              className: ui.eventDay === d ? 'chip active' : 'chip',
+              'aria-pressed': ui.eventDay === d ? 'true' : 'false',
+              onClick: () => {
+                ui.eventDay = d;
+                rerender();
+              },
+            },
+            dateLabel ? `${formatDay(state.prefs.lang, d)} · ${dateLabel}` : formatDay(state.prefs.lang, d),
+          );
+        }),
       ),
     ),
     listHost,
@@ -259,9 +269,10 @@ export function renderEventDetail(container, eventId, rerender) {
   const catLabel = formatCategory(state.prefs.lang, ev.category);
   const catSlug = categorySlug(ev.category);
   const durationText = formatBrochureTiming(ev, '');
+  const detailDateLabel = ev.day > 0 ? formatEventDate(ev.day, state.prefs.lang) : '';
   const scheduleStr =
     ev.day > 0
-      ? `${formatDay(state.prefs.lang, ev.day)} (${DAY_DATES[ev.day] || ''}) • ${ev.startTime || s.to_be_announced}`
+      ? `${formatDay(state.prefs.lang, ev.day)}${detailDateLabel ? ` (${detailDateLabel})` : ''} · ${ev.startTime || s.to_be_announced}`
       : s.schedule_publish_soon;
 
   const root = el(

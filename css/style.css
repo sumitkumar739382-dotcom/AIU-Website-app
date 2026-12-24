@@ -272,13 +272,19 @@ img {
   object-fit: cover;
 }
 
+.official-header-slim-wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 2.5vw, 32px);
+}
+
 .official-header-slim {
   display: block;
   width: 100%;
-  max-height: 197px;
   height: auto;
+  aspect-ratio: 1024 / 197;
   object-fit: contain;
-  margin: 0 auto;
   background: var(--bhu-header-bg);
 }
 
@@ -1792,24 +1798,33 @@ img {
   padding-left: 40px;
 }
 
+.events-filters {
+  padding-bottom: 4px;
+}
+
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 8px 10px;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 44px;
-  padding: 6px 12px;
+  max-width: 100%;
+  padding: 8px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font-size: var(--fs-support);
   font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -1817,6 +1832,11 @@ img {
 .chip:hover:not(:disabled) {
   background: var(--surface-variant);
   border-color: var(--bhu-maroon);
+}
+
+.chip:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .chip:active:not(:disabled) {
@@ -1831,29 +1851,12 @@ img {
 
 .chip.active:hover:not(:disabled) {
   background: var(--bhu-maroon-dark);
+  border-color: var(--bhu-maroon-dark);
 }
 
 .chip:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-}
-
-.chip[data-category="miscellaneous"] {
-  background: var(--surface-variant);
-  border-color: var(--border-strong);
-  color: var(--text);
-}
-
-.chip[data-category="miscellaneous"]:hover:not(:disabled) {
-  background: var(--secondary-container);
-  border-color: var(--secondary);
-  color: var(--on-secondary-container);
-}
-
-.chip[data-category="miscellaneous"].active {
-  background: var(--secondary);
-  border-color: var(--secondary);
-  color: var(--on-secondary);
 }
 
 .cat-label-miscellaneous {

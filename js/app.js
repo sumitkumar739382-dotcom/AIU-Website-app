@@ -212,11 +212,12 @@ function renderShell() {
   const skip = document.getElementById('skip-link');
   if (skip) skip.textContent = s.skip_to_content;
 
-  // Header: colourful responsive banner ONLY on Home; slim official_header.png on every other page
+  // Header: colourful responsive banner ONLY on Home; aligned slim official_header.png on every other page
   const header = document.getElementById('site-header');
   const headerSig = isHome ? 'home' : 'slim';
   if (header && headerSig !== lastHeaderSig) {
     lastHeaderSig = headerSig;
+    header.classList.toggle('official-page-header-slim', !isHome);
     clear(header);
     if (isHome) {
       const pic = el(
@@ -241,13 +242,17 @@ function renderShell() {
       header.appendChild(pic);
     } else {
       header.appendChild(
-        el('img', {
-          className: 'official-header-slim',
-          src: '/images/official_header.png',
-          width: '1200',
-          height: '197',
-          alt: 'Kashi Yuva Mahotsav 2027 header',
-        }),
+        el(
+          'div',
+          { className: 'official-header-slim-wrap' },
+          el('img', {
+            className: 'official-header-slim',
+            src: '/images/official_header.png',
+            width: '1024',
+            height: '197',
+            alt: 'Kashi Yuva Mahotsav 2027 — AIU 40th Inter-University North Central Zone Youth Festival, Banaras Hindu University',
+          }),
+        ),
       );
     }
   }

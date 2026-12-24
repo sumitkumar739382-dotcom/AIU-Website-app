@@ -216,6 +216,8 @@ const EN = {
   dignitary_messages_heading: 'Messages from Dignitaries',
   seats_suffix: 'seats',
   capacity_prefix: 'Capacity:',
+  events_filter_categories: 'Filter events by category',
+  events_filter_days: 'Filter events by day',
 };
 
 const HI = {
@@ -435,6 +437,8 @@ const HI = {
   dignitary_messages_heading: 'गणमान्य व्यक्तियों के संदेश',
   seats_suffix: 'सीटें',
   capacity_prefix: 'क्षमता:',
+  events_filter_categories: 'श्रेणी के अनुसार प्रतियोगिताएँ फ़िल्टर करें',
+  events_filter_days: 'दिन के अनुसार प्रतियोगिताएँ फ़िल्टर करें',
 };
 
 export function getStrings(lang) {

@@ -174,6 +174,42 @@ export const DAY_DATES = {
   5: '10-01-2027',
 };
 
+const MONTHS_EN = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const MONTHS_HI = [
+  'जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून',
+  'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर',
+];
+
+/**
+ * Formats a festival day number (1–5) or DD-MM-YYYY string into an unambiguous
+ * human-readable date such as "6 January 2027" (or "6 जनवरी 2027" in Hindi)
+ * without constructing a timezone-sensitive Date object.
+ * @param {number | string | null | undefined} dayOrDate
+ * @param {string} [lang]
+ * @returns {string}
+ */
+export function formatEventDate(dayOrDate, lang = 'en') {
+  const raw =
+    typeof dayOrDate === 'number'
+      ? DAY_DATES[dayOrDate]
+      : /^\d{1,2}$/.test(String(dayOrDate || '').trim())
+        ? DAY_DATES[Number(dayOrDate)]
+        : String(dayOrDate || '').trim();
+  if (!raw) return '';
+  const m = raw.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+  if (!m) return '';
+  const day = Number(m[1]);
+  const monthIdx = Number(m[2]) - 1;
+  const year = Number(m[3]);
+  if (monthIdx < 0 || monthIdx > 11 || day < 1 || day > 31) return '';
+  const months = lang === 'hi' ? MONTHS_HI : MONTHS_EN;
+  return `${day} ${months[monthIdx]} ${year}`;
+}
+
 /**
  * Parses a time string such as "09:30 AM" or "14:15" into minutes since midnight.
  * Returns Number.MAX_SAFE_INTEGER when invalid or missing.
