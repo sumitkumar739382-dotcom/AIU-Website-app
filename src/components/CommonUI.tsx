@@ -580,13 +580,14 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       <div className="main-column">
         <div className="official-page-header">
           {location.pathname === '/' ? (
-            <img
-              src="/images/official_header_home.webp"
-              width={1728}
-              height={1152}
-              alt="Banaras Hindu University & AIU Kashi Yuva Mahotsav 2027"
-              className="official-header-home"
-            />
+            <picture className="official-header-picture">
+              <source media="(min-width: 768px)" srcSet="/assets/aistudio/desktop_f9cb57b1.jpg" />
+              <img
+                src="/assets/aistudio/mobile_d495e1e4.jpg"
+                alt="Banaras Hindu University & AIU Kashi Yuva Mahotsav 2027"
+                className="official-header-home"
+              />
+            </picture>
           ) : (
             <img
               src="/images/official_header.png"
