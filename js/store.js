@@ -1,4 +1,4 @@
-// Reactive app state, localStorage preferences, theme, toasts, offline & install state
+// Reactive app state, localStorage preferences, toasts, offline & install state
 import { getStrings } from './i18n.js';
 import {
   clearStoredSession,
@@ -18,7 +18,6 @@ const LOCKOUT_MS = 15 * 60 * 1000;
 
 const defaultPrefs = {
   lang: 'en',
-  theme: 'system', // 'system' | 'light' | 'dark'
   savedEventIds: [],
   readNoticeIds: [],
   myContingentId: '',
@@ -31,7 +30,6 @@ function loadPrefs() {
     const p = JSON.parse(raw);
     return {
       lang: p.lang === 'hi' ? 'hi' : 'en',
-      theme: ['light', 'dark', 'system'].includes(p.theme) ? p.theme : 'system',
       savedEventIds: Array.isArray(p.savedEventIds) ? p.savedEventIds.map(String) : [],
       readNoticeIds: Array.isArray(p.readNoticeIds) ? p.readNoticeIds.map(String) : [],
       myContingentId: typeof p.myContingentId === 'string' ? p.myContingentId : '',
@@ -108,29 +106,14 @@ export function driveUrl() {
   return getEffectiveDriveUrl(state.appConfig.drive_upload_url || state.appConfig.drive_gallery_url || '');
 }
 
-export function applyTheme() {
-  const pref = state.prefs.theme;
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const resolved = pref === 'dark' ? 'dark' : pref === 'light' ? 'light' : (prefersDark ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', resolved);
+function syncDocumentLang() {
   document.documentElement.lang = state.prefs.lang === 'hi' ? 'hi' : 'en';
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) {
-    themeMeta.setAttribute('content', resolved === 'dark' ? '#170b0d' : '#80181b');
-  }
 }
 
 export function setLanguage(lang) {
   state.prefs.lang = lang === 'hi' ? 'hi' : 'en';
   savePrefs(state.prefs);
-  applyTheme();
-  notify();
-}
-
-export function setTheme(theme) {
-  state.prefs.theme = ['light', 'dark', 'system'].includes(theme) ? theme : 'system';
-  savePrefs(state.prefs);
-  applyTheme();
+  syncDocumentLang();
   notify();
 }
 
@@ -275,16 +258,7 @@ export async function initStore() {
     window.navigator.standalone === true;
   state.isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
 
-  applyTheme();
-
-  if (window.matchMedia) {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    if (mq.addEventListener) {
-      mq.addEventListener('change', () => {
-        if (state.prefs.theme === 'system') applyTheme();
-      });
-    }
-  }
+  syncDocumentLang();
 
   window.addEventListener('online', () => {
     state.online = true;

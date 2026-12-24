@@ -60,35 +60,6 @@
   --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-[data-theme='dark'] {
-  --bg: #170b0d;
-  --surface: #231215;
-  --surface-variant: #351c20;
-  --border: rgba(215, 180, 107, 0.28);
-  --border-strong: #613940;
-  --primary: #ffb3b6;
-  --on-primary: #440709;
-  --primary-container: #80181b;
-  --on-primary-container: #fbe4e5;
-  --secondary: #b5c7ff;
-  --on-secondary: #101e4a;
-  --secondary-container: #1a2c63;
-  --on-secondary-container: #e3eafc;
-  --text: #faf2dc;
-  --text-muted: #dfd2c0;
-
-  --status-open: #6ee7a8;
-  --status-progress: #fcd34d;
-  --status-crowded: #fdba74;
-  --status-closed: #fca5a5;
-
-  --alert-crimson: #fca5a5;
-  --alert-crimson-container: #5c1215;
-  --on-alert-crimson-container: #ffe2e2;
-
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.4);
-}
-
 *,
 *::before,
 *::after {
@@ -161,10 +132,6 @@ img {
 :focus-visible {
   outline: 3px solid var(--bhu-saffron-deep);
   outline-offset: 2px;
-}
-
-[data-theme='dark'] :focus-visible {
-  outline-color: var(--bhu-gold);
 }
 
 .font-display {
@@ -784,10 +751,6 @@ img {
   font-weight: 700;
   color: var(--bhu-maroon-dark);
   line-height: 1.2;
-}
-
-[data-theme='dark'] .hero-banner-title {
-  color: #faf2dc;
 }
 
 .hero-banner-sub {

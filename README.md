@@ -16,7 +16,7 @@ Built as a **plain static site** using HTML, CSS, and vanilla JavaScript (ES mod
   - Accommodation (11 BHU hostels with Google Maps links)
   - Help (official contacts, BHU emergency numbers, EN/HI FAQ accordions)
   - Committee, Rules & Info, About Fest, Official Messages
-  - Settings (English/Hindi toggle, Light/Dark/System theme, My Schedule with `.ics` export, My Contingent selector, PWA install button, Privacy Policy)
+  - Settings (English/Hindi toggle, My Schedule with `.ics` export, My Contingent selector, PWA install button, Privacy Policy)
 - **Staff Admin Console (`#/admin`)**:
   - Connects directly to Supabase Auth & PostgREST via `fetch` (session stored only in `sessionStorage`, 12-hour inactivity auto-logout, 5-attempt 15-minute lockout)
   - Role-gated tabs: Notices, Events, Venues, Gallery upload, Lost & Found moderation, Contacts & Drive URL, Staff account RPCs (`create_staff_account`, `reset_staff_password`, `delete_staff_account`), and Audit Log
