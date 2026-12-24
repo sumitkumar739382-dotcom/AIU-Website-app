@@ -2,31 +2,63 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Kashi Yuva Mahotsav 2027 | AIU North Central Zone Youth Festival, BHU</title>
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#FFF2C7" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Kashi Yuva Mahotsav 2027 — BHU Varanasi</title>
     <meta
       name="description"
-      content="Official portal for AIU's 40th Inter-University North Central Zone Youth Festival 2026-27 (Kashi Yuva Mahotsav 2027) at Banaras Hindu University, Varanasi."
+      content="Official website for Kashi Yuva Mahotsav 2027 — AIU's 40th Inter-University North Central Zone Youth Festival (UNIFEST) at Banaras Hindu University, Varanasi, 6–10 January 2027."
     />
-    <meta property="og:title" content="Kashi Yuva Mahotsav 2027 | AIU North Central Zone Youth Festival, BHU" />
+    <meta property="og:title" content="Kashi Yuva Mahotsav 2027 — BHU Varanasi" />
     <meta
       property="og:description"
-      content="Official portal for AIU's 40th Inter-University North Central Zone Youth Festival 2026-27 (Kashi Yuva Mahotsav 2027) at Banaras Hindu University, Varanasi."
+      content="Schedule, venues, notices, gallery, lost & found, accommodation, and official contacts for Kashi Yuva Mahotsav 2027 at BHU Varanasi."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="/images/banner-desktop.webp" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/png" href="/images/launcher_emblem_transparent.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="theme-color" content="#80181b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="KYM 2027" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/css/fonts.css" />
+    <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a id="skip-link" class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="status-bar-scrim" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <nav id="nav-rail" class="nav-rail" aria-label="Primary navigation"></nav>
+
+      <div class="main-column">
+        <header id="site-header" class="official-page-header"></header>
+        <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite"></div>
+
+        <main id="main-content" class="page-content" tabindex="-1">
+          <div class="fest-card fest-card-pad empty-state">
+            <h1 class="font-display m-0">Kashi Yuva Mahotsav 2027</h1>
+            <p class="muted-text m-0">Loading festival information…</p>
+          </div>
+        </main>
+
+        <footer id="site-footer" class="site-footer"></footer>
+      </div>
+    </div>
+
+    <nav id="bottom-dock" class="bottom-dock" aria-label="Mobile navigation"></nav>
+    <div id="toast-host" class="toast hidden" role="status" aria-live="polite"></div>
+    <div id="update-toast" class="update-toast hidden" role="status" aria-live="polite"></div>
+
+    <noscript>
+      <div class="fest-card fest-card-pad">
+        Kashi Yuva Mahotsav 2027 requires JavaScript to display schedules, venues, and notices. Please enable JavaScript in your browser.
+      </div>
+    </noscript>
+
+    <script type="module" src="/js/app.js"></script>
   </body>
 </html>

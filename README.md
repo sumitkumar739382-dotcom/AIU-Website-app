@@ -1,69 +1,62 @@
-# Kashi Yuva Mahotsav 2027 — AIU Youth Fest Web Portal (BHU, Varanasi)
+# Kashi Yuva Mahotsav 2027 — Static Website & PWA
 
-Official web portal (**React + TypeScript + Vite**) for **AIU's 40th Inter-University North Central Zone Youth Festival 2026-27 (UNIFEST)** — **Kashi Yuva Mahotsav 2027 (काशी युवा महोत्सव)**, hosted at **Banaras Hindu University (BHU), Varanasi** (`6th–10th January 2027`), powered by **Supabase** and **Google Drive Apps Script**.
+Official website for **Kashi Yuva Mahotsav 2027** — AIU's 40th Inter-University North Central Zone Youth Festival (UNIFEST), hosted by **Banaras Hindu University (BHU), Varanasi**, **6–10 January 2027**.
 
----
+Built as a **plain static site** using HTML, CSS, and vanilla JavaScript (ES modules) with **no build step, no npm, no React, no TypeScript, no Vite, and no CDN scripts**.
 
-## Architecture & Features
+## Features
 
-- **Public-First Access (Zero Sign-Up):** Participants, contingents, and visitors open straight to **Home**. No registration, login, or tracking profile is required for attendees.
-- **Kashi Brochure Design & Localization:** Deep Maroon (`#80181B`), Royal Indigo (`#233A7E`), Kashi Gold (`#D7B46B`), Vermilion (`#E85D22`), and Warm Parchment Cream (`#FBF4DC`) palette with `Playfair Display` + `Plus Jakarta Sans` + `Noto Sans Devanagari` fonts, **English / Hindi** runtime localization, and a **© Dean of Students, BHU** copyright dialog in the footer.
-- **Official Festival Brochure (PDF):** Bundled web brochure ([`public/brochure/Kashi_Yuva_Mahotsav_2027_Brochure.pdf`](public/brochure/Kashi_Yuva_Mahotsav_2027_Brochure.pdf)) accessible directly from **Home** (**View Brochure** / **Download PDF**).
-- **Adaptive Navigation:** Responsive bottom dock on mobile viewports and sidebar rail on desktop across **Home**, **Events**, **Venues**, **Notices** (with unread badge), and **Help**.
-- **Events & My Schedule:** 27 events across `Music`, `Dance`, `Theatre`, `Literary`, and `Fine Arts` with rules, judging criteria, day filters, live performer schedule, **Save to My Schedule** (stored locally in the browser), and `.ics` calendar reminder export.
-- **Venues & Brochure Campus Map:** 5 official BHU venues (`Swatantrata Bhawan`, `Pt. Onkar Nath Thakur Prekshagrih`, `Faculty Lounge, Faculty of Law`, `Faculty of Visual Arts`, `K N Udupa Auditorium`) with the BHU campus map from the brochure, verified Google Maps coordinates from brochure QR codes, campus gates, and travel routes.
-- **Accommodation & Official Messages:** 12 BHU hostels with photos and Google Maps links (`src/pages/AccommodationPage.tsx`), plus official messages from AIU & BHU dignitaries (`src/pages/MessagesPage.tsx`).
-- **Committee & Developer Team:** Ordered into **Key Office Bearers**, **Organising Committee Members**, **Core Committee**, and **Developer Team**.
-- **Day-Wise Gallery & Home Carousel:** Auto-scrolling Home carousel for selected featured photos and a Day 1–5 filterable **Gallery** backed by Supabase `gallery_images` + Google Drive (`scripts/google_drive_gallery_script.gs`), with stale-while-revalidate `localStorage` caching, `sz=w800` thumbnails, and automatic day-wise file renaming (`Day_<day>_<yyyyMMdd_HHmmss>_<slug>.<ext>`).
-- **Lost & Found:** Publicly accessible **Lost & Found** tab on **Home** where visitors can upload photos with mandatory description and contact details (`tel:` tap-to-call) to the connected Google Drive folder. Public visitors only see **Lost** items; **Found** items are visible only to signed-in staff.
-- **BHU Emergency Contact Numbers:** Tap-to-call cards on both **Home** and **Help** for Chief Proctor Office BHU, B.H.U. Control Room, S.S.H. Emergency Ward, and Ambulance BHU, plus festival coordinator contacts and participating contingents directory.
+- **Public festival guide** (hash-routed single-page app):
+  - Home with responsive uncropped banner (`images/banner-desktop.webp` on desktop, `images/banner-mobile.webp` on mobile), brochure PDF view/download, quick-access tiles, dignitary messages preview, and official contacts
+  - Events (search, category chips, day filter, saved events, rules, judging criteria, venue link, `.ics` calendar export with `TZID=Asia/Kolkata`)
+  - Venues (campus map, venue details, coordinator, facilities, Google Maps embed & directions)
+  - Notices (pinned first, type filters, mark all read, unread badge)
+  - Gallery (day filters, Google Drive feed merge, accessible lightbox modal)
+  - Lost & Found (client-side compressed image submission, organiser moderation, masked phone numbers publicly)
+  - Accommodation (11 BHU hostels with Google Maps links)
+  - Help (official contacts, BHU emergency numbers, EN/HI FAQ accordions)
+  - Committee, Rules & Info, About Fest, Official Messages
+  - Settings (English/Hindi toggle, Light/Dark/System theme, My Schedule with `.ics` export, My Contingent selector, PWA install button, Privacy Policy)
+- **Staff Admin Console (`#/admin`)**:
+  - Connects directly to Supabase Auth & PostgREST via `fetch` (session stored only in `sessionStorage`, 12-hour inactivity auto-logout, 5-attempt 15-minute lockout)
+  - Role-gated tabs: Notices, Events, Venues, Gallery upload, Lost & Found moderation, Contacts & Drive URL, Staff account RPCs (`create_staff_account`, `reset_staff_password`, `delete_staff_account`), and Audit Log
+- **Installable Offline-First PWA**:
+  - `manifest.webmanifest`, self-hosted WOFF2 fonts (`fonts/`), inline SVG icon sprite (`js/icons.js`), versioned service worker (`sw.js`), and `offline.html` fallback
+  - Strict zero-`unsafe-inline` Content Security Policy configured in `vercel.json`
 
----
+## Configuration (`js/config.js`)
 
-## Staff Portal, Roles & Authentication
+Edit `js/config.js` to connect live backends (these are **public** client values; **never** put a `service_role` key in any file):
 
-Staff sign in discreetly from **Help** or **Settings → Staff Login** using **Supabase Auth** (`@aiuBHU.internal` User ID; typing only the prefix before `@` auto-appends `@aiuBHU.internal`):
-
-- **Roles (`public.staff.role`):**
-  - `official`: Read everything and **post notices** only.
-  - `organiser`: Manage events, performer schedules, venues & live statuses, notices, contingents, gallery uploads/sync, **CSV/XLSX Data Import + Undo**, and private **Participants** view.
-  - `developer` / `super_admin`: Full superset + manage staff accounts/roles/disable state, configure Google Drive Web App URL (`app_config`), view `audit_log`, toggle `maintenanceMode`, and manage supported configuration.
-- **Security Safeguards:**
-  - Forced **Set new password** screen on first login (`mustChangePassword == true`).
-  - 5 failed login attempts trigger a 15-minute client lockout; 12 hours of inactivity triggers automatic logout.
-  - Disabled accounts are immediately signed out and blocked.
-  - Row-Level Security (RLS) in `supabase/migrations/0001_schema.sql` and RPC safeguards in `0002_staff_rpcs_and_grants.sql` prevent demoting/disabling self or the last active super admin/developer.
-
----
-
-## Google Drive Gallery & Lost & Found Setup
-
-1. Open [script.google.com](https://script.google.com) → **New project** and paste [`scripts/google_drive_gallery_script.gs`](scripts/google_drive_gallery_script.gs).
-2. In **Project Settings → Script Properties**, set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and optionally `FOLDER_ID` (defaults to auto-creating `Kashi_Yuva_Mahotsav_Gallery` in Drive) and `ADMIN_READ_KEY`.
-3. Deploy as a **Web app** (**Execute as:** `Me`, **Who has access:** `Anyone`) and set `VITE_GDRIVE_UPLOAD_URL` (or configure the `/exec` URL in **Admin → Gallery**).
-
----
-
-## Local Development & Production Build
-
-Requires **Node.js 20+**:
-
-```bash
-cp .env.example .env   # Fill in Supabase & Google Drive URLs
-npm ci
-npm run dev            # Starts Vite dev server on http://localhost:3000
-npm run build          # TypeScript check + production bundle in dist/
+```js
+export const SUPABASE_URL = '';
+export const SUPABASE_ANON_KEY = '';
+export const DRIVE_UPLOAD_URL = '';
+export const INTERNAL_EMAIL_DOMAIN = 'aiuBHU.internal';
 ```
 
-- [`vercel.json`](vercel.json) configures security headers and SPA rewrites (`/(.*) -> /index.html`) for `BrowserRouter` routes.
+When left empty, the site runs cleanly using the bundled JSON files in `data/`.
 
----
+## Local Preview
 
-## Supabase & Staff Scripts
+Serve the repository root over HTTP (service workers require `localhost` or HTTPS):
 
-- Schema, RLS policies, RPCs, and migrations live under [`supabase/`](supabase/).
-- Staff seeding & CLI helpers:
-  - `seed/seed_developer_supabase.mjs`
-  - `admin/supabase_create_staff.mjs`
-- Sample CSV templates for bulk import live under [`samples/`](samples/).
-- See [`DEPLOYMENT.md`](DEPLOYMENT.md) for Vercel & Supabase deployment instructions.
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
+
+## Deploying on Vercel
+
+- **Framework Preset:** `Other`
+- **Build Command:** *(leave empty)*
+- **Output Directory:** `.`
+- **Root Directory:** *(leave empty / repository root)*
+
+## Testing Offline Mode & Install
+
+1. Open `http://localhost:8000` (or the deployed HTTPS URL) in Chrome or Edge.
+2. Open **DevTools → Application → Service Workers** and confirm `sw.js` is **Activated and running**.
+3. Open **DevTools → Network** and toggle **Offline** (or switch off Wi-Fi), then reload the page and browse Home, Events, Venues, Notices, Rules, Accommodation, and Help — all bundled data, fonts, and banners remain available offline.
+4. Click the **Install App** button on Home/Settings or the browser address-bar install icon. On iPhone/iPad Safari, tap **Share → Add to Home Screen**.

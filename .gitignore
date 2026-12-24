@@ -25,5 +25,9 @@ Thumbs.db
 admin/credentials*
 staff_to_recreate.csv
 
-# AI Studio platform metadata (excluded from clean GitHub repo)
+# AI Studio platform metadata & local preview shim (excluded from clean GitHub repo)
 metadata.json
+package.json
+package-lock.json
+bun.lock
+.preview-server.mjs
