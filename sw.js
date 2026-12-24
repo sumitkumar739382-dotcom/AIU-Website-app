@@ -1,5 +1,5 @@
 /* Service Worker for Kashi Yuva Mahotsav 2027 — Offline-first static PWA */
-const SHELL_CACHE = 'kym-2027-v2';
+const SHELL_CACHE = 'kym-2027-v3';
 const DATA_CACHE = 'kym-2027-data-v1';
 const IMG_CACHE = 'kym-2027-img-v1';
 const MAX_IMG_ENTRIES = 80;
@@ -30,6 +30,9 @@ const PRECACHE_URLS = [
   '/images/official_footer.png',
   '/images/launcher_emblem.jpg',
   '/images/img_bhu_campus_map.jpg',
+  '/images/img_bhu_hero_banner.webp',
+  '/images/img_cultural_music_dance.webp',
+  '/images/img_theatre_literary_arts.webp',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-512-maskable.png',
@@ -114,8 +117,11 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+  } else if (event.data.type === 'CLEAR_DATA_CACHE') {
+    event.waitUntil(caches.delete('kym-2027-data-v1'));
   }
 });
 

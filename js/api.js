@@ -599,6 +599,20 @@ export async function fetchAllPublicData(bundled) {
 // Auth & Staff Profile
 // ---------------------------------------------------------------------------
 
+function clearSwDataCache() {
+  try {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_DATA_CACHE' });
+    }
+    navigator.serviceWorker.ready
+      .then((reg) => reg.active?.postMessage({ type: 'CLEAR_DATA_CACHE' }))
+      .catch(() => {});
+  } catch {
+    // Ignore if service worker unavailable
+  }
+}
+
 export async function signInStaff(userIdInput, password) {
   if (!isSupabaseConfigured()) {
     throw new Error('Staff sign-in requires SUPABASE_URL and SUPABASE_ANON_KEY in js/config.js.');
@@ -634,6 +648,7 @@ export async function signInStaff(userIdInput, password) {
     clearStoredSession();
     throw new Error('This staff account is disabled or not registered.');
   }
+  clearSwDataCache();
   return { session, staff };
 }
 
@@ -676,6 +691,7 @@ export async function signOutStaffRemote() {
     }).catch(() => {});
   }
   clearStoredSession();
+  clearSwDataCache();
 }
 
 export async function fetchCurrentStaffProfile(userId) {

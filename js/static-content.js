@@ -223,14 +223,14 @@ export function resolveGalleryImage(imageKey) {
   }
   switch (raw) {
     case 'cultural_music':
-      return '/images/img_cultural_music_dance.jpg';
+      return '/images/img_cultural_music_dance.webp';
     case 'theatre_arts':
-      return '/images/img_theatre_literary_arts.jpg';
+      return '/images/img_theatre_literary_arts.webp';
     case 'campus_map':
       return '/images/img_bhu_campus_map.jpg';
     case 'bhu_hero':
     default:
-      return '/images/img_bhu_hero_banner.jpg';
+      return '/images/img_bhu_hero_banner.webp';
   }
 }
 
