@@ -395,7 +395,7 @@ function renderShell() {
     footer.appendChild(
       el('p', {
         className: 'footer-credit',
-        text: 'Kashi Yuva Mahotsav 2027 • Banaras Hindu University, Varanasi • Under the aegis of AIU',
+        text: 'Kashi Yuva Mahotsav 2027 · Banaras Hindu University, Varanasi',
       }),
     );
   }

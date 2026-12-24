@@ -44,10 +44,10 @@ export function liveStatusBadge(status) {
   const s = String(status || '').trim();
   if (!s) return null;
   const low = s.toLowerCase();
-  let cls = 'pill pill-status-open';
-  if (low.includes('progress') || low.includes('busy')) cls = 'pill pill-status-progress';
-  else if (low.includes('crowd') || low.includes('full')) cls = 'pill pill-status-crowded';
-  else if (low.includes('clos')) cls = 'pill pill-status-closed';
+  let cls = 'status-label status-open';
+  if (low.includes('progress') || low.includes('busy')) cls = 'status-label status-progress';
+  else if (low.includes('crowd') || low.includes('full')) cls = 'status-label status-crowded';
+  else if (low.includes('clos')) cls = 'status-label status-closed';
   return el('span', { className: cls, text: s });
 }
 
@@ -277,27 +277,23 @@ export function buildInstallCard(rerender, compact = false) {
       : s.install_card_sub;
 
   return el(
-    'section',
-    {
-      className: compact
-        ? 'fest-card fest-card-secondary fest-card-pad stack-sm'
-        : 'fest-card fest-card-secondary fest-card-pad row-between-wrap',
-    },
+    'div',
+    { className: compact ? 'utility-block install-strip-standalone stack-xs' : 'utility-block stack-xs' },
+    el('h2', { className: 'utility-heading', text: s.install_card_title }),
+    el('p', { className: 'm-0 text-sm muted-text', text: subText }),
     el(
       'div',
-      { className: 'stack-xs install-card-copy' },
-      el('div', { className: 'font-bold', text: s.install_card_title }),
-      el('div', { className: 'text-sm muted-text', text: subText }),
-    ),
-    el(
-      'button',
-      {
-        type: 'button',
-        className: 'btn btn-primary',
-        onClick: () => triggerInstallPrompt(rerender),
-      },
-      icon('download', 16),
-      s.install_app,
+      { className: 'mt-sm' },
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'btn btn-outline btn-sm',
+          onClick: () => triggerInstallPrompt(rerender),
+        },
+        icon('download', 15),
+        s.install_app,
+      ),
     ),
   );
 }

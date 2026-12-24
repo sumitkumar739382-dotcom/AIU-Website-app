@@ -97,6 +97,38 @@ export function clear(node) {
   return node;
 }
 
+/** @type {string[]} */
+export const EVENT_CATEGORIES = [
+  'Music',
+  'Dance',
+  'Theatre',
+  'Literary',
+  'Fine Arts',
+  'Miscellaneous',
+];
+
+/**
+ * Checks whether an event counts as a competition (excludes Miscellaneous).
+ * @param {{ category?: string | null } | null | undefined} ev
+ * @returns {boolean}
+ */
+export function isCompetitionEvent(ev) {
+  return String(ev?.category || '').trim() !== 'Miscellaneous';
+}
+
+/**
+ * Converts a category name to a safe CSS/data slug.
+ * @param {string | null | undefined} category
+ * @returns {string}
+ */
+export function categorySlug(category) {
+  return String(category || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 /** @type {Record<number, string>} */
 export const DAY_DATES = {
   1: '06-01-2027',
@@ -156,14 +188,19 @@ export function formatDisplayDate(val, fallback = 'Just now') {
  * @returns {string}
  */
 export function formatBrochureTiming(ev, tba = 'To be announced') {
-  if (ev.minMinutes !== null && ev.minMinutes !== undefined && ev.maxMinutes !== null && ev.maxMinutes !== undefined) {
-    return `${ev.minMinutes}–${ev.maxMinutes} mins`;
+  const min = ev?.minMinutes != null ? Number(ev.minMinutes) : NaN;
+  const max = ev?.maxMinutes != null ? Number(ev.maxMinutes) : NaN;
+  const dur = ev?.durationMin != null ? Number(ev.durationMin) : NaN;
+  const hasMin = Number.isFinite(min) && min > 0;
+  const hasMax = Number.isFinite(max) && max > 0;
+  if (hasMin && hasMax) {
+    return min === max ? `${min} mins` : `${min}–${max} mins`;
   }
-  if (ev.maxMinutes !== null && ev.maxMinutes !== undefined) {
-    return `Up to ${ev.maxMinutes} mins`;
+  if (hasMax) {
+    return `Up to ${max} mins`;
   }
-  if (ev.durationMin && ev.durationMin > 0) {
-    return `${ev.durationMin} mins`;
+  if (Number.isFinite(dur) && dur > 0) {
+    return `${dur} mins`;
   }
   return tba;
 }

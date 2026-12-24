@@ -1,4 +1,4 @@
-// Settings page renderer (Language, My Schedule, My Contingent, PWA Install, Privacy)
+// Settings page renderer — flat editorial layout (Language, My Schedule, My Contingent, PWA Install, Privacy)
 import { clear, downloadEventIcs, el, navigate } from '../utils.js';
 import { formatDay } from '../i18n.js';
 import { icon } from '../icons.js';
@@ -60,75 +60,83 @@ export function renderSettings(container, rerender) {
     );
   };
 
+  const installBlock = buildInstallCard(rerender, true);
+
   const root = el(
     'div',
-    { className: 'stack-md' },
+    { className: 'stack-lg' },
     pageTopBar(s.settings_title),
-    sectionHeader(s.my_schedule_title, 'bookmarkCheck', savedEvents.length > 0 ? String(savedEvents.length) : ''),
-    savedEvents.length === 0
-      ? el('div', { className: 'fest-card fest-card-muted fest-card-pad text-sm muted-text', text: s.no_saved_events })
-      : el(
-          'div',
-          { className: 'stack-sm' },
-          ...savedEvents.map((ev) => {
-            const vName = venueMap.get(ev.venueId)?.name || s.to_be_announced;
-            return el(
-              'div',
-              {
-                className: 'fest-card fest-card-clickable fest-card-pad row-between-wrap',
-                role: 'button',
-                tabIndex: 0,
-                onClick: () => navigate(`/events/${encodeURIComponent(ev.id)}`),
-                onKeydown: cardKeyActivate(() => navigate(`/events/${encodeURIComponent(ev.id)}`)),
-              },
-              el(
-                'div',
-                { className: 'flex-1 stack-xs' },
-                el('div', { className: 'font-bold', text: ev.title }),
-                el('div', {
-                  className: 'text-sm muted-text',
-                  text: ev.day > 0 ? `${formatDay(state.prefs.lang, ev.day)} • ${ev.startTime || s.to_be_announced} • ${vName}` : `${s.to_be_announced} • ${vName}`,
-                }),
-              ),
-              el(
-                'div',
-                {
-                  className: 'row-center',
-                  onClick: (e) => e.stopPropagation(),
-                },
-                el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'icon-btn',
-                    'aria-label': s.add_to_calendar,
-                    onClick: () => downloadEventIcs(ev, vName),
-                  },
-                  icon('calendar', 18),
-                ),
-                el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'icon-btn',
-                    'aria-label': s.removed_from_schedule,
-                    onClick: () => {
-                      toggleSavedEvent(ev.id);
-                      rerender();
-                    },
-                  },
-                  icon('trash', 18),
-                ),
-              ),
-            );
-          }),
-        ),
     el(
       'section',
-      { className: 'fest-card fest-card-pad stack-md' },
+      { className: 'editorial-section stack-sm' },
+      sectionHeader(s.my_schedule_title, '', savedEvents.length > 0 ? String(savedEvents.length) : ''),
+      savedEvents.length === 0
+        ? el('p', { className: 'm-0 text-sm muted-text', text: s.no_saved_events })
+        : el(
+            'div',
+            { className: 'editorial-list' },
+            ...savedEvents.map((ev) => {
+              const vName = venueMap.get(ev.venueId)?.name || s.to_be_announced;
+              return el(
+                'div',
+                {
+                  className: 'editorial-row editorial-row-clickable row-between-wrap',
+                  role: 'button',
+                  tabIndex: 0,
+                  onClick: () => navigate(`/events/${encodeURIComponent(ev.id)}`),
+                  onKeydown: cardKeyActivate(() => navigate(`/events/${encodeURIComponent(ev.id)}`)),
+                },
+                el(
+                  'div',
+                  { className: 'flex-1 stack-xs' },
+                  el('div', { className: 'font-bold', text: ev.title }),
+                  el('div', {
+                    className: 'meta-line',
+                    text: ev.day > 0
+                      ? [formatDay(state.prefs.lang, ev.day), ev.startTime || s.to_be_announced, vName].join(' · ')
+                      : [s.to_be_announced, vName].join(' · '),
+                  }),
+                ),
+                el(
+                  'div',
+                  {
+                    className: 'row-center',
+                    onClick: (e) => e.stopPropagation(),
+                  },
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'icon-btn',
+                      'aria-label': s.add_to_calendar,
+                      onClick: () => downloadEventIcs(ev, vName),
+                    },
+                    icon('calendar', 18),
+                  ),
+                  el(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'icon-btn',
+                      'aria-label': s.removed_from_schedule,
+                      onClick: () => {
+                        toggleSavedEvent(ev.id);
+                        rerender();
+                      },
+                    },
+                    icon('trash', 18),
+                  ),
+                ),
+              );
+            }),
+          ),
+    ),
+    el(
+      'section',
+      { className: 'editorial-section stack-md' },
       el(
         'div',
-        { className: 'stack-sm' },
+        { className: 'stack-xs' },
         el('div', { className: 'font-bold', text: s.language_setting }),
         el(
           'div',
@@ -137,27 +145,32 @@ export function renderSettings(container, rerender) {
           el('button', { type: 'button', className: state.prefs.lang === 'hi' ? 'chip active' : 'chip', onClick: () => { setLanguage('hi'); rerender(); } }, 'हिन्दी'),
         ),
       ),
-      el('div', { className: 'divider' }),
       el(
         'div',
-        { className: 'stack-sm' },
+        { className: 'stack-xs' },
         el('div', { className: 'font-bold', text: s.contingent_setting }),
         el(
-          'button',
-          { type: 'button', className: 'btn btn-outline btn-full', onClick: openContingentPicker },
-          myContingent ? `${myContingent.universityName} (${myContingent.state})` : s.not_selected,
+          'div',
+          {},
+          el(
+            'button',
+            { type: 'button', className: 'btn btn-outline', onClick: openContingentPicker },
+            myContingent ? `${myContingent.universityName} (${myContingent.state})` : s.not_selected,
+          ),
         ),
       ),
     ),
-    buildInstallCard(rerender, true),
+    installBlock ? el('section', { className: 'editorial-section' }, installBlock) : null,
     el(
       'section',
-      { className: 'fest-card fest-card-pad stack-xs' },
-      el('a', { href: '/privacy.html', className: 'btn btn-ghost btn-ghost-start' }, icon('shield', 18), s.privacy_policy_title),
-      el('div', { className: 'divider' }),
-      el('button', { type: 'button', className: 'btn btn-ghost btn-ghost-start', onClick: () => navigate('/about') }, icon('info', 18), s.about_festival_title),
-      el('div', { className: 'divider' }),
-      el('button', { type: 'button', className: 'btn btn-ghost btn-ghost-start', onClick: () => navigate('/admin') }, icon('shield', 18), state.staff ? s.tile_admin : s.staff_login_link),
+      { className: 'editorial-section' },
+      el(
+        'nav',
+        { className: 'more-links-list', 'aria-label': s.more_links_heading },
+        el('a', { href: '/privacy.html', className: 'more-link-item', text: s.privacy_policy_title }),
+        el('a', { href: '/about', className: 'more-link-item', text: s.about_festival_title }),
+        el('a', { href: '/admin', className: 'more-link-item', text: state.staff ? s.tile_admin : s.staff_login_link }),
+      ),
     ),
   );
   clear(container);

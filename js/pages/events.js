@@ -1,14 +1,16 @@
 // Events list and event detail page renderers
 import {
+  categorySlug,
   clear,
   DAY_DATES,
   downloadEventIcs,
   el,
+  EVENT_CATEGORIES,
   formatBrochureTiming,
   navigate,
   safeTelHref,
 } from '../utils.js';
-import { formatDay, formatDuration } from '../i18n.js';
+import { formatCategory, formatDay, formatDuration } from '../i18n.js';
 import { icon } from '../icons.js';
 import { showToast, state, strings, toggleSavedEvent } from '../store.js';
 import {
@@ -33,7 +35,7 @@ function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
     host.appendChild(
       el(
         'div',
-        { className: 'fest-card fest-card-muted fest-card-pad empty-state' },
+        { className: 'empty-state-flat' },
         el('p', { className: 'muted-text m-0', text: s.empty_results }),
       ),
     );
@@ -42,15 +44,21 @@ function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
   list.forEach((ev) => {
     const venueName = venueMap.get(ev.venueId)?.name || s.to_be_announced;
     const isSaved = savedSet.has(ev.id);
-    const scheduleLabel =
+    const dayText =
       ev.day > 0
-        ? `${formatDay(state.prefs.lang, ev.day)} (${DAY_DATES[ev.day] || ''}) • ${ev.startTime || s.to_be_announced}`
+        ? `${formatDay(state.prefs.lang, ev.day)}${DAY_DATES[ev.day] ? ` (${DAY_DATES[ev.day]})` : ''}`
         : s.to_be_announced;
+    const timeText = ev.startTime || s.to_be_announced;
+    const catLabel = formatCategory(state.prefs.lang, ev.category);
+    const catSlug = categorySlug(ev.category);
+    const tailMetaParts = [dayText, timeText, venueName].filter(Boolean);
+    const durationText = formatBrochureTiming(ev, '');
+
     host.appendChild(
       el(
         'article',
         {
-          className: 'fest-card fest-card-clickable fest-card-pad stack-sm',
+          className: 'editorial-row editorial-row-clickable stack-xs',
           role: 'button',
           tabIndex: 0,
           onClick: () => navigate(`/events/${encodeURIComponent(ev.id)}`),
@@ -59,7 +67,18 @@ function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
         el(
           'div',
           { className: 'row-between' },
-          el('span', { className: 'pill pill-secondary', text: ev.category }),
+          el(
+            'div',
+            { className: 'meta-line' },
+            catLabel
+              ? el('span', {
+                  className: catSlug ? `cat-label cat-label-${catSlug}` : 'cat-label',
+                  text: catLabel,
+                })
+              : null,
+            catLabel && tailMetaParts.length > 0 ? ' · ' : null,
+            tailMetaParts.join(' · '),
+          ),
           el(
             'button',
             {
@@ -75,25 +94,15 @@ function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
             icon(isSaved ? 'bookmarkCheck' : 'bookmark', 18, isSaved ? 'text-primary' : ''),
           ),
         ),
+        el('h2', { className: 'card-heading', text: state.prefs.lang === 'hi' && ev.hindiName ? ev.hindiName : ev.title }),
+        ev.hindiName && state.prefs.lang !== 'hi'
+          ? el('div', { className: 'text-sm text-primary font-semibold', text: ev.hindiName })
+          : null,
         el(
           'div',
-          { className: 'stack-xs' },
-          el('h2', { className: 'card-heading', text: state.prefs.lang === 'hi' && ev.hindiName ? ev.hindiName : ev.title }),
-          ev.hindiName && state.prefs.lang !== 'hi'
-            ? el('div', { className: 'text-sm text-primary font-semibold', text: ev.hindiName })
-            : null,
-        ),
-        el(
-          'div',
-          { className: 'stack-xs text-sm muted-text' },
-          el('div', { className: 'row-center' }, icon('clock', 14), scheduleLabel),
-          el('div', { className: 'row-center' }, icon('pin', 14), venueName),
-        ),
-        el(
-          'div',
-          { className: 'row-between text-xs muted-text' },
-          el('span', { text: formatBrochureTiming(ev, s.to_be_announced) }),
-          el('span', { className: 'text-primary font-bold', text: s.view_details }),
+          { className: 'row-between-wrap text-xs muted-text' },
+          durationText ? el('span', { text: durationText }) : null,
+          el('span', { className: 'text-link', text: s.view_details }),
         ),
       ),
     );
@@ -105,7 +114,10 @@ export function renderEvents(container, rerender) {
   const venueMap = venueMapById();
   const savedSet = new Set(state.prefs.savedEventIds);
 
-  const categories = ['All', ...Array.from(new Set(state.events.map((e) => e.category).filter(Boolean)))];
+  const extraCategories = Array.from(
+    new Set(state.events.map((e) => e.category).filter((c) => c && !EVENT_CATEGORIES.includes(c))),
+  );
+  const categories = ['All', ...EVENT_CATEGORIES, ...extraCategories];
   const days = [1, 2, 3, 4, 5];
 
   function filteredEvents() {
@@ -116,12 +128,13 @@ export function renderEvents(container, rerender) {
       if (ui.eventSavedOnly && !savedSet.has(ev.id)) return false;
       if (!query) return true;
       const vName = venueMap.get(ev.venueId)?.name || '';
-      const hay = `${ev.title} ${ev.hindiName} ${ev.category} ${ev.description} ${ev.rules} ${ev.judgingCriteria} ${vName}`.toLowerCase();
+      const catLocalized = formatCategory(state.prefs.lang, ev.category);
+      const hay = `${ev.title} ${ev.hindiName} ${ev.category} ${catLocalized} ${ev.description} ${ev.rules} ${ev.judgingCriteria} ${vName}`.toLowerCase();
       return hay.includes(query);
     });
   }
 
-  const listHost = el('div', { className: 'grid-2' });
+  const listHost = el('div', { className: 'editorial-list' });
   renderEventListCards(listHost, filteredEvents(), venueMap, savedSet, s, rerender);
 
   const searchInput = el('input', {
@@ -157,12 +170,13 @@ export function renderEvents(container, rerender) {
           {
             type: 'button',
             className: ui.eventCategory === cat ? 'chip active' : 'chip',
+            dataset: cat === 'All' ? undefined : { category: categorySlug(cat) },
             onClick: () => {
               ui.eventCategory = cat;
               rerender();
             },
           },
-          cat === 'All' ? s.all_categories : cat,
+          cat === 'All' ? s.all_categories : formatCategory(state.prefs.lang, cat),
         ),
       ),
       el(
@@ -242,6 +256,9 @@ export function renderEventDetail(container, eventId, rerender) {
   const isSaved = state.prefs.savedEventIds.includes(ev.id);
   const performers = state.performersByEvent[ev.id] || [];
 
+  const catLabel = formatCategory(state.prefs.lang, ev.category);
+  const catSlug = categorySlug(ev.category);
+  const durationText = formatBrochureTiming(ev, '');
   const scheduleStr =
     ev.day > 0
       ? `${formatDay(state.prefs.lang, ev.day)} (${DAY_DATES[ev.day] || ''}) • ${ev.startTime || s.to_be_announced}`
@@ -258,31 +275,32 @@ export function renderEventDetail(container, eventId, rerender) {
     pageTopBar(ev.title),
     el(
       'div',
-      { className: 'fest-card fest-card-primary fest-card-pad stack-sm' },
+      { className: 'editorial-section stack-sm' },
       el(
         'div',
-        { className: 'row-wrap' },
-        el('span', { className: 'pill pill-saffron-solid', text: ev.category }),
-        el('span', { className: 'pill pill-secondary', text: formatBrochureTiming(ev, s.to_be_announced) }),
+        { className: 'meta-line' },
+        catLabel
+          ? el('span', {
+              className: catSlug ? `cat-label cat-label-${catSlug}` : 'cat-label',
+              text: catLabel,
+            })
+          : null,
+        catLabel && durationText ? ' · ' : null,
+        durationText || null,
       ),
-      el('h2', { className: 'card-heading-display', text: ev.title }),
       ev.hindiName ? el('div', { className: 'text-primary font-bold', text: ev.hindiName }) : null,
-      el('div', { className: 'row-center text-sm' }, icon('clock', 16), scheduleStr),
+      el('div', { className: 'text-sm', text: scheduleStr }),
       venue
         ? el(
-            'button',
-            {
-              type: 'button',
-              className: 'btn btn-ghost btn-ghost-start',
-              onClick: () => navigate(`/venues/${encodeURIComponent(venue.id)}`),
-            },
-            icon('pin', 16),
-            `${s.venue_heading}: ${venue.name}`,
+            'div',
+            { className: 'text-sm' },
+            `${s.venue_heading}: `,
+            el('a', { href: `/venues/${encodeURIComponent(venue.id)}`, className: 'text-link font-semibold', text: venue.name }),
           )
-        : el('div', { className: 'row-center text-sm muted-text' }, icon('pin', 16), `${s.venue_heading}: ${s.to_be_announced}`),
+        : el('div', { className: 'text-sm muted-text', text: `${s.venue_heading}: ${s.to_be_announced}` }),
       el(
         'div',
-        { className: 'row-wrap' },
+        { className: 'row-wrap mt-sm' },
         el(
           'button',
           {
@@ -306,7 +324,6 @@ export function renderEventDetail(container, eventId, rerender) {
               showToast(s.add_to_calendar, 'success');
             },
           },
-          icon('calendar', 16),
           s.add_to_calendar,
         ),
       ),
@@ -315,15 +332,15 @@ export function renderEventDetail(container, eventId, rerender) {
     ev.description
       ? el(
           'section',
-          { className: 'fest-card fest-card-pad stack-xs' },
-          sectionHeader(s.view_details, 'info'),
-          el('p', { className: 'm-0 leading-relaxed pre-wrap', text: ev.description }),
+          { className: 'editorial-section stack-xs' },
+          sectionHeader(s.view_details),
+          el('p', { className: 'm-0 leading-relaxed pre-wrap prose-measure', text: ev.description }),
         )
       : null,
     el(
       'section',
-      { className: 'fest-card fest-card-pad stack-sm' },
-      sectionHeader(s.participation_heading, 'users'),
+      { className: 'editorial-section stack-sm' },
+      sectionHeader(s.participation_heading),
       el(
         'div',
         { className: 'grid-2' },
@@ -331,61 +348,56 @@ export function renderEventDetail(container, eventId, rerender) {
         infoLine('Max Accompanists', ev.maxAccompanists > 0 ? String(ev.maxAccompanists) : '0'),
         infoLine('Max Total on Stage', ev.maxTotal > 0 ? String(ev.maxTotal) : s.to_be_announced),
         infoLine('Entries / University', ev.entriesPerUniversity > 0 ? String(ev.entriesPerUniversity) : '1'),
-        infoLine('Time Allowed', formatBrochureTiming(ev, s.to_be_announced)),
-        infoLine('Stage Setup Time', ev.setupMinutes != null ? formatDuration(state.prefs.lang, ev.setupMinutes) : s.to_be_announced),
+        durationText ? infoLine('Time Allowed', durationText) : null,
+        ev.setupMinutes > 0 ? infoLine('Stage Setup Time', formatDuration(state.prefs.lang, ev.setupMinutes)) : null,
       ),
     ),
-    ev.rules
+    ev.rules && ev.rules.trim()
       ? el(
           'section',
-          { className: 'fest-card fest-card-pad stack-xs' },
-          sectionHeader(s.rules_heading, 'gavel'),
-          el('div', { className: 'pre-wrap leading-relaxed', text: ev.rules }),
+          { className: 'editorial-section stack-xs' },
+          sectionHeader(s.rules_heading),
+          el('div', { className: 'pre-wrap leading-relaxed prose-measure', text: ev.rules }),
         )
       : null,
-    ev.judgingCriteria
+    ev.judgingCriteria && ev.judgingCriteria.trim()
       ? el(
           'section',
-          { className: 'fest-card fest-card-pad stack-xs' },
-          sectionHeader(s.judging_heading, 'check'),
-          el('div', { className: 'pre-wrap leading-relaxed', text: ev.judgingCriteria }),
+          { className: 'editorial-section stack-xs' },
+          sectionHeader(s.judging_heading),
+          el('div', { className: 'pre-wrap leading-relaxed prose-measure', text: ev.judgingCriteria }),
         )
       : null,
     el(
       'section',
-      { className: 'fest-card fest-card-pad row-start' },
-      icon('user', 18, 'text-primary'),
-      el(
-        'div',
-        {},
-        el('div', { className: 'text-xs font-bold text-primary', text: s.coordinator_heading }),
-        el('div', { className: 'font-bold', text: ev.coordinatorName || s.to_be_announced }),
-        ev.coordinatorPhone
-          ? el(
-              'a',
-              { href: safeTelHref(ev.coordinatorPhone), className: 'text-sm text-primary font-semibold' },
-              ev.coordinatorPhone,
-            )
-          : null,
-      ),
+      { className: 'editorial-section stack-xs' },
+      el('div', { className: 'text-xs font-bold text-primary', text: s.coordinator_heading }),
+      el('div', { className: 'font-bold', text: ev.coordinatorName || s.to_be_announced }),
+      ev.coordinatorPhone
+        ? el(
+            'a',
+            { href: safeTelHref(ev.coordinatorPhone), className: 'text-sm text-link font-semibold' },
+            ev.coordinatorPhone,
+          )
+        : null,
     ),
     performers.length > 0
       ? el(
           'section',
-          { className: 'fest-card fest-card-pad stack-sm' },
-          sectionHeader(s.program_schedule_heading, 'clock', String(performers.length)),
+          { className: 'editorial-section stack-sm' },
+          sectionHeader(s.program_schedule_heading, '', String(performers.length)),
           el(
             'div',
-            { className: 'stack-sm' },
+            { className: 'editorial-list' },
             ...performers.map((p) =>
               el(
                 'div',
-                { className: 'fest-card fest-card-pad row-between-wrap' },
+                { className: 'editorial-row row-between-wrap' },
                 el(
                   'div',
                   { className: 'row-center flex-1' },
                   el('span', {
-                    className: p.status === 'live' ? 'order-circle order-circle-live' : 'order-circle',
+                    className: p.status === 'live' ? 'order-num order-num-live' : 'order-num',
                     text: String(p.order),
                   }),
                   el(
@@ -398,7 +410,7 @@ export function renderEventDetail(container, eventId, rerender) {
                 el(
                   'span',
                   {
-                    className: p.status === 'live' ? 'pill pill-saffron-solid' : 'pill pill-neutral',
+                    className: p.status === 'live' ? 'status-label status-progress' : 'text-xs muted-text font-semibold',
                     text: p.status === 'live' ? s.status_live : p.status === 'done' ? s.status_done : s.status_upcoming,
                   },
                 ),

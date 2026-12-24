@@ -63,21 +63,20 @@ export function renderNotices(container, rerender) {
     filtered.length === 0
       ? el(
           'div',
-          { className: 'fest-card fest-card-muted fest-card-pad empty-state' },
+          { className: 'empty-state-flat' },
           el('p', { className: 'muted-text m-0', text: s.notices_publish_soon }),
         )
       : el(
           'div',
-          { className: 'stack-sm' },
+          { className: 'editorial-list' },
           ...filtered.map((n) => {
             const unread = !readSet.has(n.id);
             const cls = [
-              'fest-card',
-              'fest-card-clickable',
-              'fest-card-pad',
+              'editorial-row',
+              'editorial-row-clickable',
               'stack-xs',
-              n.type === 'alert' ? 'fest-card-alert' : '',
-              unread ? 'notice-unread' : '',
+              n.type === 'alert' ? 'editorial-row-alert' : '',
+              unread ? 'editorial-row-unread' : '',
             ]
               .filter(Boolean)
               .join(' ');
@@ -85,6 +84,11 @@ export function renderNotices(container, rerender) {
               markNoticeRead(n.id);
               navigate(`/notices/${encodeURIComponent(n.id)}`);
             };
+            const kickers = [
+              n.pinned ? s.pinned_badge : '',
+              n.type === 'alert' ? s.alert_badge : '',
+              formatDisplayDate(n.createdAt, s.just_now),
+            ].filter(Boolean);
             return el(
               'article',
               {
@@ -96,18 +100,15 @@ export function renderNotices(container, rerender) {
               },
               el(
                 'div',
-                { className: 'row-between-wrap' },
-                el(
-                  'div',
-                  { className: 'row-wrap' },
-                  n.pinned ? el('span', { className: 'pill pill-saffron-solid', text: s.pinned_badge }) : null,
-                  n.type === 'alert' ? el('span', { className: 'pill pill-alert', text: s.alert_badge }) : null,
-                  unread ? el('span', { className: 'unread-dot', 'aria-label': 'Unread' }) : null,
-                ),
-                el('span', { className: 'text-xs muted-text', text: formatDisplayDate(n.createdAt, s.just_now) }),
+                { className: 'row-center' },
+                unread ? el('span', { className: 'unread-dot', 'aria-label': 'Unread' }) : null,
+                el('span', {
+                  className: n.type === 'alert' ? 'meta-line status-closed' : 'meta-line',
+                  text: kickers.join(' · '),
+                }),
               ),
               el('h2', { className: 'card-heading', text: n.title }),
-              el('p', { className: 'm-0 text-sm muted-text', text: n.body.length > 180 ? `${n.body.slice(0, 180)}…` : n.body }),
+              el('p', { className: 'm-0 text-sm muted-text prose-measure', text: n.body.length > 180 ? `${n.body.slice(0, 180)}…` : n.body }),
             );
           }),
         ),
@@ -138,25 +139,30 @@ export function renderNoticeDetail(container, noticeId) {
     pageTopBar(s.nav_notices),
     el(
       'article',
-      { className: notice.type === 'alert' ? 'fest-card fest-card-alert fest-card-pad stack-sm' : 'fest-card fest-card-pad stack-sm' },
-      el(
-        'div',
-        { className: 'row-wrap' },
-        notice.pinned ? el('span', { className: 'pill pill-saffron-solid', text: s.pinned_badge }) : null,
-        notice.type === 'alert' ? el('span', { className: 'pill pill-alert', text: s.alert_badge }) : null,
-        el('span', { className: 'text-xs muted-text', text: formatDisplayDate(notice.createdAt, s.just_now) }),
-      ),
+      { className: notice.type === 'alert' ? 'editorial-section editorial-row-alert stack-sm' : 'editorial-section stack-sm' },
+      el('div', {
+        className: notice.type === 'alert' ? 'meta-line status-closed' : 'meta-line',
+        text: [
+          notice.pinned ? s.pinned_badge : '',
+          notice.type === 'alert' ? s.alert_badge : '',
+          formatDisplayDate(notice.createdAt, s.just_now),
+        ].filter(Boolean).join(' · '),
+      }),
       el('h2', { className: 'card-heading-display', text: notice.title }),
-      el('p', { className: 'm-0 pre-wrap leading-relaxed', text: notice.body }),
+      el('p', { className: 'm-0 pre-wrap leading-relaxed prose-measure', text: notice.body }),
       notice.eventId
         ? el(
-            'button',
-            {
-              type: 'button',
-              className: 'btn btn-primary',
-              onClick: () => navigate(`/events/${encodeURIComponent(notice.eventId)}`),
-            },
-            s.view_linked_event,
+            'div',
+            { className: 'mt-sm' },
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'btn btn-primary',
+                onClick: () => navigate(`/events/${encodeURIComponent(notice.eventId)}`),
+              },
+              s.view_linked_event,
+            ),
           )
         : null,
     ),

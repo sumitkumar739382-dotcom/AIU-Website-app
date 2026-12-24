@@ -134,8 +134,8 @@ function buildGoogleVenueMap(venues, s) {
     selectedVenueId = '';
   }
 
-  const card = el('section', { className: 'fest-card fest-card-pad stack-sm' });
-  card.appendChild(sectionHeader(s.campus_map_title, 'compass', String(venues.length)));
+  const card = el('section', { className: 'editorial-section stack-sm' });
+  card.appendChild(sectionHeader(s.campus_map_title, '', String(venues.length)));
 
   const selectorRow = el('div', {
     className: 'chip-row venue-map-legend',
@@ -220,16 +220,17 @@ export function renderVenues(container) {
     { className: 'stack-md' },
     pageTopBar(s.nav_venues, false),
     buildGoogleVenueMap(state.venues, s),
-    sectionHeader(s.all_venues_heading, 'pin', String(state.venues.length)),
+    sectionHeader(s.all_venues_heading, '', String(state.venues.length)),
     el(
       'div',
-      { className: 'grid-2' },
+      { className: 'editorial-grid-2' },
       ...state.venues.map((v) => {
         const photo = getVenuePhotoUrl(v.id);
+        const capText = v.capacity > 0 ? `${v.capacity} seats` : s.to_be_announced;
         return el(
           'article',
           {
-            className: 'fest-card fest-card-clickable fest-card-pad stack-sm',
+            className: 'venue-item stack-xs',
             role: 'button',
             tabIndex: 0,
             onClick: () => navigate(`/venues/${encodeURIComponent(v.id)}`),
@@ -250,16 +251,13 @@ export function renderVenues(container) {
             : null,
           el(
             'div',
-            { className: 'row-between' },
-            liveStatusBadge(v.liveStatus) || el('span'),
-            el('span', {
-              className: 'pill pill-primary',
-              text: v.capacity > 0 ? `${v.capacity} seats` : s.to_be_announced,
-            }),
+            { className: 'row-between-wrap text-xs' },
+            el('span', { className: 'muted-text font-semibold', text: capText }),
+            liveStatusBadge(v.liveStatus) || null,
           ),
           el('h2', { className: 'card-heading', text: v.name }),
           el('p', { className: 'm-0 text-sm muted-text', text: v.description || s.to_be_announced }),
-          el('div', { className: 'text-sm font-bold text-primary' }, s.view_details),
+          el('div', { className: 'text-sm text-link font-semibold', text: s.view_details }),
         );
       }),
     ),
@@ -300,10 +298,9 @@ export function renderVenueDetail(container, venueId) {
     pageTopBar(venue.name),
     el(
       'div',
-      { className: 'row-between' },
-      liveStatusBadge(venue.liveStatus) || (venue.qrOnBrochure ? el('span', { className: 'pill pill-secondary', text: s.brochure_qr_badge }) : el('span')),
+      { className: 'row-wrap meta-line' },
+      liveStatusBadge(venue.liveStatus) || (venue.qrOnBrochure ? el('span', { text: s.brochure_qr_badge }) : null),
       el('span', {
-        className: 'pill pill-primary',
         text: venue.capacity > 0 ? `Capacity: ${venue.capacity}` : s.to_be_announced,
       }),
     ),
@@ -313,31 +310,26 @@ export function renderVenueDetail(container, venueId) {
           { className: 'venue-photo-box' },
           el('img', { src: photo, alt: venue.name, width: '900', height: '480', loading: 'lazy' }),
         )
-      : el('div', { className: 'fest-media-placeholder' }, icon('image', 24), el('span', { text: s.to_be_announced })),
-    el('p', { className: 'm-0 leading-relaxed', text: venue.description || s.to_be_announced }),
+      : el('div', { className: 'fest-media-placeholder' }, el('span', { text: s.to_be_announced })),
+    el('p', { className: 'm-0 leading-relaxed prose-measure', text: venue.description || s.to_be_announced }),
     el(
       'div',
-      { className: 'fest-card fest-card-pad row-center' },
-      icon('user', 18, 'text-primary'),
-      el(
-        'div',
-        {},
-        el('div', { className: 'text-xs font-bold text-primary', text: s.coordinator_heading }),
-        el('div', { className: 'font-bold', text: venue.coordinatorName || s.to_be_announced }),
-      ),
+      { className: 'editorial-section stack-xs' },
+      el('div', { className: 'text-xs font-bold text-primary', text: s.coordinator_heading }),
+      el('div', { className: 'font-bold', text: venue.coordinatorName || s.to_be_announced }),
     ),
     venue.facilities?.length > 0
       ? el(
           'section',
-          { className: 'stack-sm' },
+          { className: 'editorial-section stack-xs' },
           sectionHeader(s.facilities_heading),
-          el('div', { className: 'chip-row' }, ...venue.facilities.map((f) => el('span', { className: 'pill pill-neutral', text: f }))),
+          el('p', { className: 'm-0 text-sm muted-text', text: venue.facilities.join(' · ') }),
         )
       : null,
     el(
       'section',
-      { className: 'fest-card fest-card-pad stack-sm' },
-      sectionHeader(s.campus_map_title, 'compass'),
+      { className: 'editorial-section stack-sm' },
+      sectionHeader(s.campus_map_title),
       coordsValid
         ? el(
             'div',
@@ -357,40 +349,48 @@ export function renderVenueDetail(container, venueId) {
             ),
           )
         : el('p', { className: 'muted-text text-sm m-0', text: s.missing_coordinates_note }),
-      howToReach ? el('p', { className: 'muted-text text-sm m-0', text: `${s.how_to_reach_heading}: ${howToReach}` }) : null,
+      howToReach ? el('p', { className: 'muted-text text-sm m-0 prose-measure', text: `${s.how_to_reach_heading}: ${howToReach}` }) : null,
       dirHref
         ? el(
-            'a',
-            {
-              href: dirHref,
-              target: '_blank',
-              rel: 'noopener noreferrer',
-              className: 'btn btn-primary btn-full',
-            },
-            icon('nav', 16),
-            s.get_directions_google_maps,
+            'div',
+            {},
+            el(
+              'a',
+              {
+                href: dirHref,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                className: 'btn btn-primary',
+              },
+              icon('nav', 16),
+              s.get_directions_google_maps,
+            ),
           )
         : null,
     ),
     venue.directions?.length > 0
       ? el(
           'section',
-          { className: 'stack-sm' },
-          sectionHeader(s.directions_heading, 'nav'),
-          ...venue.directions.map((dir) =>
-            el(
-              'div',
-              { className: 'fest-card fest-card-pad stack-xs' },
-              el('div', { className: 'font-bold', text: state.prefs.lang === 'hi' ? `${dir.from} से` : `From ${dir.from}` }),
-              el('ol', { className: 'list-styled' }, ...(dir.steps || []).map((step) => el('li', { text: step }))),
+          { className: 'editorial-section stack-sm' },
+          sectionHeader(s.directions_heading),
+          el(
+            'div',
+            { className: 'editorial-list' },
+            ...venue.directions.map((dir) =>
+              el(
+                'div',
+                { className: 'editorial-row stack-xs' },
+                el('div', { className: 'font-bold', text: state.prefs.lang === 'hi' ? `${dir.from} से` : `From ${dir.from}` }),
+                el('ol', { className: 'list-styled prose-measure' }, ...(dir.steps || []).map((step) => el('li', { text: step }))),
+              ),
             ),
           ),
         )
       : travel?.options?.length > 0
         ? el(
             'section',
-            { className: 'fest-card fest-card-pad stack-xs' },
-            sectionHeader(s.travel_routes_heading, 'nav'),
+            { className: 'editorial-section stack-xs' },
+            sectionHeader(s.travel_routes_heading),
             travel.mainEntry ? el('div', { className: 'text-sm font-bold text-primary', text: `Main Entry: ${travel.mainEntry}` }) : null,
             ...travel.options.map((opt) =>
               el('div', { className: 'text-sm muted-text', text: `${opt.from} (${opt.distanceKm} km): ${(opt.via || []).join(' → ')}` }),

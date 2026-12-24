@@ -30,12 +30,14 @@ import {
   clear,
   DAY_DATES,
   el,
+  EVENT_CATEGORIES,
   formatDisplayDate,
   getDriveThumbnailUrl,
   isStrongStaffPassword,
   navigate,
   safeTelHref,
 } from './utils.js';
+import { formatCategory } from './i18n.js';
 import { icon } from './icons.js';
 import {
   clearStaff,
@@ -473,7 +475,21 @@ function renderEventsTab(host, rerender) {
 
   const titleIn = el('input', { id: 'adm-ev-title', type: 'text', className: 'input-field', value: ev.title, required: true });
   const hindiIn = el('input', { id: 'adm-ev-hindi', type: 'text', className: 'input-field', value: ev.hindiName || '' });
-  const catIn = el('input', { id: 'adm-ev-cat', type: 'text', className: 'input-field', value: ev.category || '' });
+  const catOptions =
+    !ev.category || EVENT_CATEGORIES.includes(ev.category)
+      ? EVENT_CATEGORIES
+      : [...EVENT_CATEGORIES, ev.category];
+  const catIn = el(
+    'select',
+    { id: 'adm-ev-cat', className: 'input-field', required: true },
+    ...catOptions.map((cat) =>
+      el('option', {
+        value: cat,
+        selected: (ev.category || 'Music') === cat,
+        text: formatCategory(state.prefs.lang, cat),
+      }),
+    ),
+  );
   const daySel = el(
     'select',
     { id: 'adm-ev-day', className: 'input-field' },
