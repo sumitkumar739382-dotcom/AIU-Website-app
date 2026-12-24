@@ -1,5 +1,6 @@
 // Static official content sourced from src/data/official_messages.ts,
 // src/pages/AccommodationPage.tsx, src/pages/HelpPage.tsx, and src/lib/officialContent.ts
+import { safeMediaUrl } from './utils.js';
 
 export const OFFICIAL_MESSAGES = [
   {
@@ -219,16 +220,21 @@ export function getVenuePhotoUrl(venueId) {
 export function resolveGalleryImage(imageKey) {
   const raw = String(imageKey || '').trim();
   if (/^https?:\/\//i.test(raw) || raw.startsWith('/')) {
-    return raw;
+    return safeMediaUrl(raw);
   }
   switch (raw) {
     case 'cultural_music':
       return '/images/img_cultural_music_dance.webp';
     case 'theatre_arts':
       return '/images/img_theatre_literary_arts.webp';
+    case 'venue_swatantrata_bhawan':
+      return '/images/venues/venue_swatantrata_bhawan.jpg';
+    case 'venue_onkar_nath':
+      return '/images/venues/venue_onkar_nath.jpg';
     case 'bhu_hero':
-    default:
       return '/images/img_bhu_hero_banner.webp';
+    default:
+      return '';
   }
 }
 

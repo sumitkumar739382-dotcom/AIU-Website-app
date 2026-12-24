@@ -1,9 +1,9 @@
-// Accommodation hostels list page renderer
+// Accommodation hostels list page renderer — flat editorial layout with EN/HI support
 import { clear, el, safeHttpsUrl } from '../utils.js';
 import { icon } from '../icons.js';
 import { HOSTELS } from '../static-content.js';
 import { strings } from '../store.js';
-import { pageTopBar, sectionHeader } from './common.js';
+import { createResilientImg, pageTopBar, sectionHeader } from './common.js';
 
 export function renderAccommodation(container) {
   const s = strings();
@@ -11,50 +11,49 @@ export function renderAccommodation(container) {
     'div',
     { className: 'stack-md' },
     pageTopBar(s.accommodation_title, false),
-    sectionHeader(s.accommodation_subtitle, 'building', String(HOSTELS.length)),
+    sectionHeader(s.accommodation_subtitle, '', String(HOSTELS.length)),
     el(
       'div',
-      { className: 'fest-card fest-card-secondary fest-card-pad text-sm stack-xs' },
-      el('div', {
-        text: 'The following list compiles the 11 BHU hostels identified for the festival. Select Open Google Maps to view each location.',
-      }),
-      el('div', {
-        className: 'muted-text',
-        text: 'Note: Map links open Google Maps search results for each hostel name.',
-      }),
+      { className: 'editorial-note stack-xs prose-measure' },
+      el('p', { className: 'm-0 text-sm', text: s.accommodation_intro }),
+      el('p', { className: 'm-0 text-xs muted-text', text: s.accommodation_note }),
     ),
     el(
       'div',
-      { className: 'grid-2' },
+      { className: 'editorial-grid-2' },
       ...HOSTELS.map((h, idx) =>
         el(
           'article',
-          { className: 'fest-card fest-card-pad stack-sm' },
-          h.imageUrl
-            ? el(
-                'div',
-                { className: 'hostel-photo-box' },
-                el('img', { src: h.imageUrl, alt: h.name, width: '800', height: '400', loading: 'lazy' }),
-              )
-            : el(
-                'div',
-                { className: 'fest-media-placeholder' },
-                icon('image', 22),
-                el('span', { text: 'Hostel photo' }),
-              ),
+          { className: 'hostel-item stack-xs' },
+          el(
+            'div',
+            { className: 'hostel-photo-box' },
+            createResilientImg({
+              src: h.imageUrl,
+              alt: h.name,
+              width: '800',
+              height: '450',
+              loading: 'lazy',
+              fallbackText: s.hostel_photo_pending,
+            }),
+          ),
           el('h2', { className: 'card-heading', text: `${idx + 1}. ${h.name}` }),
           el('div', { className: 'text-sm muted-text', text: 'Banaras Hindu University, Varanasi' }),
           safeHttpsUrl(h.mapsUrl)
             ? el(
-                'a',
-                {
-                  href: safeHttpsUrl(h.mapsUrl),
-                  target: '_blank',
-                  rel: 'noopener noreferrer',
-                  className: 'btn btn-primary btn-full',
-                },
-                icon('nav', 16),
-                'Open Google Maps',
+                'div',
+                { className: 'mt-sm' },
+                el(
+                  'a',
+                  {
+                    href: safeHttpsUrl(h.mapsUrl),
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    className: 'btn btn-outline btn-sm',
+                  },
+                  icon('nav', 15),
+                  s.open_in_google_maps,
+                ),
               )
             : null,
         ),

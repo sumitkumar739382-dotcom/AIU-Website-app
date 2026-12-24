@@ -1,5 +1,5 @@
 // Shared UI helpers for public page modules (zero innerHTML, zero inline styles, CSP-safe)
-import { el, navigate } from '../utils.js';
+import { el, navigate, safeMediaUrl } from '../utils.js';
 import { icon } from '../icons.js';
 import { state, strings } from '../store.js';
 
@@ -159,6 +159,113 @@ export function closeModal(restoreFocus = true) {
   }
 }
 
+export function createResilientImg({
+  src,
+  alt,
+  width,
+  height,
+  className = '',
+  loading = 'lazy',
+  fallbackText = '',
+}) {
+  const safeSrc = safeMediaUrl(src);
+  const makeFallback = () =>
+    el(
+      'div',
+      { className: 'media-fallback', role: 'img', 'aria-label': alt || fallbackText || strings().image_unavailable },
+      icon('image', 20),
+      el('span', { text: fallbackText || strings().image_unavailable }),
+    );
+  if (!safeSrc) return makeFallback();
+  const img = el('img', {
+    src: safeSrc,
+    alt: alt || '',
+    width,
+    height,
+    className: className || undefined,
+    loading,
+    referrerpolicy: 'no-referrer',
+    onError: () => {
+      if (img.parentNode) {
+        img.parentNode.replaceChild(makeFallback(), img);
+      }
+    },
+  });
+  return img;
+}
+
+export function confirmModal({ title, message, confirmLabel = '', cancelLabel = '', danger = true }) {
+  const s = strings();
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (accepted) => {
+      if (settled) return;
+      settled = true;
+      closeModal(true);
+      resolve(accepted);
+    };
+
+    const panel = el(
+      'div',
+      { className: 'stack-sm' },
+      el(
+        'div',
+        { className: 'row-between' },
+        el('h2', { className: 'card-heading', text: title || s.confirm_button }),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'icon-btn',
+            'aria-label': s.close_button,
+            onClick: () => finish(false),
+          },
+          icon('close', 20),
+        ),
+      ),
+      message ? el('p', { className: 'm-0 text-sm muted-text leading-relaxed', text: message }) : null,
+      el(
+        'div',
+        { className: 'confirm-actions' },
+        el('button', { type: 'button', className: 'btn btn-outline', onClick: () => finish(false) }, cancelLabel || s.cancel_button),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: danger ? 'btn btn-danger' : 'btn btn-primary',
+            onClick: () => finish(true),
+          },
+          confirmLabel || s.confirm_button,
+        ),
+      ),
+    );
+
+    openModal(panel, false, title || s.confirm_button);
+    const activeBackdrop = document.getElementById('active-modal');
+    if (activeBackdrop) {
+      activeBackdrop.addEventListener('click', (e) => {
+        if (e.target === activeBackdrop && !settled) {
+          settled = true;
+          resolve(false);
+        }
+      });
+    }
+    const origKey = modalKeydownHandler;
+    if (origKey) {
+      document.removeEventListener('keydown', origKey);
+      modalKeydownHandler = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          finish(false);
+          return;
+        }
+        origKey(e);
+      };
+      document.addEventListener('keydown', modalKeydownHandler);
+    }
+  });
+}
+
 export function openLightbox({ badge, imgSrc, title, caption, extraNodes = [] }) {
   openModal(
     el(
@@ -167,7 +274,7 @@ export function openLightbox({ badge, imgSrc, title, caption, extraNodes = [] })
       el(
         'div',
         { className: 'row-between' },
-        badge ? el('span', { className: 'pill pill-saffron-solid', text: badge }) : el('span'),
+        badge ? el('span', { className: 'meta-line font-bold text-primary', text: badge }) : el('span'),
         el(
           'button',
           {
@@ -179,12 +286,13 @@ export function openLightbox({ badge, imgSrc, title, caption, extraNodes = [] })
           icon('close', 20),
         ),
       ),
-      el('img', {
+      createResilientImg({
         src: imgSrc,
         alt: title || 'Festival image',
         className: 'lightbox-img',
         width: '1200',
         height: '900',
+        loading: 'eager',
       }),
       el(
         'div',

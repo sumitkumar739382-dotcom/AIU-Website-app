@@ -881,7 +881,7 @@
       "title": "BHU Campus & Festival Venues",
       "caption": "Five vibrant festival venues across the BHU campus",
       "day": 4,
-      "imageKey": "bhu_hero",
+      "imageKey": "/images/venues/venue_swatantrata_bhawan.jpg",
       "featured": false,
       "order": 4
     },
@@ -890,7 +890,7 @@
       "title": "Valedictory & Prize Distribution",
       "caption": "Grand finale celebration of Kashi Yuva Mahotsav 2027",
       "day": 5,
-      "imageKey": "cultural_music",
+      "imageKey": "/images/venues/venue_onkar_nath.jpg",
       "featured": false,
       "order": 5
     }

@@ -1,9 +1,9 @@
-// Messages, Committee, Rules & Info, and About page renderers
+// Messages, Committee, Rules & Info, and About page renderers — flat editorial layout
 import { clear, el, safeMailtoHref } from '../utils.js';
 import { icon } from '../icons.js';
 import { OFFICIAL_MESSAGES } from '../static-content.js';
 import { state, strings } from '../store.js';
-import { infoLine, pageTopBar, sectionHeader } from './common.js';
+import { createResilientImg, infoLine, pageTopBar, sectionHeader } from './common.js';
 
 const ui = {
   committeeSearch: '',
@@ -18,61 +18,66 @@ export function renderMessages(container, rerender) {
     'div',
     { className: 'stack-md' },
     pageTopBar(s.messages_title),
-    sectionHeader('Messages from Dignitaries', 'message', `${OFFICIAL_MESSAGES.length}`),
-    ...OFFICIAL_MESSAGES.map((msg) => {
-      const expanded = ui.expandedMessages.has(msg.id);
-      const shown = expanded ? msg.paragraphs : msg.paragraphs.slice(0, 1);
-      return el(
-        'article',
-        { className: 'fest-card fest-card-pad stack-sm' },
-        el(
-          'div',
-          { className: 'row-start' },
-          el('img', {
-            src: msg.photo,
-            alt: msg.name,
-            className: 'dignitary-photo',
-            width: '80',
-            height: '96',
-            loading: 'lazy',
-          }),
+    sectionHeader(s.dignitary_messages_heading, '', String(OFFICIAL_MESSAGES.length)),
+    el(
+      'div',
+      { className: 'editorial-list' },
+      ...OFFICIAL_MESSAGES.map((msg) => {
+        const expanded = ui.expandedMessages.has(msg.id);
+        const shown = expanded ? msg.paragraphs : msg.paragraphs.slice(0, 1);
+        return el(
+          'article',
+          { className: 'editorial-row stack-sm' },
           el(
             'div',
-            { className: 'flex-1' },
-            el('h2', { className: 'card-heading', text: msg.name }),
-            el('p', { className: 'muted-text text-sm font-semibold m-0', text: msg.designation }),
-            el('p', { className: 'muted-text text-xs m-0', text: msg.organization }),
-            msg.contactLines.length > 0
-              ? el('p', { className: 'muted-text text-xs m-0', text: msg.contactLines.join(' • ') })
-              : null,
-          ),
-        ),
-        el(
-          'div',
-          { className: 'stack-sm' },
-          ...shown.map((p) => el('p', { className: 'm-0 leading-relaxed', text: p })),
-        ),
-        msg.paragraphs.length > 1
-          ? el(
+            { className: 'row-start' },
+            createResilientImg({
+              src: msg.photo,
+              alt: msg.name,
+              className: 'dignitary-photo',
+              width: '80',
+              height: '96',
+              loading: 'lazy',
+            }),
+            el(
               'div',
-              {},
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'btn btn-outline btn-sm',
-                  onClick: () => {
-                    if (expanded) ui.expandedMessages.delete(msg.id);
-                    else ui.expandedMessages.add(msg.id);
-                    rerender();
+              { className: 'flex-1 stack-xs' },
+              el('h2', { className: 'card-heading', text: msg.name }),
+              el('p', { className: 'muted-text text-sm font-semibold m-0', text: msg.designation }),
+              el('p', { className: 'muted-text text-xs m-0', text: msg.organization }),
+              msg.contactLines.length > 0
+                ? el('p', { className: 'muted-text text-xs m-0', text: msg.contactLines.join(' · ') })
+                : null,
+            ),
+          ),
+          el(
+            'div',
+            { className: 'stack-sm prose-measure' },
+            ...shown.map((p) => el('p', { className: 'm-0 leading-relaxed', text: p })),
+          ),
+          msg.paragraphs.length > 1
+            ? el(
+                'div',
+                {},
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'text-link',
+                    'aria-expanded': expanded ? 'true' : 'false',
+                    onClick: () => {
+                      if (expanded) ui.expandedMessages.delete(msg.id);
+                      else ui.expandedMessages.add(msg.id);
+                      rerender();
+                    },
                   },
-                },
-                expanded ? s.show_less : s.read_more,
-              ),
-            )
-          : null,
-      );
-    }),
+                  expanded ? s.show_less : s.read_more,
+                ),
+              )
+            : null,
+        );
+      }),
+    ),
   );
   clear(container);
   container.appendChild(root);
@@ -95,6 +100,18 @@ export function renderCommittee(container, rerender) {
   const core = (comm.coreCommittee || []).filter((m) => !q || `${m.name} ${m.department} ${m.responsibility}`.toLowerCase().includes(q));
   const devs = devTeam.filter((d) => !q || `${d.name} ${d.details || ''}`.toLowerCase().includes(q));
 
+  const renderPersonRow = (primary, secondary, tertiary = '', eyebrow = '') =>
+    el(
+      'div',
+      { className: 'editorial-row stack-xs' },
+      eyebrow ? el('div', { className: 'text-xs font-bold text-primary', text: eyebrow }) : null,
+      el('div', { className: 'font-bold', text: primary }),
+      secondary ? el('div', { className: 'text-sm muted-text', text: secondary }) : null,
+      tertiary ? el('div', { className: 'text-xs muted-text', text: tertiary }) : null,
+    );
+
+  const hasMatches = (!q && leadership.length > 0) || members.length > 0 || core.length > 0 || devs.length > 0;
+
   const root = el(
     'div',
     { className: 'stack-md' },
@@ -102,13 +119,13 @@ export function renderCommittee(container, rerender) {
     el(
       'div',
       { className: 'search-box' },
-      el('label', { htmlFor: 'committee-search', className: 'sr-only', text: 'Search committee' }),
+      el('label', { htmlFor: 'committee-search', className: 'sr-only', text: s.search_committee_label }),
       el('span', { className: 'search-box-icon' }, icon('search', 18)),
       el('input', {
         id: 'committee-search',
         type: 'search',
         className: 'input-field',
-        placeholder: 'Search committee member, role, or department',
+        placeholder: s.search_committee_placeholder,
         value: ui.committeeSearch,
         onInput: (e) => {
           ui.committeeSearch = e.target.value;
@@ -116,77 +133,47 @@ export function renderCommittee(container, rerender) {
         },
       }),
     ),
+    !hasMatches
+      ? el('div', { className: 'empty-state-flat' }, el('p', { className: 'm-0 muted-text', text: s.empty_results }))
+      : null,
     !q && leadership.length > 0
       ? el(
           'section',
-          { className: 'stack-sm' },
-          sectionHeader('Key Office Bearers', 'users'),
+          { className: 'editorial-section stack-sm' },
+          sectionHeader('Key Office Bearers'),
           el(
             'div',
-            { className: 'grid-2' },
-            ...leadership.map((l) =>
-              el(
-                'div',
-                { className: 'fest-card fest-card-primary fest-card-pad' },
-                el('div', { className: 'text-xs font-bold text-primary', text: l.roleTitle }),
-                el('div', { className: 'font-bold', text: l.member.name }),
-                el('div', { className: 'text-sm muted-text', text: l.member.role }),
-              ),
-            ),
+            { className: 'editorial-list-grid' },
+            ...leadership.map((l) => renderPersonRow(l.member.name, l.member.role, '', l.roleTitle)),
           ),
         )
       : null,
     members.length > 0
       ? el(
           'section',
-          { className: 'stack-sm' },
-          sectionHeader('Organising Committee Members', 'users', String(members.length)),
-          el(
-            'div',
-            { className: 'grid-2' },
-            ...members.map((m) =>
-              el('div', { className: 'fest-card fest-card-pad' }, el('div', { className: 'font-bold', text: m.name }), el('div', { className: 'text-sm muted-text', text: m.role })),
-            ),
-          ),
+          { className: 'editorial-section stack-sm' },
+          sectionHeader('Organising Committee Members', '', String(members.length)),
+          el('div', { className: 'editorial-list-grid' }, ...members.map((m) => renderPersonRow(m.name, m.role))),
         )
       : null,
     core.length > 0
       ? el(
           'section',
-          { className: 'stack-sm' },
-          sectionHeader('Core Committee', 'users', String(core.length)),
+          { className: 'editorial-section stack-sm' },
+          sectionHeader('Core Committee', '', String(core.length)),
           el(
             'div',
-            { className: 'grid-2' },
-            ...core.map((m) =>
-              el(
-                'div',
-                { className: 'fest-card fest-card-pad' },
-                el('div', { className: 'font-bold', text: m.name }),
-                el('div', { className: 'text-sm font-semibold text-primary', text: m.responsibility }),
-                el('div', { className: 'text-xs muted-text', text: m.department }),
-              ),
-            ),
+            { className: 'editorial-list-grid' },
+            ...core.map((m) => renderPersonRow(m.name, m.responsibility, m.department)),
           ),
         )
       : null,
     devs.length > 0
       ? el(
           'section',
-          { className: 'stack-sm' },
-          sectionHeader('Developer Team', 'users', String(devs.length)),
-          el(
-            'div',
-            { className: 'grid-2' },
-            ...devs.map((d) =>
-              el(
-                'div',
-                { className: 'fest-card fest-card-secondary fest-card-pad' },
-                el('div', { className: 'font-bold', text: d.name }),
-                d.details ? el('div', { className: 'text-sm muted-text', text: d.details }) : null,
-              ),
-            ),
-          ),
+          { className: 'editorial-section stack-sm' },
+          sectionHeader('Developer Team', '', String(devs.length)),
+          el('div', { className: 'editorial-list-grid' }, ...devs.map((d) => renderPersonRow(d.name, d.details || ''))),
         )
       : null,
   );
@@ -208,8 +195,8 @@ export function renderRulesInfo(container) {
     pageTopBar(s.rules_info_title),
     el(
       'section',
-      { className: 'fest-card fest-card-pad stack-sm' },
-      sectionHeader('Cultural Procession', 'users'),
+      { className: 'editorial-section stack-sm prose-measure' },
+      sectionHeader('Cultural Procession'),
       cp.note ? el('p', { className: 'm-0 font-semibold', text: cp.note }) : null,
       cp.types?.length ? el('ul', { className: 'list-styled' }, ...cp.types.map((t) => el('li', { text: t }))) : null,
       cp.rules?.length ? el('ul', { className: 'list-styled' }, ...cp.rules.map((r) => el('li', { text: r }))) : null,
@@ -217,23 +204,23 @@ export function renderRulesInfo(container) {
     oc.eligibility?.length
       ? el(
           'section',
-          { className: 'fest-card fest-card-pad stack-sm' },
-          sectionHeader('Eligibility Criteria', 'shield', String(oc.eligibility.length)),
+          { className: 'editorial-section stack-sm prose-measure' },
+          sectionHeader('Eligibility Criteria', '', String(oc.eligibility.length)),
           el('ul', { className: 'list-styled' }, ...oc.eligibility.map((e) => el('li', { text: e }))),
         )
       : null,
     el(
       'section',
-      { className: 'fest-card fest-card-pad stack-sm' },
-      sectionHeader('Contingent Rules', 'users'),
+      { className: 'editorial-section stack-sm prose-measure' },
+      sectionHeader('Contingent Rules'),
       cont.maxStrength > 0 ? infoLine('Maximum Contingent Strength', String(cont.maxStrength)) : null,
       infoLine('Composition', cont.composition),
       cont.notes?.length ? el('ul', { className: 'list-styled' }, ...cont.notes.map((n) => el('li', { text: n }))) : null,
     ),
     el(
       'section',
-      { className: 'fest-card fest-card-pad stack-sm' },
-      sectionHeader('Travel, Food & Accommodation', 'building'),
+      { className: 'editorial-section stack-sm prose-measure' },
+      sectionHeader('Travel, Food & Accommodation'),
       infoLine('Identity Card', log.idCard),
       infoLine('Travel', log.travel),
       infoLine('Food', log.food),
@@ -243,8 +230,8 @@ export function renderRulesInfo(container) {
     ),
     el(
       'section',
-      { className: 'fest-card fest-card-pad stack-sm' },
-      sectionHeader('Safety, Medical & Discipline', 'alert'),
+      { className: 'editorial-section stack-sm prose-measure' },
+      sectionHeader('Safety, Medical & Discipline'),
       safety.medical?.length ? el('ul', { className: 'list-styled' }, ...safety.medical.map((m) => el('li', { text: m }))) : null,
       safety.discipline?.length ? el('ul', { className: 'list-styled' }, ...safety.discipline.map((d) => el('li', { text: d }))) : null,
       infoLine('Props & Stage Safety', safety.props),
@@ -253,8 +240,8 @@ export function renderRulesInfo(container) {
     oc.judgmentAndAppeals?.length
       ? el(
           'section',
-          { className: 'fest-card fest-card-pad stack-sm' },
-          sectionHeader('Judgment & Appeals', 'gavel'),
+          { className: 'editorial-section stack-sm prose-measure' },
+          sectionHeader('Judgment & Appeals'),
           el('ul', { className: 'list-styled' }, ...oc.judgmentAndAppeals.map((j) => el('li', { text: j }))),
         )
       : null,
@@ -274,13 +261,13 @@ export function renderAbout(container, rerender) {
     const shown = expanded ? blocks : blocks.slice(0, 1);
     return el(
       'div',
-      { className: 'stack-sm' },
+      { className: 'stack-sm prose-measure' },
       ...shown.map((b) => el('p', { className: 'm-0 leading-relaxed pre-wrap', text: b })),
       blocks.length > 1
         ? el(
             'div',
             {},
-            el('button', { type: 'button', className: 'btn btn-outline btn-sm', onClick: toggle }, expanded ? s.show_less : s.read_more),
+            el('button', { type: 'button', className: 'text-link', 'aria-expanded': expanded ? 'true' : 'false', onClick: toggle }, expanded ? s.show_less : s.read_more),
           )
         : null,
     );
@@ -292,8 +279,8 @@ export function renderAbout(container, rerender) {
     pageTopBar(s.about_festival_title),
     el(
       'section',
-      { className: 'fest-card fest-card-primary fest-card-pad stack-sm' },
-      sectionHeader(fest.brandName || s.welcome_title, 'info'),
+      { className: 'editorial-section stack-sm prose-measure' },
+      sectionHeader(fest.brandName || s.welcome_title),
       fest.brandNameHindi ? el('div', { className: 'font-bold text-primary', text: fest.brandNameHindi }) : null,
       infoLine('Official Title', fest.fullName),
       infoLine('Dates', fest.dates?.display),
@@ -302,18 +289,22 @@ export function renderAbout(container, rerender) {
       infoLine('Contact Email', fest.contactEmail),
       fest.contactEmail
         ? el(
-            'a',
-            { href: safeMailtoHref(fest.contactEmail, fest.brandName || s.welcome_title), className: 'btn btn-primary btn-full' },
-            icon('mail', 16),
-            `Email ${fest.contactEmail}`,
+            'div',
+            { className: 'mt-sm' },
+            el(
+              'a',
+              { href: safeMailtoHref(fest.contactEmail, fest.brandName || s.welcome_title), className: 'btn btn-outline btn-sm' },
+              icon('mail', 15),
+              fest.contactEmail,
+            ),
           )
         : null,
     ),
     oc.about?.aiu
       ? el(
           'section',
-          { className: 'fest-card fest-card-pad stack-sm' },
-          sectionHeader('Association of Indian Universities (AIU)', 'building'),
+          { className: 'editorial-section stack-sm' },
+          sectionHeader('Association of Indian Universities (AIU)'),
           renderExpandable(oc.about.aiu, ui.expandedAiu, () => {
             ui.expandedAiu = !ui.expandedAiu;
             rerender();
@@ -323,8 +314,8 @@ export function renderAbout(container, rerender) {
     oc.about?.bhu
       ? el(
           'section',
-          { className: 'fest-card fest-card-pad stack-sm' },
-          sectionHeader('Banaras Hindu University (BHU)', 'building'),
+          { className: 'editorial-section stack-sm' },
+          sectionHeader('Banaras Hindu University (BHU)'),
           renderExpandable(oc.about.bhu, ui.expandedBhu, () => {
             ui.expandedBhu = !ui.expandedBhu;
             rerender();
@@ -334,21 +325,25 @@ export function renderAbout(container, rerender) {
     committees.length > 0
       ? el(
           'section',
-          { className: 'fest-card fest-card-pad stack-sm' },
-          sectionHeader('Festival Committees', 'users', String(committees.length)),
-          ...committees.map((c) =>
-            el(
-              'details',
-              { className: 'accordion-item' },
-              el('summary', { className: 'accordion-summary' }, el('span', { text: c.name }), icon('chevronRight', 16)),
+          { className: 'editorial-section stack-sm' },
+          sectionHeader('Festival Committees', '', String(committees.length)),
+          el(
+            'div',
+            { className: 'editorial-list' },
+            ...committees.map((c) =>
               el(
-                'div',
-                { className: 'accordion-body stack-xs' },
-                infoLine('Chairperson', c.chairperson),
-                infoLine('Co-chairperson', c.coChairperson),
-                c.members?.length
-                  ? el('ul', { className: 'list-styled' }, ...c.members.map((m) => el('li', { text: m })))
-                  : null,
+                'details',
+                { className: 'accordion-item' },
+                el('summary', { className: 'accordion-summary' }, el('span', { text: c.name }), icon('chevronRight', 16)),
+                el(
+                  'div',
+                  { className: 'accordion-body stack-xs' },
+                  infoLine('Chairperson', c.chairperson),
+                  infoLine('Co-chairperson', c.coChairperson),
+                  c.members?.length
+                    ? el('ul', { className: 'list-styled prose-measure' }, ...c.members.map((m) => el('li', { text: m })))
+                    : null,
+                ),
               ),
             ),
           ),

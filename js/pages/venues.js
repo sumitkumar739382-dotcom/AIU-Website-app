@@ -5,6 +5,7 @@ import { getVenuePhotoUrl } from '../static-content.js';
 import { state, strings } from '../store.js';
 import {
   cardKeyActivate,
+  createResilientImg,
   liveStatusBadge,
   pageTopBar,
   renderBreadcrumb,
@@ -92,7 +93,7 @@ function buildSelectedVenuePanel(venue, s) {
             coordsValid
               ? el('span', { text: formatCoords(venue.lat, venue.lng) })
               : el('span', { text: s.missing_coordinates_note }),
-            venue.capacity > 0 ? el('span', { text: `• ${venue.capacity} seats` }) : null,
+            venue.capacity > 0 ? el('span', { text: `• ${venue.capacity} ${s.seats_suffix}` }) : null,
           ),
         ),
         liveStatusBadge(venue.liveStatus) || null,
@@ -143,6 +144,67 @@ function buildGoogleVenueMap(venues, s) {
     'aria-label': s.all_venues_heading,
   });
 
+  let loadTimer = null;
+  const clearLoadTimer = () => {
+    if (loadTimer !== null) {
+      window.clearTimeout(loadTimer);
+      loadTimer = null;
+    }
+  };
+
+  const loadingBanner = el(
+    'div',
+    { className: 'map-loading-bar text-xs muted-text', role: 'status', 'aria-live': 'polite' },
+    el('span', { text: s.map_loading }),
+  );
+  const errorNotice = el(
+    'div',
+    { className: 'inline-alert row-between-wrap hidden', role: 'status' },
+    el('span', { className: 'text-sm flex-1', text: s.map_slow_notice }),
+    el(
+      'div',
+      { className: 'row-wrap' },
+      el(
+        'button',
+        {
+          type: 'button',
+          className: 'btn btn-outline btn-sm',
+          onClick: () => {
+            const activeVenue = venues.find((v) => v.id === selectedVenueId) || null;
+            const target = venueEmbedSrc(activeVenue);
+            errorNotice.classList.add('hidden');
+            loadingBanner.classList.remove('hidden');
+            iframe.setAttribute('src', 'about:blank');
+            window.setTimeout(() => {
+              iframe.setAttribute('src', target);
+              startLoadTimer();
+            }, 30);
+          },
+        },
+        s.retry_button,
+      ),
+      el(
+        'a',
+        {
+          href: BHU_CAMPUS_MAPS_URL,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          className: 'btn btn-primary btn-sm',
+        },
+        icon('external', 15),
+        s.open_in_google_maps,
+      ),
+    ),
+  );
+
+  const startLoadTimer = () => {
+    clearLoadTimer();
+    loadTimer = window.setTimeout(() => {
+      loadingBanner.classList.add('hidden');
+      errorNotice.classList.remove('hidden');
+    }, 9000);
+  };
+
   const iframe = el('iframe', {
     className: 'map-embed-frame map-embed-frame-lg',
     title: s.campus_map_title,
@@ -150,17 +212,35 @@ function buildGoogleVenueMap(venues, s) {
     loading: 'lazy',
     referrerpolicy: 'no-referrer-when-downgrade',
     allowfullscreen: '',
+    onLoad: () => {
+      if (iframe.getAttribute('src') === 'about:blank') return;
+      clearLoadTimer();
+      loadingBanner.classList.add('hidden');
+      errorNotice.classList.add('hidden');
+    },
+    onError: () => {
+      clearLoadTimer();
+      loadingBanner.classList.add('hidden');
+      errorNotice.classList.remove('hidden');
+    },
   });
-  const mapWrap = el('div', { className: 'map-embed-wrap' }, iframe);
+  const mapWrap = el('div', { className: 'map-embed-wrap' }, loadingBanner, iframe);
   const infoHost = el('div');
 
   const updateSelection = () => {
     const activeVenue = venues.find((v) => v.id === selectedVenueId) || null;
     const nextSrc = venueEmbedSrc(activeVenue);
     const nextTitle = activeVenue ? `${activeVenue.name} — Google Maps` : s.campus_map_title;
+    const mapExtLink = errorNotice.querySelector('a');
+    if (mapExtLink) {
+      mapExtLink.setAttribute('href', venueDirectionsHref(activeVenue) || BHU_CAMPUS_MAPS_URL);
+    }
 
     if (iframe.getAttribute('src') !== nextSrc) {
+      errorNotice.classList.add('hidden');
+      loadingBanner.classList.remove('hidden');
       iframe.setAttribute('src', nextSrc);
+      startLoadTimer();
     }
     iframe.setAttribute('title', nextTitle);
 
@@ -204,9 +284,11 @@ function buildGoogleVenueMap(venues, s) {
     infoHost.appendChild(buildSelectedVenuePanel(activeVenue, s));
   };
 
+  startLoadTimer();
   updateSelection();
 
   card.appendChild(selectorRow);
+  card.appendChild(errorNotice);
   card.appendChild(mapWrap);
   card.appendChild(infoHost);
 
@@ -226,7 +308,7 @@ export function renderVenues(container) {
       { className: 'editorial-grid-2' },
       ...state.venues.map((v) => {
         const photo = getVenuePhotoUrl(v.id);
-        const capText = v.capacity > 0 ? `${v.capacity} seats` : s.to_be_announced;
+        const capText = v.capacity > 0 ? `${v.capacity} ${s.seats_suffix}` : s.to_be_announced;
         return el(
           'article',
           {
@@ -240,11 +322,11 @@ export function renderVenues(container) {
             ? el(
                 'div',
                 { className: 'venue-photo-box' },
-                el('img', {
+                createResilientImg({
                   src: photo,
                   alt: v.name,
                   width: '800',
-                  height: '440',
+                  height: '450',
                   loading: 'lazy',
                 }),
               )
@@ -301,14 +383,14 @@ export function renderVenueDetail(container, venueId) {
       { className: 'row-wrap meta-line' },
       liveStatusBadge(venue.liveStatus) || (venue.qrOnBrochure ? el('span', { text: s.brochure_qr_badge }) : null),
       el('span', {
-        text: venue.capacity > 0 ? `Capacity: ${venue.capacity}` : s.to_be_announced,
+        text: venue.capacity > 0 ? `${s.capacity_prefix} ${venue.capacity}` : s.to_be_announced,
       }),
     ),
     photo
       ? el(
           'div',
           { className: 'venue-photo-box' },
-          el('img', { src: photo, alt: venue.name, width: '900', height: '480', loading: 'lazy' }),
+          createResilientImg({ src: photo, alt: venue.name, width: '900', height: '506', loading: 'lazy' }),
         )
       : el('div', { className: 'fest-media-placeholder' }, el('span', { text: s.to_be_announced })),
     el('p', { className: 'm-0 leading-relaxed prose-measure', text: venue.description || s.to_be_announced }),

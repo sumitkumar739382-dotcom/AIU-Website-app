@@ -1,20 +1,49 @@
-// Festival gallery page renderer
+// Festival gallery page renderer — editorial grid, Drive loading/error/retry states, resilient images
 import { clear, el, getDriveThumbnailUrl } from '../utils.js';
 import { formatDay } from '../i18n.js';
-import { icon } from '../icons.js';
 import { resolveGalleryImage } from '../static-content.js';
 import { fetchDriveImages, getCachedDriveImages } from '../api.js';
 import { driveUrl, state, strings } from '../store.js';
-import { cardKeyActivate, openLightbox, pageTopBar } from './common.js';
+import { cardKeyActivate, createResilientImg, openLightbox, pageTopBar } from './common.js';
 
 const ui = {
   galleryDay: 0,
   galleryDriveItems: null,
+  driveLoading: false,
+  driveError: '',
 };
 
 export function renderGallery(container, rerender) {
   const s = strings();
   const dUrl = driveUrl();
+
+  const loadDrive = () => {
+    if (!dUrl) {
+      ui.driveLoading = false;
+      ui.driveError = '';
+      return;
+    }
+    ui.driveLoading = true;
+    ui.driveError = '';
+    fetchDriveImages(dUrl, 'gallery')
+      .then((imgs) => {
+        ui.galleryDriveItems = imgs.map((im, idx) => ({
+          id: `gdrive_${im.fileId}`,
+          title: im.caption || im.name || 'Festival Photo',
+          caption: im.caption || im.name || '',
+          day: Number(im.day || 1),
+          imageKey: im.imageUrl,
+          order: 1000 + idx,
+        }));
+        ui.driveLoading = false;
+        if (window.location.pathname.startsWith('/gallery')) rerender();
+      })
+      .catch(() => {
+        ui.driveLoading = false;
+        ui.driveError = s.gallery_drive_error;
+        if (window.location.pathname.startsWith('/gallery')) rerender();
+      });
+  };
 
   if (ui.galleryDriveItems === null) {
     ui.galleryDriveItems = getCachedDriveImages('gallery').map((im, idx) => ({
@@ -25,27 +54,13 @@ export function renderGallery(container, rerender) {
       imageKey: im.imageUrl,
       order: 1000 + idx,
     }));
-    if (dUrl) {
-      fetchDriveImages(dUrl, 'gallery')
-        .then((imgs) => {
-          ui.galleryDriveItems = imgs.map((im, idx) => ({
-            id: `gdrive_${im.fileId}`,
-            title: im.caption || im.name || 'Festival Photo',
-            caption: im.caption || im.name || '',
-            day: Number(im.day || 1),
-            imageKey: im.imageUrl,
-            order: 1000 + idx,
-          }));
-          if (window.location.pathname.startsWith('/gallery')) rerender();
-        })
-        .catch(() => {});
-    }
+    if (dUrl) loadDrive();
   }
 
-  const seen = new Set(state.gallery.map((g) => g.imageKey));
+  const seen = new Set(state.gallery.map((g) => resolveGalleryImage(g.imageKey) || g.imageKey));
   const combined = [
     ...state.gallery,
-    ...(ui.galleryDriveItems || []).filter((d) => !seen.has(d.imageKey)),
+    ...(ui.galleryDriveItems || []).filter((d) => !seen.has(resolveGalleryImage(d.imageKey) || d.imageKey)),
   ];
   const filtered = (ui.galleryDay === 0 ? combined : combined.filter((g) => g.day === ui.galleryDay)).sort(
     (a, b) => a.day - b.day || a.order - b.order,
@@ -56,16 +71,37 @@ export function renderGallery(container, rerender) {
     { className: 'stack-md' },
     pageTopBar(s.gallery_title, false),
     !dUrl
-      ? el('div', { className: 'fest-card fest-card-secondary fest-card-pad text-sm', text: s.gallery_unconfigured })
-      : null,
+      ? el('p', { className: 'm-0 text-sm muted-text editorial-note prose-measure', text: s.gallery_unconfigured })
+      : ui.driveLoading
+        ? el('p', { className: 'm-0 text-sm muted-text', 'aria-live': 'polite', text: s.gallery_loading_more })
+        : ui.driveError
+          ? el(
+              'div',
+              { className: 'inline-alert row-between-wrap', role: 'alert' },
+              el('span', { className: 'text-sm flex-1', text: ui.driveError }),
+              el(
+                'button',
+                {
+                  type: 'button',
+                  className: 'btn btn-outline btn-sm',
+                  onClick: () => {
+                    loadDrive();
+                    rerender();
+                  },
+                },
+                s.retry_button,
+              ),
+            )
+          : null,
     el(
       'div',
-      { className: 'chip-row' },
+      { className: 'chip-row', role: 'group', 'aria-label': s.all_days },
       el(
         'button',
         {
           type: 'button',
           className: ui.galleryDay === 0 ? 'chip active' : 'chip',
+          'aria-pressed': ui.galleryDay === 0 ? 'true' : 'false',
           onClick: () => {
             ui.galleryDay = 0;
             rerender();
@@ -79,6 +115,7 @@ export function renderGallery(container, rerender) {
           {
             type: 'button',
             className: ui.galleryDay === day ? 'chip active' : 'chip',
+            'aria-pressed': ui.galleryDay === day ? 'true' : 'false',
             onClick: () => {
               ui.galleryDay = day;
               rerender();
@@ -91,8 +128,7 @@ export function renderGallery(container, rerender) {
     filtered.length === 0
       ? el(
           'div',
-          { className: 'fest-card fest-card-pad empty-state stack-xs' },
-          icon('image', 28, 'text-primary'),
+          { className: 'empty-state-flat' },
           el('p', { className: 'm-0 muted-text', text: s.gallery_empty }),
         )
       : el(
@@ -106,7 +142,7 @@ export function renderGallery(container, rerender) {
             return el(
               'article',
               {
-                className: 'fest-card fest-card-clickable gallery-card',
+                className: 'gallery-item stack-xs',
                 role: 'button',
                 tabIndex: 0,
                 onClick: show,
@@ -115,21 +151,17 @@ export function renderGallery(container, rerender) {
               el(
                 'div',
                 { className: 'gallery-card-media' },
-                el('img', {
+                createResilientImg({
                   src: thumbSrc,
                   alt: item.title,
                   width: '800',
                   height: '600',
                   loading: 'lazy',
                 }),
-                el('span', { className: 'pill pill-saffron-solid gallery-day-badge', text: dayLabel }),
               ),
-              el(
-                'div',
-                { className: 'fest-card-pad stack-xs' },
-                el('div', { className: 'font-bold', text: item.title }),
-                item.caption ? el('div', { className: 'text-sm muted-text', text: item.caption }) : null,
-              ),
+              el('div', { className: 'meta-line', text: dayLabel }),
+              el('h2', { className: 'card-heading', text: item.title }),
+              item.caption ? el('p', { className: 'm-0 text-sm muted-text', text: item.caption }) : null,
             );
           }),
         ),

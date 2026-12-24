@@ -344,12 +344,12 @@ export function renderEventDetail(container, eventId, rerender) {
       el(
         'div',
         { className: 'grid-2' },
-        infoLine('Max Participants', ev.maxParticipants > 0 ? String(ev.maxParticipants) : s.to_be_announced),
-        infoLine('Max Accompanists', ev.maxAccompanists > 0 ? String(ev.maxAccompanists) : '0'),
-        infoLine('Max Total on Stage', ev.maxTotal > 0 ? String(ev.maxTotal) : s.to_be_announced),
-        infoLine('Entries / University', ev.entriesPerUniversity > 0 ? String(ev.entriesPerUniversity) : '1'),
-        durationText ? infoLine('Time Allowed', durationText) : null,
-        ev.setupMinutes > 0 ? infoLine('Stage Setup Time', formatDuration(state.prefs.lang, ev.setupMinutes)) : null,
+        infoLine(s.max_participants_label, ev.maxParticipants > 0 ? String(ev.maxParticipants) : s.to_be_announced),
+        infoLine(s.max_accompanists_label, ev.maxAccompanists > 0 ? String(ev.maxAccompanists) : '0'),
+        infoLine(s.max_total_label, ev.maxTotal > 0 ? String(ev.maxTotal) : s.to_be_announced),
+        infoLine(s.entries_per_uni_label, ev.entriesPerUniversity > 0 ? String(ev.entriesPerUniversity) : '1'),
+        durationText ? infoLine(s.time_allowed_label, durationText) : null,
+        ev.setupMinutes > 0 ? infoLine(s.setup_time_label, formatDuration(state.prefs.lang, ev.setupMinutes)) : null,
       ),
     ),
     ev.rules && ev.rules.trim()

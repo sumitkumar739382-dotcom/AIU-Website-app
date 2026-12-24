@@ -89,7 +89,7 @@ export function renderSettings(container, rerender) {
                 el(
                   'div',
                   { className: 'flex-1 stack-xs' },
-                  el('div', { className: 'font-bold', text: ev.title }),
+                  el('div', { className: 'font-bold', text: state.prefs.lang === 'hi' && ev.hindiName ? ev.hindiName : ev.title }),
                   el('div', {
                     className: 'meta-line',
                     text: ev.day > 0
@@ -118,7 +118,7 @@ export function renderSettings(container, rerender) {
                     {
                       type: 'button',
                       className: 'icon-btn',
-                      'aria-label': s.removed_from_schedule,
+                      'aria-label': s.remove_from_schedule,
                       onClick: () => {
                         toggleSavedEvent(ev.id);
                         rerender();

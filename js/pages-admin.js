@@ -35,10 +35,14 @@ import {
   getDriveThumbnailUrl,
   isStrongStaffPassword,
   navigate,
+  safeAppsScriptUrl,
+  safeHttpsUrl,
   safeTelHref,
 } from './utils.js';
 import { formatCategory } from './i18n.js';
 import { icon } from './icons.js';
+import { resolveGalleryImage } from './static-content.js';
+import { confirmModal, createResilientImg } from './pages/common.js';
 import {
   clearStaff,
   driveUrl,
@@ -77,6 +81,20 @@ function fieldGroup(id, label, control) {
   );
 }
 
+function setBtnBusy(btn, busy, idleText = '', busyText = 'Saving…') {
+  if (!btn) return;
+  btn.disabled = busy;
+  if (busy) {
+    btn.setAttribute('aria-busy', 'true');
+    btn.classList.add('btn-loading');
+    if (busyText) btn.textContent = busyText;
+  } else {
+    btn.removeAttribute('aria-busy');
+    btn.classList.remove('btn-loading');
+    if (idleText) btn.textContent = idleText;
+  }
+}
+
 function pageHeader(title) {
   return el(
     'div',
@@ -87,7 +105,7 @@ function pageHeader(title) {
         type: 'button',
         className: 'icon-btn',
         'aria-label': strings().back_cd,
-        onClick: () => navigate('/help'),
+        onClick: () => (window.history.length > 1 ? window.history.back() : navigate('/')),
       },
       icon('back', 20),
     ),
@@ -346,12 +364,15 @@ function renderNoticesTab(host, rerender) {
   bodyIn.value = editing?.body || '';
   const pinChk = el('input', { id: 'adm-notice-pin', type: 'checkbox', checked: Boolean(editing?.pinned) });
 
+  const submitBtn = el('button', { type: 'submit', className: 'btn btn-primary' }, editing ? 'Update Notice' : 'Publish Notice');
+
   const form = el(
     'form',
     {
       className: 'fest-card fest-card-pad stack-sm',
       onSubmit: async (e) => {
         e.preventDefault();
+        setBtnBusy(submitBtn, true, '', 'Saving…');
         try {
           await upsertNotice({
             id: editing?.id || '',
@@ -364,10 +385,11 @@ function renderNoticesTab(host, rerender) {
           });
           adminUi.editingNotice = null;
           await refreshData();
-          showToast(editing ? 'Notice updated' : 'Notice published');
+          showToast(editing ? 'Notice updated' : 'Notice published', 'success');
           rerender();
         } catch (err) {
-          showToast(translateSupabaseError(err, state.prefs.lang));
+          showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+          setBtnBusy(submitBtn, false, editing ? 'Update Notice' : 'Publish Notice');
         }
       },
     },
@@ -379,71 +401,84 @@ function renderNoticesTab(host, rerender) {
     el(
       'div',
       { className: 'row-wrap' },
-      el('button', { type: 'submit', className: 'btn btn-primary' }, icon('check', 16), editing ? 'Update Notice' : 'Publish Notice'),
+      submitBtn,
       editing
         ? el('button', { type: 'button', className: 'btn btn-outline', onClick: () => { adminUi.editingNotice = null; rerender(); } }, s.cancel_button)
         : null,
     ),
   );
 
-  const list = el(
-    'div',
-    { className: 'stack-sm' },
-    ...state.notices.map((n) =>
-      el(
-        'div',
-        { className: 'fest-card fest-card-pad row-between-wrap' },
-        el(
+  const list =
+    state.notices.length === 0
+      ? el('div', { className: 'empty-state-flat text-sm muted-text', text: s.notices_publish_soon })
+      : el(
           'div',
-          { className: 'flex-1 stack-xs' },
-          el('div', { className: 'row-wrap' }, n.pinned ? el('span', { className: 'pill pill-saffron-solid', text: s.pinned_badge }) : null, el('span', { className: 'pill pill-neutral', text: n.type })),
-          el('div', { className: 'font-bold', text: n.title }),
-          el('div', { className: 'text-sm muted-text', text: formatDisplayDate(n.createdAt, s.just_now) }),
-        ),
-        el(
-          'div',
-          { className: 'row-wrap' },
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'btn btn-outline btn-sm',
-              onClick: async () => {
-                try {
-                  await upsertNotice({ ...n, pinned: !n.pinned, createdBy: state.staff?.id || null });
-                  await refreshData();
-                  rerender();
-                } catch (err) {
-                  showToast(translateSupabaseError(err, state.prefs.lang));
-                }
-              },
-            },
-            n.pinned ? 'Unpin' : 'Pin',
+          { className: 'editorial-list' },
+          ...state.notices.map((n) =>
+            el(
+              'div',
+              { className: 'editorial-row row-between-wrap' },
+              el(
+                'div',
+                { className: 'flex-1 stack-xs' },
+                el('div', { className: 'meta-line', text: [n.pinned ? s.pinned_badge : '', n.type.toUpperCase(), formatDisplayDate(n.createdAt, s.just_now)].filter(Boolean).join(' · ') }),
+                el('div', { className: 'font-bold', text: n.title }),
+              ),
+              el(
+                'div',
+                { className: 'row-wrap' },
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'btn btn-outline btn-sm',
+                    onClick: async (ev) => {
+                      const btn = ev.currentTarget;
+                      setBtnBusy(btn, true, '', 'Saving…');
+                      try {
+                        await upsertNotice({ ...n, pinned: !n.pinned, createdBy: state.staff?.id || null });
+                        await refreshData();
+                        showToast(n.pinned ? 'Notice unpinned' : 'Notice pinned', 'success');
+                        rerender();
+                      } catch (err) {
+                        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                        setBtnBusy(btn, false, n.pinned ? 'Unpin' : 'Pin');
+                      }
+                    },
+                  },
+                  n.pinned ? 'Unpin' : 'Pin',
+                ),
+                el('button', { type: 'button', className: 'btn btn-outline btn-sm', onClick: () => { adminUi.editingNotice = n; rerender(); } }, icon('edit', 14), 'Edit'),
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'btn btn-danger btn-sm',
+                    onClick: async () => {
+                      const ok = await confirmModal({
+                        title: 'Delete Notice',
+                        message: `Delete "${n.title}"? This action cannot be undone.`,
+                        confirmLabel: s.delete_button,
+                        danger: true,
+                      });
+                      if (!ok) return;
+                      try {
+                        await deleteNotice(n.id);
+                        await refreshData();
+                        showToast('Notice deleted', 'success');
+                        rerender();
+                      } catch (err) {
+                        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                      }
+                    },
+                  },
+                  icon('trash', 14),
+                  s.delete_button,
+                ),
+              ),
+            ),
           ),
-          el('button', { type: 'button', className: 'btn btn-outline btn-sm', onClick: () => { adminUi.editingNotice = n; rerender(); } }, icon('edit', 14), 'Edit'),
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'btn btn-danger btn-sm',
-              onClick: async () => {
-                try {
-                  await deleteNotice(n.id);
-                  await refreshData();
-                  showToast('Notice deleted');
-                  rerender();
-                } catch (err) {
-                  showToast(translateSupabaseError(err, state.prefs.lang));
-                }
-              },
-            },
-            icon('trash', 14),
-            s.delete_button,
-          ),
-        ),
-      ),
-    ),
-  );
+        );
 
   host.appendChild(el('div', { className: 'stack-md' }, form, list));
 }
@@ -516,12 +551,15 @@ function renderEventsTab(host, rerender) {
   const judgingIn = el('textarea', { id: 'adm-ev-judging', className: 'input-field', rows: '4' });
   judgingIn.value = ev.judgingCriteria || '';
 
+  const saveBtn = el('button', { type: 'submit', className: 'btn btn-primary' }, s.save_button);
+
   const form = el(
     'form',
     {
-      className: 'fest-card fest-card-pad stack-sm',
+      className: 'fest-card fest-card-pad stack-md',
       onSubmit: async (e) => {
         e.preventDefault();
+        setBtnBusy(saveBtn, true, '', 'Saving…');
         try {
           await updateEvent(ev.id, {
             title: titleIn.value.trim(),
@@ -544,22 +582,44 @@ function renderEventsTab(host, rerender) {
             entriesPerUniversity: ev.entriesPerUniversity,
           });
           await refreshData();
-          showToast('Event updated');
+          showToast('Event updated', 'success');
           rerender();
         } catch (err) {
-          showToast(translateSupabaseError(err, state.prefs.lang));
+          showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+          setBtnBusy(saveBtn, false, s.save_button);
         }
       },
     },
     fieldGroup('adm-ev-pick', 'Select Event to Edit', picker),
-    el('div', { className: 'grid-2' }, fieldGroup('adm-ev-title', 'Title', titleIn), fieldGroup('adm-ev-hindi', 'Hindi Name', hindiIn)),
-    el('div', { className: 'grid-2' }, fieldGroup('adm-ev-cat', 'Category', catIn), fieldGroup('adm-ev-day', 'Day', daySel)),
-    el('div', { className: 'grid-2' }, fieldGroup('adm-ev-time', 'Start Time', timeIn), fieldGroup('adm-ev-venue', 'Venue', venueSel)),
-    el('div', { className: 'grid-2' }, fieldGroup('adm-ev-cname', 'Coordinator Name', coordNameIn), fieldGroup('adm-ev-cphone', 'Coordinator Phone', coordPhoneIn)),
-    fieldGroup('adm-ev-desc', 'Description', descIn),
-    fieldGroup('adm-ev-rules', 'Rules', rulesIn),
-    fieldGroup('adm-ev-judging', 'Judging Criteria', judgingIn),
-    el('button', { type: 'submit', className: 'btn btn-primary' }, icon('check', 16), s.save_button),
+    el(
+      'fieldset',
+      { className: 'admin-fieldset stack-sm' },
+      el('legend', { className: 'admin-legend', text: 'Basic Details' }),
+      el('div', { className: 'grid-2' }, fieldGroup('adm-ev-title', 'Title', titleIn), fieldGroup('adm-ev-hindi', 'Hindi Name', hindiIn)),
+      fieldGroup('adm-ev-cat', 'Category', catIn),
+    ),
+    el(
+      'fieldset',
+      { className: 'admin-fieldset stack-sm' },
+      el('legend', { className: 'admin-legend', text: 'Schedule & Venue' }),
+      el('div', { className: 'grid-2' }, fieldGroup('adm-ev-day', 'Day', daySel), fieldGroup('adm-ev-time', 'Start Time', timeIn)),
+      fieldGroup('adm-ev-venue', 'Venue', venueSel),
+    ),
+    el(
+      'fieldset',
+      { className: 'admin-fieldset stack-sm' },
+      el('legend', { className: 'admin-legend', text: 'Coordinator' }),
+      el('div', { className: 'grid-2' }, fieldGroup('adm-ev-cname', 'Coordinator Name', coordNameIn), fieldGroup('adm-ev-cphone', 'Coordinator Phone', coordPhoneIn)),
+    ),
+    el(
+      'fieldset',
+      { className: 'admin-fieldset stack-sm' },
+      el('legend', { className: 'admin-legend', text: 'Content & Rules' }),
+      fieldGroup('adm-ev-desc', 'Description', descIn),
+      fieldGroup('adm-ev-rules', 'Rules', rulesIn),
+      fieldGroup('adm-ev-judging', 'Judging Criteria', judgingIn),
+    ),
+    el('div', {}, saveBtn),
   );
 
   host.appendChild(form);
@@ -600,27 +660,40 @@ function renderVenuesTab(host, rerender) {
   const descIn = el('textarea', { id: 'adm-v-desc', className: 'input-field', rows: '3' });
   descIn.value = venue.description || '';
 
+  const saveBtn = el('button', { type: 'submit', className: 'btn btn-primary' }, s.save_button);
+
   const form = el(
     'form',
     {
       className: 'fest-card fest-card-pad stack-sm',
       onSubmit: async (e) => {
         e.preventDefault();
+        const rawMaps = mapsIn.value.trim();
+        const cleanMaps = rawMaps ? safeHttpsUrl(rawMaps) : '';
+        if (rawMaps && !cleanMaps) {
+          mapsIn.setAttribute('aria-invalid', 'true');
+          showToast('Google Maps URL must start with https://', 'error');
+          mapsIn.focus();
+          return;
+        }
+        mapsIn.removeAttribute('aria-invalid');
+        setBtnBusy(saveBtn, true, '', 'Saving…');
         try {
           await updateVenue(venue.id, {
             name: nameIn.value.trim(),
             capacity: Number(capIn.value || 0),
             liveStatus: statusSel.value,
             coordinatorName: coordIn.value.trim(),
-            mapsUrl: mapsIn.value.trim(),
+            mapsUrl: cleanMaps,
             howToReach: reachIn.value.trim(),
             description: descIn.value,
           });
           await refreshData();
-          showToast('Venue updated');
+          showToast('Venue updated', 'success');
           rerender();
         } catch (err) {
-          showToast(translateSupabaseError(err, state.prefs.lang));
+          showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+          setBtnBusy(saveBtn, false, s.save_button);
         }
       },
     },
@@ -631,7 +704,7 @@ function renderVenuesTab(host, rerender) {
     fieldGroup('adm-v-reach', 'How to reach', reachIn),
     fieldGroup('adm-v-maps', 'Google Maps URL (https://)', mapsIn),
     fieldGroup('adm-v-desc', 'Description', descIn),
-    el('button', { type: 'submit', className: 'btn btn-primary' }, icon('check', 16), s.save_button),
+    el('div', {}, saveBtn),
   );
   host.appendChild(form);
 }
@@ -652,6 +725,9 @@ function renderContactsTab(host, rerender) {
     value: state.appConfig.drive_upload_url || state.appConfig.drive_gallery_url || '',
   });
 
+  const saveContactBtn = el('button', { type: 'submit', className: 'btn btn-primary' }, s.save_button);
+  const saveUrlBtn = el('button', { type: 'submit', className: 'btn btn-outline' }, 'Save URL');
+
   host.appendChild(
     el(
       'div',
@@ -662,6 +738,7 @@ function renderContactsTab(host, rerender) {
           className: 'fest-card fest-card-pad stack-sm',
           onSubmit: async (e) => {
             e.preventDefault();
+            setBtnBusy(saveContactBtn, true, '', 'Saving…');
             try {
               await upsertContact({
                 id: editing?.id || '',
@@ -671,25 +748,26 @@ function renderContactsTab(host, rerender) {
               });
               adminUi.editingContact = null;
               await refreshData();
-              showToast('Contact saved');
+              showToast('Contact saved', 'success');
               rerender();
             } catch (err) {
-              showToast(translateSupabaseError(err, state.prefs.lang));
+              showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+              setBtnBusy(saveContactBtn, false, s.save_button);
             }
           },
         },
         el('h2', { className: 'section-title', text: editing ? 'Edit Helpline Contact' : 'Add Helpline Contact' }),
         fieldGroup('adm-c-label', 'Label / Desk Name', labelIn),
         el('div', { className: 'grid-2' }, fieldGroup('adm-c-phone', 'Phone', phoneIn), fieldGroup('adm-c-order', 'Order', orderIn)),
-        el('div', { className: 'row-wrap' }, el('button', { type: 'submit', className: 'btn btn-primary' }, s.save_button), editing ? el('button', { type: 'button', className: 'btn btn-outline', onClick: () => { adminUi.editingContact = null; rerender(); } }, s.cancel_button) : null),
+        el('div', { className: 'row-wrap' }, saveContactBtn, editing ? el('button', { type: 'button', className: 'btn btn-outline', onClick: () => { adminUi.editingContact = null; rerender(); } }, s.cancel_button) : null),
       ),
       el(
         'div',
-        { className: 'stack-sm' },
+        { className: 'editorial-list' },
         ...state.emergencyContacts.map((c) =>
           el(
             'div',
-            { className: 'fest-card fest-card-pad row-between-wrap' },
+            { className: 'editorial-row row-between-wrap' },
             el('div', {}, el('div', { className: 'font-bold', text: c.label }), el('div', { className: 'text-sm muted-text', text: c.phone })),
             el(
               'div',
@@ -701,13 +779,20 @@ function renderContactsTab(host, rerender) {
                   type: 'button',
                   className: 'btn btn-danger btn-sm',
                   onClick: async () => {
+                    const ok = await confirmModal({
+                      title: 'Delete Contact',
+                      message: `Remove "${c.label}" from helpline contacts?`,
+                      confirmLabel: s.delete_button,
+                      danger: true,
+                    });
+                    if (!ok) return;
                     try {
                       await deleteContact(c.id);
                       await refreshData();
-                      showToast('Contact deleted');
+                      showToast('Contact deleted', 'success');
                       rerender();
                     } catch (err) {
-                      showToast(translateSupabaseError(err, state.prefs.lang));
+                      showToast(translateSupabaseError(err, state.prefs.lang), 'error');
                     }
                   },
                 },
@@ -720,22 +805,33 @@ function renderContactsTab(host, rerender) {
       el(
         'form',
         {
-          className: 'fest-card fest-card-secondary fest-card-pad stack-sm',
+          className: 'fest-card fest-card-pad stack-sm',
           onSubmit: async (e) => {
             e.preventDefault();
+            const rawUrl = driveUrlIn.value.trim();
+            const validUrl = rawUrl ? safeAppsScriptUrl(rawUrl) : '';
+            if (rawUrl && !validUrl) {
+              driveUrlIn.setAttribute('aria-invalid', 'true');
+              showToast('Enter a valid https://script.google.com/macros/s/.../exec URL (or leave blank to disable).', 'error');
+              driveUrlIn.focus();
+              return;
+            }
+            driveUrlIn.removeAttribute('aria-invalid');
+            setBtnBusy(saveUrlBtn, true, '', 'Saving…');
             try {
-              await upsertAppConfig('drive_upload_url', driveUrlIn.value.trim());
+              await upsertAppConfig('drive_upload_url', validUrl);
               await refreshData();
-              showToast('Drive Apps Script URL updated');
+              showToast('Drive Apps Script URL updated', 'success');
               rerender();
             } catch (err) {
-              showToast(translateSupabaseError(err, state.prefs.lang));
+              showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+              setBtnBusy(saveUrlBtn, false, 'Save URL');
             }
           },
         },
         el('h2', { className: 'section-title', text: 'Google Apps Script URL (Gallery & Lost & Found)' }),
         fieldGroup('adm-drive-url', 'Web App URL', driveUrlIn),
-        el('button', { type: 'submit', className: 'btn btn-outline' }, 'Save URL'),
+        el('div', {}, saveUrlBtn),
       ),
     ),
   );
@@ -781,15 +877,25 @@ function renderGalleryTab(host, rerender) {
             caption: capIn.value.trim(),
             featured: featChk.checked,
           });
-          await insertGalleryRow({
-            title: uploaded.caption || uploaded.name || 'Festival Photo',
-            caption: uploaded.caption || '',
-            day: uploaded.day || Number(daySel.value),
-            imageUrl: uploaded.imageUrl,
-            featured: featChk.checked,
-          }).catch(() => {});
+          let dbSaved = true;
+          try {
+            await insertGalleryRow({
+              title: uploaded.caption || uploaded.name || 'Festival Photo',
+              caption: uploaded.caption || '',
+              day: uploaded.day || Number(daySel.value),
+              imageUrl: uploaded.imageUrl,
+              featured: featChk.checked,
+            });
+          } catch {
+            dbSaved = false;
+          }
           await refreshData();
-          showToast('Uploaded to Google Drive', 'success');
+          showToast(
+            dbSaved
+              ? 'Uploaded to Google Drive'
+              : 'Photo uploaded to Drive, but saving the gallery database entry failed.',
+            dbSaved ? 'success' : 'warning',
+          );
           rerender();
         } catch (err) {
           showToast(err?.message || 'Upload failed.', 'error');
@@ -801,44 +907,65 @@ function renderGalleryTab(host, rerender) {
       },
     },
     el('h2', { className: 'section-title', text: 'Upload Gallery Photo' }),
-    !dUrl ? el('div', { className: 'text-sm text-danger', text: 'Configure DRIVE_UPLOAD_URL in js/config.js (or Contacts tab) first.' }) : null,
+    !dUrl ? el('div', { className: 'text-sm text-danger', text: 'Configure the Google Apps Script Web App URL in the Contacts tab first.' }) : null,
     fieldGroup('adm-gal-file', 'Image (JPEG, PNG, WebP)', fileIn),
     el('div', { className: 'grid-2' }, fieldGroup('adm-gal-day', 'Festival Day', daySel), fieldGroup('adm-gal-cap', 'Caption', capIn)),
     el('label', { htmlFor: 'adm-gal-feat', className: 'checkbox-row' }, featChk, 'Mark as featured'),
-    btn,
+    el('div', {}, btn),
   );
 
-  const list = el(
-    'div',
-    { className: 'gallery-grid' },
-    ...state.gallery.map((g) =>
-      el(
-        'div',
-        { className: 'fest-card fest-card-pad stack-xs' },
-        el('div', { className: 'font-bold', text: g.title }),
-        el('div', { className: 'text-sm muted-text', text: `Day ${g.day} • ${g.caption}` }),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'btn btn-danger btn-sm',
-            onClick: async () => {
-              try {
-                await deleteGalleryRow(g.id);
-                await refreshData();
-                showToast('Removed from gallery');
-                rerender();
-              } catch (err) {
-                showToast(translateSupabaseError(err, state.prefs.lang));
-              }
-            },
-          },
-          icon('trash', 14),
-          s.delete_button,
-        ),
-      ),
-    ),
-  );
+  const list =
+    state.gallery.length === 0
+      ? el('div', { className: 'empty-state-flat text-sm muted-text', text: s.gallery_empty })
+      : el(
+          'div',
+          { className: 'gallery-grid' },
+          ...state.gallery.map((g) => {
+            const thumb = getDriveThumbnailUrl(resolveGalleryImage(g.imageKey), 600);
+            return el(
+              'article',
+              { className: 'gallery-item stack-xs' },
+              el(
+                'div',
+                { className: 'gallery-card-media' },
+                createResilientImg({ src: thumb, alt: g.title, width: '600', height: '450', loading: 'lazy' }),
+              ),
+              el('div', { className: 'meta-line', text: `Day ${g.day}` }),
+              el('div', { className: 'font-bold', text: g.title }),
+              g.caption ? el('div', { className: 'text-sm muted-text', text: g.caption }) : null,
+              el(
+                'div',
+                {},
+                el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'btn btn-danger btn-sm',
+                    onClick: async () => {
+                      const ok = await confirmModal({
+                        title: 'Remove Gallery Photo',
+                        message: `Remove "${g.title}" from the gallery?`,
+                        confirmLabel: s.delete_button,
+                        danger: true,
+                      });
+                      if (!ok) return;
+                      try {
+                        await deleteGalleryRow(g.id);
+                        await refreshData();
+                        showToast('Removed from gallery', 'success');
+                        rerender();
+                      } catch (err) {
+                        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                      }
+                    },
+                  },
+                  icon('trash', 14),
+                  s.delete_button,
+                ),
+              ),
+            );
+          }),
+        );
 
   host.appendChild(el('div', { className: 'stack-md' }, form, list));
 }
@@ -862,7 +989,7 @@ function renderLostFoundModerationTab(host, rerender) {
       .catch((err) => {
         adminUi.lfAdminItems = [];
         adminUi.lfAdminLoading = false;
-        showToast(err?.message || 'Could not load moderation queue.');
+        showToast(err?.message || 'Could not load moderation queue.', 'error');
         rerender();
       });
   };
@@ -878,70 +1005,78 @@ function renderLostFoundModerationTab(host, rerender) {
   const buildCard = (it, isPending) =>
     el(
       'article',
-      { className: 'fest-card gallery-card' },
+      { className: 'gallery-item stack-xs' },
       el(
         'div',
         { className: 'gallery-card-media' },
-        el('img', {
+        createResilientImg({
           src: getDriveThumbnailUrl(it.imageUrl, 800),
           alt: it.description || 'Item',
           width: '800',
           height: '600',
           loading: 'lazy',
         }),
-        el('span', { className: isPending ? 'pill pill-saffron-solid gallery-day-badge' : 'pill pill-secondary gallery-day-badge', text: `${isPending ? 'Pending' : 'Approved'} • ${it.status || 'Lost'}` }),
       ),
+      el('div', {
+        className: isPending ? 'meta-line font-bold text-primary' : 'meta-line font-bold text-success',
+        text: `${isPending ? 'Pending' : 'Approved'} · ${it.status || 'Lost'}`,
+      }),
+      el('div', { className: 'font-bold', text: it.description || it.name }),
+      it.contactName ? el('div', { className: 'text-sm muted-text', text: `Name: ${it.contactName}` }) : null,
+      it.contactPhone
+        ? el('a', { href: safeTelHref(it.contactPhone), className: 'text-sm text-link font-semibold' }, `Call: ${it.contactPhone}`)
+        : null,
       el(
         'div',
-        { className: 'fest-card-pad stack-xs' },
-        el('div', { className: 'font-bold', text: it.description || it.name }),
-        it.contactName ? el('div', { className: 'text-sm muted-text', text: `Name: ${it.contactName}` }) : null,
-        it.contactPhone
-          ? el('a', { href: safeTelHref(it.contactPhone), className: 'text-sm font-bold text-primary' }, `Call: ${it.contactPhone}`)
+        { className: 'row-wrap mt-sm' },
+        isPending
+          ? el(
+              'button',
+              {
+                type: 'button',
+                className: 'btn btn-primary btn-sm',
+                onClick: async (ev) => {
+                  const btn = ev.currentTarget;
+                  setBtnBusy(btn, true, '', 'Approving…');
+                  try {
+                    await approveDriveItem(dUrl, it.fileId);
+                    it.approved = true;
+                    showToast('Report approved', 'success');
+                    rerender();
+                  } catch (err) {
+                    showToast(err?.message || 'Approve failed', 'error');
+                    setBtnBusy(btn, false, 'Approve');
+                  }
+                },
+              },
+              'Approve',
+            )
           : null,
         el(
-          'div',
-          { className: 'row-wrap mt-sm' },
-          isPending
-            ? el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'btn btn-primary btn-sm',
-                  onClick: async () => {
-                    try {
-                      await approveDriveItem(dUrl, it.fileId);
-                      it.approved = true;
-                      showToast('Report approved');
-                      rerender();
-                    } catch (err) {
-                      showToast(err?.message || 'Approve failed');
-                    }
-                  },
-                },
-                icon('check', 14),
-                'Approve',
-              )
-            : null,
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'btn btn-danger btn-sm',
-              onClick: async () => {
-                try {
-                  await deleteDriveItem(dUrl, it.fileId);
-                  adminUi.lfAdminItems = items.filter((x) => x.fileId !== it.fileId);
-                  showToast('Report deleted');
-                  rerender();
-                } catch (err) {
-                  showToast(err?.message || 'Delete failed');
-                }
-              },
+          'button',
+          {
+            type: 'button',
+            className: 'btn btn-danger btn-sm',
+            onClick: async () => {
+              const ok = await confirmModal({
+                title: 'Delete Lost & Found Report',
+                message: 'Permanently delete this report and its uploaded photo?',
+                confirmLabel: s.delete_button,
+                danger: true,
+              });
+              if (!ok) return;
+              try {
+                await deleteDriveItem(dUrl, it.fileId);
+                adminUi.lfAdminItems = items.filter((x) => x.fileId !== it.fileId);
+                showToast('Report deleted', 'success');
+                rerender();
+              } catch (err) {
+                showToast(err?.message || 'Delete failed', 'error');
+              }
             },
-            icon('trash', 14),
-            s.delete_button,
-          ),
+          },
+          icon('trash', 14),
+          s.delete_button,
         ),
       ),
     );
@@ -950,10 +1085,10 @@ function renderLostFoundModerationTab(host, rerender) {
     el(
       'div',
       { className: 'stack-md' },
-      el('div', { className: 'row-between' }, el('h2', { className: 'section-title', text: `Pending Review (${pending.length})` }), el('button', { type: 'button', className: 'btn btn-outline btn-sm', onClick: loadAdminItems }, icon('refresh', 14), s.refresh_button)),
-      pending.length === 0 ? el('div', { className: 'fest-card fest-card-muted fest-card-pad text-sm muted-text', text: 'No pending reports.' }) : el('div', { className: 'gallery-grid' }, ...pending.map((it) => buildCard(it, true))),
+      el('div', { className: 'row-between-wrap' }, el('h2', { className: 'section-title', text: `Pending Review (${pending.length})` }), el('button', { type: 'button', className: adminUi.lfAdminLoading ? 'btn btn-outline btn-sm btn-loading' : 'btn btn-outline btn-sm', disabled: adminUi.lfAdminLoading, onClick: loadAdminItems }, s.refresh_button)),
+      pending.length === 0 ? el('div', { className: 'empty-state-flat text-sm muted-text', text: adminUi.lfAdminLoading ? s.loading_data : 'No pending reports.' }) : el('div', { className: 'gallery-grid' }, ...pending.map((it) => buildCard(it, true))),
       el('h2', { className: 'section-title', text: `Approved (${approved.length})` }),
-      approved.length === 0 ? el('div', { className: 'fest-card fest-card-muted fest-card-pad text-sm muted-text', text: 'No approved reports yet.' }) : el('div', { className: 'gallery-grid' }, ...approved.map((it) => buildCard(it, false))),
+      approved.length === 0 ? el('div', { className: 'empty-state-flat text-sm muted-text', text: 'No approved reports yet.' }) : el('div', { className: 'gallery-grid' }, ...approved.map((it) => buildCard(it, false))),
     ),
   );
 }
@@ -971,7 +1106,7 @@ function renderStaffTab(host, rerender) {
       .catch((err) => {
         adminUi.staffList = [];
         adminUi.staffLoading = false;
-        showToast(translateSupabaseError(err, state.prefs.lang));
+        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
         rerender();
       });
   };
@@ -985,6 +1120,7 @@ function renderStaffTab(host, rerender) {
     { id: 'st-role', className: 'input-field' },
     ...['organiser', 'official', 'developer', 'super_admin'].map((r) => el('option', { value: r, text: r })),
   );
+  const createBtn = el('button', { type: 'submit', className: 'btn btn-primary' }, 'Create Account');
 
   const createForm = el(
     'form',
@@ -993,9 +1129,11 @@ function renderStaffTab(host, rerender) {
       onSubmit: async (e) => {
         e.preventDefault();
         if (!isStrongStaffPassword(pwIn.value)) {
-          showToast('Password must be 12+ characters with at least one letter and one digit.');
+          showToast('Password must be 12+ characters with at least one letter and one digit.', 'error');
+          pwIn.focus();
           return;
         }
+        setBtnBusy(createBtn, true, '', 'Creating…');
         try {
           await createStaffAccount({
             userId: uidIn.value.trim().toLowerCase(),
@@ -1003,122 +1141,152 @@ function renderStaffTab(host, rerender) {
             password: pwIn.value,
             role: roleSel.value,
           });
-          showToast('Staff account created');
+          showToast('Staff account created', 'success');
           loadStaff();
         } catch (err) {
-          showToast(translateSupabaseError(err, state.prefs.lang));
+          showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+          setBtnBusy(createBtn, false, 'Create Account');
         }
       },
     },
     el('h2', { className: 'section-title', text: 'Create Staff Account' }),
     el('div', { className: 'grid-2' }, fieldGroup('st-uid', 'User ID (no @domain)', uidIn), fieldGroup('st-name', 'Display Name', nameIn)),
     el('div', { className: 'grid-2' }, fieldGroup('st-role', 'Role', roleSel), fieldGroup('st-pw', 'Temporary Password', pwIn)),
-    el('button', { type: 'submit', className: 'btn btn-primary' }, icon('plus', 16), 'Create Account'),
+    el('div', {}, createBtn),
   );
 
   const rows = adminUi.staffList || [];
-  const table = el(
-    'div',
-    { className: 'fest-card fest-card-pad table-wrap' },
-    el(
-      'table',
-      { className: 'data-table' },
-      el('thead', {}, el('tr', {}, el('th', { text: 'Name' }), el('th', { text: 'User ID' }), el('th', { text: 'Role' }), el('th', { text: 'Status' }), el('th', { text: 'Actions' }))),
-      el(
-        'tbody',
-        {},
-        ...rows.map((st) => {
-          const resetPwIn = el('input', { type: 'password', className: 'input-field', placeholder: 'New 12+ char password', 'aria-label': `New password for ${st.userId}` });
-          return el(
-            'tr',
-            {},
-            el('td', { text: st.displayName }),
-            el('td', { text: st.userId }),
-            el('td', { text: st.role }),
-            el('td', {}, el('span', { className: st.disabled ? 'pill pill-alert' : 'pill pill-status-open', text: st.disabled ? 'Disabled' : 'Active' })),
+  const table =
+    adminUi.staffLoading && rows.length === 0
+      ? el('div', { className: 'empty-state-flat text-sm muted-text', text: s.loading_data })
+      : rows.length === 0
+        ? el('div', { className: 'empty-state-flat text-sm muted-text', text: s.empty_results })
+        : el(
+            'div',
+            { className: 'fest-card fest-card-pad table-wrap' },
             el(
-              'td',
-              {},
+              'table',
+              { className: 'data-table' },
+              el('thead', {}, el('tr', {}, el('th', { text: 'Name' }), el('th', { text: 'User ID' }), el('th', { text: 'Role' }), el('th', { text: 'Status' }), el('th', { text: 'Actions' }))),
               el(
-                'div',
-                { className: 'stack-xs' },
-                el(
-                  'div',
-                  { className: 'row-wrap' },
-                  el(
-                    'button',
-                    {
-                      type: 'button',
-                      className: 'btn btn-outline btn-sm',
-                      onClick: async () => {
-                        try {
-                          await updateStaffAccount(st.id, { disabled: !st.disabled });
-                          showToast(st.disabled ? 'Account enabled' : 'Account disabled');
-                          loadStaff();
-                        } catch (err) {
-                          showToast(translateSupabaseError(err, state.prefs.lang));
-                        }
-                      },
-                    },
-                    st.disabled ? 'Enable' : 'Disable',
-                  ),
-                  el(
-                    'button',
-                    {
-                      type: 'button',
-                      className: 'btn btn-danger btn-sm',
-                      onClick: async () => {
-                        try {
-                          await deleteStaffAccount(st.id);
-                          showToast('Account deleted');
-                          loadStaff();
-                        } catch (err) {
-                          showToast(translateSupabaseError(err, state.prefs.lang));
-                        }
-                      },
-                    },
-                    s.delete_button,
-                  ),
-                ),
-                el(
-                  'div',
-                  { className: 'row-center' },
-                  resetPwIn,
-                  el(
-                    'button',
-                    {
-                      type: 'button',
-                      className: 'btn btn-secondary btn-sm',
-                      onClick: async () => {
-                        if (!isStrongStaffPassword(resetPwIn.value)) {
-                          showToast('Password must be 12+ characters with at least one letter and one digit.');
-                          return;
-                        }
-                        try {
-                          await resetStaffPassword(st.id, resetPwIn.value);
-                          resetPwIn.value = '';
-                          showToast('Password reset');
-                        } catch (err) {
-                          showToast(translateSupabaseError(err, state.prefs.lang));
-                        }
-                      },
-                    },
-                    icon('key', 14),
-                    'Reset',
-                  ),
-                ),
+                'tbody',
+                {},
+                ...rows.map((st) => {
+                  const isSelf = st.id === state.staff?.id;
+                  const resetPwIn = el('input', { type: 'password', className: 'input-field', placeholder: 'New 12+ char password', 'aria-label': `New password for ${st.userId}` });
+                  return el(
+                    'tr',
+                    {},
+                    el('td', { text: isSelf ? `${st.displayName} (You)` : st.displayName }),
+                    el('td', { text: st.userId }),
+                    el('td', { text: st.role }),
+                    el('td', {}, el('span', { className: st.disabled ? 'status-label status-closed' : 'status-label status-open', text: st.disabled ? 'Disabled' : 'Active' })),
+                    el(
+                      'td',
+                      {},
+                      el(
+                        'div',
+                        { className: 'stack-xs' },
+                        el(
+                          'div',
+                          { className: 'row-wrap' },
+                          el(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'btn btn-outline btn-sm',
+                              disabled: isSelf,
+                              onClick: async () => {
+                                const actionLabel = st.disabled ? 'Enable' : 'Disable';
+                                const ok = await confirmModal({
+                                  title: `${actionLabel} Staff Account`,
+                                  message: `${actionLabel} access for ${st.displayName} (${st.userId})?`,
+                                  confirmLabel: actionLabel,
+                                  danger: !st.disabled,
+                                });
+                                if (!ok) return;
+                                try {
+                                  await updateStaffAccount(st.id, { disabled: !st.disabled });
+                                  showToast(st.disabled ? 'Account enabled' : 'Account disabled', 'success');
+                                  loadStaff();
+                                } catch (err) {
+                                  showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                                }
+                              },
+                            },
+                            st.disabled ? 'Enable' : 'Disable',
+                          ),
+                          el(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'btn btn-danger btn-sm',
+                              disabled: isSelf,
+                              onClick: async () => {
+                                const ok = await confirmModal({
+                                  title: 'Delete Staff Account',
+                                  message: `Permanently delete ${st.displayName} (${st.userId})? This cannot be undone.`,
+                                  confirmLabel: s.delete_button,
+                                  danger: true,
+                                });
+                                if (!ok) return;
+                                try {
+                                  await deleteStaffAccount(st.id);
+                                  showToast('Account deleted', 'success');
+                                  loadStaff();
+                                } catch (err) {
+                                  showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                                }
+                              },
+                            },
+                            s.delete_button,
+                          ),
+                        ),
+                        el(
+                          'div',
+                          { className: 'row-center' },
+                          resetPwIn,
+                          el(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'btn btn-secondary btn-sm',
+                              disabled: isSelf,
+                              onClick: async (ev) => {
+                                if (!isStrongStaffPassword(resetPwIn.value)) {
+                                  showToast('Password must be 12+ characters with at least one letter and one digit.', 'error');
+                                  resetPwIn.focus();
+                                  return;
+                                }
+                                const btn = ev.currentTarget;
+                                setBtnBusy(btn, true, '', 'Resetting…');
+                                try {
+                                  await resetStaffPassword(st.id, resetPwIn.value);
+                                  resetPwIn.value = '';
+                                  showToast('Password reset', 'success');
+                                } catch (err) {
+                                  showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                                } finally {
+                                  setBtnBusy(btn, false, 'Reset');
+                                }
+                              },
+                            },
+                            'Reset',
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
               ),
             ),
           );
-        }),
-      ),
-    ),
-  );
 
   host.appendChild(el('div', { className: 'stack-md' }, createForm, table));
 }
 
 function renderAuditTab(host, rerender) {
+  const s = strings();
   const loadLogs = () => {
     adminUi.auditLoading = true;
     listAuditLogs()
@@ -1130,7 +1298,7 @@ function renderAuditTab(host, rerender) {
       .catch((err) => {
         adminUi.auditLogs = [];
         adminUi.auditLoading = false;
-        showToast(translateSupabaseError(err, state.prefs.lang));
+        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
         rerender();
       });
   };
@@ -1140,30 +1308,34 @@ function renderAuditTab(host, rerender) {
     el(
       'div',
       { className: 'stack-sm' },
-      el('div', { className: 'row-between' }, el('h2', { className: 'section-title', text: 'Audit Log' }), el('button', { type: 'button', className: 'btn btn-outline btn-sm', onClick: loadLogs }, icon('refresh', 14), 'Refresh')),
-      el(
-        'div',
-        { className: 'fest-card fest-card-pad table-wrap' },
-        el(
-          'table',
-          { className: 'data-table' },
-          el('thead', {}, el('tr', {}, el('th', { text: 'Time' }), el('th', { text: 'Action' }), el('th', { text: 'Target' }), el('th', { text: 'Actor' }))),
-          el(
-            'tbody',
-            {},
-            ...rows.map((r) =>
+      el('div', { className: 'row-between-wrap' }, el('h2', { className: 'section-title', text: 'Audit Log' }), el('button', { type: 'button', className: adminUi.auditLoading ? 'btn btn-outline btn-sm btn-loading' : 'btn btn-outline btn-sm', disabled: adminUi.auditLoading, onClick: loadLogs }, s.refresh_button)),
+      adminUi.auditLoading && rows.length === 0
+        ? el('div', { className: 'empty-state-flat text-sm muted-text', text: s.loading_data })
+        : rows.length === 0
+          ? el('div', { className: 'empty-state-flat text-sm muted-text', text: s.empty_results })
+          : el(
+              'div',
+              { className: 'fest-card fest-card-pad table-wrap' },
               el(
-                'tr',
-                {},
-                el('td', { text: formatDisplayDate(r.created_at, '—') }),
-                el('td', { text: String(r.action || '') }),
-                el('td', { text: String(r.target || '') }),
-                el('td', { text: String(r.actor_id || '') }),
+                'table',
+                { className: 'data-table' },
+                el('thead', {}, el('tr', {}, el('th', { text: 'Time' }), el('th', { text: 'Action' }), el('th', { text: 'Target' }), el('th', { text: 'Actor' }))),
+                el(
+                  'tbody',
+                  {},
+                  ...rows.map((r) =>
+                    el(
+                      'tr',
+                      {},
+                      el('td', { text: formatDisplayDate(r.created_at, '—') }),
+                      el('td', { text: String(r.action || '') }),
+                      el('td', { text: String(r.target || '') }),
+                      el('td', { text: String(r.actor_id || '') }),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ),
     ),
   );
 }
@@ -1228,7 +1400,7 @@ export function renderAdmin(container, rerender) {
       el(
         'div',
         { className: 'row-wrap' },
-        el('span', { className: 'pill pill-secondary', text: `${state.staff.displayName} (${state.staff.role})` }),
+        el('span', { className: 'meta-line font-semibold', text: `${state.staff.displayName} (${state.staff.role})` }),
         el(
           'button',
           {
@@ -1237,7 +1409,7 @@ export function renderAdmin(container, rerender) {
             onClick: async () => {
               await signOutStaffRemote();
               clearStaff();
-              showToast('Signed out');
+              showToast('Signed out', 'info');
               rerender();
             },
           },

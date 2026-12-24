@@ -6,7 +6,7 @@ import {
   SUPABASE_ANON_KEY,
   SUPABASE_URL,
 } from './config.js';
-import { hasValidCoordinates, startTimeToMinutes } from './utils.js';
+import { hasValidCoordinates, safeAppsScriptUrl, startTimeToMinutes } from './utils.js';
 
 /**
  * @typedef {{ id: string, title: string, hindiName: string, category: string, description: string, rules: string, judgingCriteria: string, day: number, startTime: string, durationMin: number, venueId: string, maxParticipants: number, maxAccompanists: number, maxTotal: number, minMinutes: number | null, maxMinutes: number | null, setupMinutes: number | null, entriesPerUniversity: number, coordinatorName: string, coordinatorPhone: string, _order?: number }} FestEvent
@@ -32,7 +32,7 @@ export function isSupabaseConfigured() {
 }
 
 export function getEffectiveDriveUrl(appConfigUrl = '') {
-  return String(DRIVE_UPLOAD_URL || appConfigUrl || '').trim();
+  return safeAppsScriptUrl(DRIVE_UPLOAD_URL || appConfigUrl || '');
 }
 
 function normalizeText(v) {
@@ -834,7 +834,7 @@ export async function updateEvent(id, fields) {
     const existing = await restFetch(
       `/rest/v1/event_slots?select=id&event_id=eq.${encodeURIComponent(id)}&limit=1`,
       { method: 'GET', auth: true },
-    ).catch(() => []);
+    );
     const slotBody = {
       event_id: id,
       day: Number(fields.day || 0),
@@ -846,13 +846,13 @@ export async function updateEvent(id, fields) {
         method: 'PATCH',
         auth: true,
         body: slotBody,
-      }).catch(() => {});
+      });
     } else {
       await restFetch('/rest/v1/event_slots', {
         method: 'POST',
         auth: true,
         body: slotBody,
-      }).catch(() => {});
+      });
     }
   }
 }
@@ -1020,15 +1020,32 @@ function setCachedDriveImages(category, images) {
   }
 }
 
+/**
+ * Safely parses JSON from a Google Apps Script response, throwing a clean error if HTML/text is returned.
+ * @param {Response} res
+ * @param {string} fallbackMsg
+ * @returns {Promise<any>}
+ */
+async function parseJsonResponse(res, fallbackMsg) {
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    throw new Error(fallbackMsg);
+  }
+  if (!res.ok || !json?.ok) {
+    throw new Error(json?.error || fallbackMsg);
+  }
+  return json;
+}
+
 export async function fetchDriveImages(webAppUrl, category) {
-  const url = String(webAppUrl || '').trim();
+  const url = safeAppsScriptUrl(webAppUrl);
   if (!url) return [];
   const target = `${url}${url.includes('?') ? '&' : '?'}category=${encodeURIComponent(category)}`;
   const res = await fetch(target);
-  const json = await res.json();
-  if (!res.ok || !json?.ok) {
-    throw new Error(json?.error || 'Could not load Drive images.');
-  }
+  const json = await parseJsonResponse(res, 'Could not load Drive images.');
   const list = (json.images || []).filter(
     (item) => (item.category || 'gallery').toLowerCase() === category,
   );
@@ -1088,7 +1105,7 @@ async function prepareImageForUpload(file) {
 }
 
 export async function submitLostFound(webAppUrl, file, { status, description, contactName, contactPhone }) {
-  const url = String(webAppUrl || '').trim();
+  const url = safeAppsScriptUrl(webAppUrl);
   if (!url) throw new Error('Lost & Found submission is currently unavailable.');
   const desc = String(description || '').trim();
   const name = String(contactName || '').trim();
@@ -1111,15 +1128,11 @@ export async function submitLostFound(webAppUrl, file, { status, description, co
       base64,
     }),
   });
-  const json = await res.json();
-  if (!res.ok || !json?.ok) {
-    throw new Error(json?.error || 'Could not submit report.');
-  }
-  return json;
+  return parseJsonResponse(res, 'Could not submit report.');
 }
 
 export async function uploadGallery(webAppUrl, file, { day, caption, featured }) {
-  const url = String(webAppUrl || '').trim();
+  const url = safeAppsScriptUrl(webAppUrl);
   if (!url) throw new Error('Google Drive URL is not configured.');
   const token = await getValidAccessToken();
   if (!token) throw new Error('Unauthorized');
@@ -1136,15 +1149,11 @@ export async function uploadGallery(webAppUrl, file, { day, caption, featured })
       featured: Boolean(featured),
     }),
   });
-  const json = await res.json();
-  if (!res.ok || !json?.ok) {
-    throw new Error(json?.error || 'Upload failed.');
-  }
-  return json;
+  return parseJsonResponse(res, 'Upload failed.');
 }
 
 export async function listAdminDrive(webAppUrl, category) {
-  const url = String(webAppUrl || '').trim();
+  const url = safeAppsScriptUrl(webAppUrl);
   if (!url) throw new Error('Google Drive URL is not configured.');
   const token = await getValidAccessToken();
   if (!token) throw new Error('Unauthorized');
@@ -1153,15 +1162,12 @@ export async function listAdminDrive(webAppUrl, category) {
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action: 'list_admin', token, category }),
   });
-  const json = await res.json();
-  if (!res.ok || !json?.ok) {
-    throw new Error(json?.error || 'Could not load admin items.');
-  }
+  const json = await parseJsonResponse(res, 'Could not load admin items.');
   return json.images || [];
 }
 
 export async function approveDriveItem(webAppUrl, fileId) {
-  const url = String(webAppUrl || '').trim();
+  const url = safeAppsScriptUrl(webAppUrl);
   const token = await getValidAccessToken();
   if (!url || !token) throw new Error('Unauthorized');
   const res = await fetch(url, {
@@ -1169,12 +1175,11 @@ export async function approveDriveItem(webAppUrl, fileId) {
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action: 'approve', token, fileId }),
   });
-  const json = await res.json();
-  if (!res.ok || !json?.ok) throw new Error(json?.error || 'Could not approve item.');
+  await parseJsonResponse(res, 'Could not approve item.');
 }
 
 export async function deleteDriveItem(webAppUrl, fileId) {
-  const url = String(webAppUrl || '').trim();
+  const url = safeAppsScriptUrl(webAppUrl);
   const token = await getValidAccessToken();
   if (!url || !token) throw new Error('Unauthorized');
   const res = await fetch(url, {
@@ -1182,6 +1187,5 @@ export async function deleteDriveItem(webAppUrl, fileId) {
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ action: 'delete', token, fileId }),
   });
-  const json = await res.json();
-  if (!res.ok || !json?.ok) throw new Error(json?.error || 'Could not delete item.');
+  await parseJsonResponse(res, 'Could not delete item.');
 }

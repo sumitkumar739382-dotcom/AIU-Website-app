@@ -18,6 +18,42 @@ export function safeHttpsUrl(url) {
 }
 
 /**
+ * Validates that a media URL is either an HTTPS URL or a safe same-origin root-relative path.
+ * Rejects http:, javascript:, data:, and protocol-relative (//) URLs.
+ * @param {string | null | undefined} url
+ * @returns {string}
+ */
+export function safeMediaUrl(url) {
+  const clean = String(url || '').trim();
+  if (!clean) return '';
+  if (clean.startsWith('/')) {
+    if (clean.startsWith('//') || clean.includes('\\') || /[\x00-\x1f]/.test(clean)) return '';
+    return clean;
+  }
+  return safeHttpsUrl(clean);
+}
+
+/**
+ * Validates that a Google Apps Script Web App URL uses HTTPS on an allowed Google Apps Script host.
+ * @param {string | null | undefined} url
+ * @returns {string}
+ */
+export function safeAppsScriptUrl(url) {
+  const clean = String(url || '').trim();
+  if (!clean) return '';
+  try {
+    const parsed = new URL(clean);
+    if (parsed.protocol !== 'https:') return '';
+    if (parsed.hostname !== 'script.google.com' && parsed.hostname !== 'script.googleusercontent.com') {
+      return '';
+    }
+    return parsed.href;
+  } catch {
+    return '';
+  }
+}
+
+/**
  * Sanitises a phone number string for use in a tel: href.
  * @param {string | null | undefined} phone
  * @returns {string}
@@ -293,12 +329,14 @@ export function downloadEventIcs(ev, venueName) {
  * @returns {string}
  */
 export function getDriveThumbnailUrl(urlOrPath, width = 800) {
-  const s = String(urlOrPath || '');
-  const m = s.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+  const safe = safeMediaUrl(urlOrPath);
+  if (!safe) return '';
+  const m = safe.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
   if (m && m[1]) {
-    return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${width}`;
+    const w = Math.max(64, Math.min(2400, Number(width) || 800));
+    return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${w}`;
   }
-  return s;
+  return safe;
 }
 
 /**

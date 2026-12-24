@@ -5,6 +5,9 @@ import { initStore, state, strings, subscribe, unreadNoticeCount } from './store
 
 let waitingWorker = null;
 let lastRoutePath = '';
+let lastHeaderSig = '';
+let lastNavSig = '';
+let lastFooterSig = '';
 let renderSeq = 0;
 
 const SITE_ORIGIN = 'https://youthfestbhu.vercel.app';
@@ -211,7 +214,9 @@ function renderShell() {
 
   // Header: colourful responsive banner ONLY on Home; slim official_header.png on every other page
   const header = document.getElementById('site-header');
-  if (header) {
+  const headerSig = isHome ? 'home' : 'slim';
+  if (header && headerSig !== lastHeaderSig) {
+    lastHeaderSig = headerSig;
     clear(header);
     if (isHome) {
       const pic = el(
@@ -281,11 +286,14 @@ function renderShell() {
     }
   }
 
+  const unread = unreadNoticeCount();
+  const navSig = `${state.prefs.lang}|${activeNavId || ''}|${unread}`;
+
   // Desktop sidebar rail
   const rail = document.getElementById('nav-rail');
-  if (rail) {
+  if (rail && navSig !== lastNavSig) {
     clear(rail);
-    rail.setAttribute('aria-label', 'Primary navigation');
+    rail.setAttribute('aria-label', s.primary_nav_label);
     rail.appendChild(
       el(
         'a',
@@ -341,9 +349,9 @@ function renderShell() {
 
   // Mobile bottom dock
   const dock = document.getElementById('bottom-dock');
-  if (dock) {
+  if (dock && navSig !== lastNavSig) {
     clear(dock);
-    dock.setAttribute('aria-label', 'Mobile navigation');
+    dock.setAttribute('aria-label', s.mobile_nav_label);
     items.forEach((item) => {
       const active = activeNavId === item.id;
       dock.appendChild(
@@ -366,10 +374,12 @@ function renderShell() {
       );
     });
   }
+  lastNavSig = navSig;
 
   // Footer
   const footer = document.getElementById('site-footer');
-  if (footer) {
+  if (footer && state.prefs.lang !== lastFooterSig) {
+    lastFooterSig = state.prefs.lang;
     clear(footer);
     footer.appendChild(
       el('img', {
