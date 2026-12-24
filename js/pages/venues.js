@@ -1,5 +1,6 @@
 // Venues list (Google Maps embed with venue selector) and venue detail page renderers
 import { clear, el, hasValidCoordinates, navigate, safeHttpsUrl } from '../utils.js';
+import { formatVenueCount } from '../i18n.js';
 import { icon } from '../icons.js';
 import { getVenuePhotoUrl } from '../static-content.js';
 import { state, strings } from '../store.js';
@@ -50,10 +51,10 @@ function buildSelectedVenuePanel(venue, s) {
     panel.appendChild(
       el(
         'div',
-        { className: 'row-between-wrap' },
+        { className: 'row-between-wrap venue-map-info-row' },
         el(
           'div',
-          { className: 'row-center text-sm muted-text flex-1' },
+          { className: 'row-center text-sm muted-text venue-map-prompt' },
           icon('pin', 16),
           el('span', { text: s.select_venue_prompt }),
         ),
@@ -63,7 +64,7 @@ function buildSelectedVenuePanel(venue, s) {
             href: BHU_CAMPUS_MAPS_URL,
             target: '_blank',
             rel: 'noopener noreferrer',
-            className: 'btn btn-primary',
+            className: 'btn btn-primary venue-map-cta',
           },
           icon('external', 16),
           s.open_in_google_maps,
@@ -136,12 +137,13 @@ function buildGoogleVenueMap(venues, s) {
   }
 
   const card = el('section', { className: 'editorial-section stack-sm' });
-  card.appendChild(sectionHeader(s.campus_map_title, '', String(venues.length)));
+  const venueCountLabel = venues.length > 0 ? formatVenueCount(state.prefs.lang, venues.length) : '';
+  card.appendChild(sectionHeader(s.campus_map_title, '', venueCountLabel));
 
   const selectorRow = el('div', {
-    className: 'chip-row venue-map-legend',
+    className: 'venue-map-legend',
     role: 'group',
-    'aria-label': s.all_venues_heading,
+    'aria-label': s.venue_selector_label,
   });
 
   let loadTimer = null;
@@ -159,8 +161,8 @@ function buildGoogleVenueMap(venues, s) {
   );
   const errorNotice = el(
     'div',
-    { className: 'inline-alert row-between-wrap hidden', role: 'status' },
-    el('span', { className: 'text-sm flex-1', text: s.map_slow_notice }),
+    { className: 'inline-alert row-between-wrap map-slow-alert hidden', role: 'status' },
+    el('span', { className: 'text-sm map-slow-alert-text', text: s.map_slow_notice }),
     el(
       'div',
       { className: 'row-wrap' },
@@ -200,16 +202,21 @@ function buildGoogleVenueMap(venues, s) {
   const startLoadTimer = () => {
     clearLoadTimer();
     loadTimer = window.setTimeout(() => {
+      if (!iframe.isConnected) return;
       loadingBanner.classList.add('hidden');
       errorNotice.classList.remove('hidden');
     }, 9000);
   };
 
+  const initialVenue = venues.find((v) => v.id === selectedVenueId) || null;
+  const initialSrc = venueEmbedSrc(initialVenue);
+  const initialTitle = initialVenue ? `${initialVenue.name} — Google Maps` : s.campus_map_title;
+
   const iframe = el('iframe', {
     className: 'map-embed-frame map-embed-frame-lg',
-    title: s.campus_map_title,
-    src: BHU_CAMPUS_EMBED_URL,
-    loading: 'lazy',
+    title: initialTitle,
+    src: initialSrc,
+    loading: 'eager',
     referrerpolicy: 'no-referrer-when-downgrade',
     allowfullscreen: '',
     onLoad: () => {
@@ -297,12 +304,13 @@ function buildGoogleVenueMap(venues, s) {
 
 export function renderVenues(container) {
   const s = strings();
+  const venueCountLabel = state.venues.length > 0 ? formatVenueCount(state.prefs.lang, state.venues.length) : '';
   const root = el(
     'div',
-    { className: 'stack-md' },
+    { className: 'stack-md venues-page' },
     pageTopBar(s.nav_venues, false),
     buildGoogleVenueMap(state.venues, s),
-    sectionHeader(s.all_venues_heading, '', String(state.venues.length)),
+    sectionHeader(s.all_venues_heading, '', venueCountLabel),
     el(
       'div',
       { className: 'editorial-grid-2' },

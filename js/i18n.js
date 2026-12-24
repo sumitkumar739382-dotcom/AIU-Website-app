@@ -218,6 +218,7 @@ const EN = {
   capacity_prefix: 'Capacity:',
   events_filter_categories: 'Filter events by category',
   events_filter_days: 'Filter events by day',
+  venue_selector_label: 'Select a location to view on the map',
 };
 
 const HI = {
@@ -439,6 +440,7 @@ const HI = {
   capacity_prefix: 'क्षमता:',
   events_filter_categories: 'श्रेणी के अनुसार प्रतियोगिताएँ फ़िल्टर करें',
   events_filter_days: 'दिन के अनुसार प्रतियोगिताएँ फ़िल्टर करें',
+  venue_selector_label: 'मानचित्र पर देखने के लिए स्थान चुनें',
 };
 
 export function getStrings(lang) {
@@ -451,6 +453,13 @@ export function formatDay(lang, day) {
 
 export function formatDuration(lang, minutes) {
   return lang === 'hi' ? `${minutes} मिनट` : `${minutes} mins`;
+}
+
+export function formatVenueCount(lang, count) {
+  const n = Number(count);
+  if (!Number.isFinite(n) || n < 0) return '';
+  if (lang === 'hi') return `${n} स्थल`;
+  return n === 1 ? '1 venue' : `${n} venues`;
 }
 
 const CATEGORY_KEY_BY_NAME = {

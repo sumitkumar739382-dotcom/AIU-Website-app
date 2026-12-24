@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { getActiveNavId, hasValidCoordinates, matchesRoutePrefix } from '../js/utils.js';
+import { formatVenueCount } from '../js/i18n.js';
 import { mapVenueRow } from '../js/api.js';
 import {
   BHU_CAMPUS_EMBED_URL,
@@ -100,5 +101,15 @@ describe('venue coordinates and Google Maps integration', () => {
   it('contains no custom SVG map code in js/pages/venues.js', () => {
     const src = fs.readFileSync(new URL('../js/pages/venues.js', import.meta.url), 'utf8');
     assert.doesNotMatch(src, /createElementNS|SVG_NS|projectVenuesToMap|venue-pin-map|venue-map-compass|venue-map-scale/);
+  });
+
+  it('labels venue counts clearly in English and Hindi instead of rendering a bare number', () => {
+    assert.equal(formatVenueCount('en', 1), '1 venue');
+    assert.equal(formatVenueCount('en', 5), '5 venues');
+    assert.equal(formatVenueCount('hi', 5), '5 स्थल');
+    assert.equal(formatVenueCount('en', -1), '');
+    assert.equal(formatVenueCount('en', NaN), '');
+    const src = fs.readFileSync(new URL('../js/pages/venues.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(src, /sectionHeader\([^)]*String\(.*venues\.length\)/);
   });
 });
