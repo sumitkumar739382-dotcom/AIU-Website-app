@@ -1,0 +1,1387 @@
+{
+ "_source": "Kashi.pdf brochure: AIU 40th Inter-University North Central Zone Youth Festival 2026-27 (UNIFEST), hosted by BHU",
+ "festival": {
+  "fullName": "AIU's 40th Inter-University North Central Zone Youth Festival 2026-27 (UNIFEST)",
+  "brandName": "Kashi Yuva Mahotsav 2027",
+  "brandNameHindi": "काशी युवा महोत्सव",
+  "tagline": null,
+  "dates": {
+   "start": "2027-01-06",
+   "end": "2027-01-10",
+   "display": "06th-10th January 2027"
+  },
+  "host": "Banaras Hindu University, Varanasi, Uttar Pradesh",
+  "organiser": "Association of Indian Universities (AIU), New Delhi",
+  "contactEmail": "youthfest@bhu.ac.in",
+  "registrationPortal": "https://university.aiu.ac.in/University",
+  "registrationManual": "https://tinyurl.com/unifestregistrationmanual"
+ },
+ "contacts": [
+  {
+   "name": "Prof. Ranjan Kumar Singh",
+   "role": "Organising Secretary & Dean of Students, BHU",
+   "email": "youthfest@bhu.ac.in",
+   "phone": null
+  },
+  {
+   "name": "Dr. Bala Lakhendra",
+   "role": "Cultural Co-ordinator, Kashi Yuva Mahotsav",
+   "phone": "7985735729"
+  },
+  {
+   "name": "Shri Nityanand Tiwari",
+   "role": "Student Counsellor, Dean of Students Office",
+   "phone": "7985735729"
+  },
+  {
+   "name": "Dr. Sanjeev Kumar Ranjan",
+   "role": "Dean of Students Office",
+   "phone": "9889863702"
+  }
+ ],
+ "venues": [
+  {
+   "name": "Swatantrata Bhawan",
+   "qrOnBrochure": true
+  },
+  {
+   "name": "Pt. Onkar Nath Thakur Prekshagrih",
+   "qrOnBrochure": true
+  },
+  {
+   "name": "Faculty Lounge, Faculty of Law",
+   "qrOnBrochure": true
+  },
+  {
+   "name": "Faculty of Visual Arts",
+   "qrOnBrochure": true
+  },
+  {
+   "name": "K N Udupa Auditorium",
+   "qrOnBrochure": true
+  }
+ ],
+ "gates": [
+  "Lanka Gate",
+  "Naria Gate",
+  "Chhittupur Gate",
+  "Hyderabad Gate",
+  "Sheer Gate"
+ ],
+ "howToReach": {
+  "mainEntry": "BHU Lanka Gate",
+  "options": [
+   {
+    "distanceKm": 5,
+    "via": [
+     "Manduadih Crossing",
+     "BLW/DLW",
+     "Naria",
+     "Lanka Chauraha"
+    ],
+    "from": "Banaras Railway Station (Manduadih), BNRS"
+   },
+   {
+    "distanceKm": 9,
+    "via": [
+     "Sigra Chauraha",
+     "Rathyatra Chauraha",
+     "Bhelupur Chauraha",
+     "Lanka Chauraha"
+    ],
+    "from": "Varanasi Cantt (BSB)"
+   },
+   {
+    "distanceKm": 20,
+    "via": [
+     "Mughalsarai",
+     "Ramnagar",
+     "Samne Ghat Bridge",
+     "Samne Ghat",
+     "Lanka Chauraha"
+    ],
+    "from": "Pt. Deen Dayal Upadhyaya Junction (DDU)"
+   },
+   {
+    "distanceKm": 32,
+    "via": [
+     "Harhua Chauraha",
+     "Bhojubir Chauraha",
+     "Varanasi Cantt",
+     "Sigra Chauraha",
+     "Rath Yatra Chauraha",
+     "Bhelupur Chauraha"
+    ],
+    "from": "Lal Bahadur Shastri International Airport (LBSIA)"
+   }
+  ]
+ },
+ "events": [
+  {
+   "id": "music-classical-vocal",
+   "category": "Music",
+   "name": "Classical Vocal Solo (Hindustani/Karnatak)",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 3,
+   "maxTotal": 4,
+   "minMinutes": 8,
+   "maxMinutes": 10,
+   "setupMinutes": 5,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Either Hindustani or Carnatic style",
+    "Accompaniment must be live; recorded music not permitted.",
+    "Cinema songs not allowed",
+    "Choose Raga and composition with care"
+   ],
+   "judging": [
+    "Taal",
+    "Selection of Raga",
+    "Elaboration of Raga",
+    "Composition",
+    "Alap",
+    "Taan",
+    "Layakari",
+    "Overall impression"
+   ]
+  },
+  {
+   "id": "music-classical-percussion",
+   "category": "Music",
+   "name": "Classical Instrumental Solo (Percussion - Tal Vadya)",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 3,
+   "maxTotal": 4,
+   "minMinutes": 8,
+   "maxMinutes": 10,
+   "setupMinutes": 5,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Either Hindustani or Carnatic style",
+    "Accompaniment must be live; recorded music not permitted.",
+    "Bring your own instruments"
+   ],
+   "judging": [
+    "Taal",
+    "Selection of Raga",
+    "Composition",
+    "Kayada",
+    "Rela",
+    "Tukda",
+    "Layakari",
+    "Overall impression"
+   ]
+  },
+  {
+   "id": "music-classical-non-percussion",
+   "category": "Music",
+   "name": "Classical Instrumental Solo (Non-Percussion - Swar Vadya)",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 3,
+   "maxTotal": 4,
+   "minMinutes": 8,
+   "maxMinutes": 10,
+   "setupMinutes": 5,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Either Hindustani or Carnatic style",
+    "Accompaniment must be live; recorded music not permitted.",
+    "Bring your own instruments; Casio not allowed",
+    "Western-origin instruments adopted into the Indian Raga system are allowed"
+   ],
+   "judging": [
+    "Swara",
+    "Taal",
+    "Selection of Raga",
+    "Elaboration of Raga",
+    "Alap",
+    "Taan",
+    "Layakari",
+    "Composition",
+    "Overall impression"
+   ]
+  },
+  {
+   "id": "music-light-vocal",
+   "category": "Music",
+   "name": "Light Vocal (Indian)",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 3,
+   "maxTotal": 4,
+   "minMinutes": 4,
+   "maxMinutes": 6,
+   "setupMinutes": 3,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Accompaniment must be live; recorded music not permitted.",
+    "Only non-film songs: Geet, Ghazal, Bhajan, Shabad, Abhangas"
+   ],
+   "judging": [
+    "Swara",
+    "Taal",
+    "Selection of Raga",
+    "Selection of song",
+    "Aesthetics",
+    "Pronunciation",
+    "Expression",
+    "Composition",
+    "Overall impression"
+   ]
+  },
+  {
+   "id": "music-western-vocal",
+   "category": "Music",
+   "name": "Western Vocal Solo",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 3,
+   "maxTotal": 4,
+   "minMinutes": 4,
+   "maxMinutes": 6,
+   "setupMinutes": 3,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Accompaniment must be live; recorded music, musical patches or keyboard presets not allowed",
+    "Song must be in English"
+   ],
+   "judging": [
+    "Vocal Technique (Pitch, Support, Tone)",
+    "Accuracy (Rhythm, Melody, Lyrics)",
+    "Interpretation (Dynamics, Style, Emotion)",
+    "Stage Presence (Confidence, Connection, Posture)",
+    "Overall Impact"
+   ]
+  },
+  {
+   "id": "music-group-song-indian",
+   "category": "Music",
+   "name": "Group Song (Indian)",
+   "hindiName": null,
+   "maxParticipants": 6,
+   "maxAccompanists": 5,
+   "maxTotal": 11,
+   "minMinutes": 8,
+   "maxMinutes": 10,
+   "setupMinutes": 5,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Up to six singers",
+    "Each team presents two songs: one patriotic and one folk",
+    "Songs from Indian music, any regional language",
+    "Film songs not permitted",
+    "Accompaniment must be live; recorded music, patches or keyboard presets not allowed"
+   ],
+   "judging": [
+    "Song Selection (Relevance & Difficulty)",
+    "Vocal Harmony & Sur",
+    "Taal, Theka & Coordination",
+    "Pronunciation & Diction",
+    "Overall Impact",
+    "No marks for makeup, costumes or stage actions"
+   ]
+  },
+  {
+   "id": "music-group-song-western",
+   "category": "Music",
+   "name": "Group Song (Western)",
+   "hindiName": null,
+   "maxParticipants": 6,
+   "maxAccompanists": 5,
+   "maxTotal": 11,
+   "minMinutes": 8,
+   "maxMinutes": 10,
+   "setupMinutes": 5,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Maximum six singers",
+    "Songs must be in English",
+    "Accompaniment must be live; recorded music, patches or keyboard presets not allowed"
+   ],
+   "judging": [
+    "Vocal Harmony & Blending",
+    "Vocal Technique & Diction",
+    "Musicality & Dynamics",
+    "Rhythm & Ensemble Coordination",
+    "Song Selection & Arrangement",
+    "No marks for makeup, costumes or stage actions"
+   ]
+  },
+  {
+   "id": "music-folk-orchestra",
+   "category": "Music",
+   "name": "Folk Orchestra",
+   "hindiName": null,
+   "maxParticipants": 9,
+   "maxAccompanists": 3,
+   "maxTotal": 12,
+   "minMinutes": 8,
+   "maxMinutes": 10,
+   "setupMinutes": 10,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Team of max 12 performers (not more than 9 participants and 3 accompanists)",
+    "Accompanists must wear attire different from participants, sit/stand separately and not lead the team",
+    "Accompaniment must be live; recorded music not permitted.",
+    "Singing strictly prohibited",
+    "Instruments should primarily be traditional folk instruments",
+    "Present the folk orchestra of any one State/Region only",
+    "No background set-up allowed; music set-up within 10 minutes",
+    "Dance is discouraged",
+    "Set design and visual appeal are not evaluated"
+   ],
+   "judging": [
+    "Authenticity & Folk Flavor",
+    "Composition & Arrangement",
+    "Technical Skill (Sur/Laya)",
+    "Ensemble Synchronization",
+    "Overall Impact"
+   ]
+  },
+  {
+   "id": "music-western-instrumental",
+   "category": "Music",
+   "name": "Western Instrumental (Solo)",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 3,
+   "maxTotal": 4,
+   "minMinutes": 6,
+   "maxMinutes": 8,
+   "setupMinutes": 5,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Accompaniment must be live; recorded music, patches or keyboard presets not allowed",
+    "Perform Western music on any percussion or non-percussion instrument",
+    "Any one genre/style or a fusion of Western styles"
+   ],
+   "judging": [
+    "Technical Proficiency",
+    "Musicianship & Dynamics",
+    "Rhythmic Accuracy & Timing",
+    "Selection & Arrangement",
+    "Overall Impact"
+   ]
+  },
+  {
+   "id": "dance-folk-tribal",
+   "category": "Dance",
+   "name": "Folk/Tribal Dance",
+   "hindiName": null,
+   "maxParticipants": 10,
+   "maxAccompanists": 5,
+   "maxTotal": 15,
+   "minMinutes": 8,
+   "maxMinutes": 10,
+   "setupMinutes": 10,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Live accompaniment; recorded music or audio/CDs not permitted",
+    "Primitive or folk (Indian style) or tribal dance of India, not classical",
+    "Three copies of a brief theme note (Hindi/English) preferably submitted at the registration/reporting desk of the venue",
+    "Team removes its own sets and props immediately after performance"
+   ],
+   "judging": [
+    "Authenticity & Cultural Representation",
+    "Choreography, Coordination, Formation & Synchronisation",
+    "Creativity, Costumes, Props & Makeup",
+    "Energy, Expression & Rhythmic Precision",
+    "Overall Impact"
+   ]
+  },
+  {
+   "id": "dance-classical",
+   "category": "Dance",
+   "name": "Classical Dance (Indian)",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 5,
+   "maxTotal": 6,
+   "minMinutes": 8,
+   "maxMinutes": 10,
+   "setupMinutes": 5,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Approved schools: Kathak, Kathakali, Bharatnatyam, Manipuri, Kuchipudi, Mohiniyattam, Odissi, Sattriya",
+    "Live accompaniment; recorded music or audio/CDs not permitted",
+    "Three copies of a brief note on the dance story (if any) and the accompanying song with meaning, in Hindi or English, at registration"
+   ],
+   "judging": [
+    "Taal",
+    "Technique",
+    "Rhythm",
+    "Abhinaya (expression)",
+    "Costumes",
+    "Footwork",
+    "Overall impression"
+   ]
+  },
+  {
+   "id": "dance-creative-choreography",
+   "category": "Dance",
+   "name": "Creative Choreography",
+   "hindiName": null,
+   "maxParticipants": 12,
+   "maxAccompanists": 3,
+   "maxTotal": 15,
+   "minMinutes": 8,
+   "maxMinutes": 10,
+   "setupMinutes": 5,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Clear theme or message through one dance form or a fusion; suitable for public viewing, preferably youth-centric, nation-centric or on social issues",
+    "Accompanists may help with props, technical cues, background narration or effects; mostly off-stage and not part of the performance",
+    "Recorded music allowed, with care in song selection",
+    "Three copies of a brief theme note with the entry form at registration",
+    "Teams bring or arrange their own props",
+    "Set design is not considered for marking"
+   ],
+   "judging": [
+    "Theme & Message Clarity",
+    "Choreography & Creativity",
+    "Synchronization & Coordination",
+    "Use of Stage & Props",
+    "Costumes",
+    "Overall Impact"
+   ]
+  },
+  {
+   "id": "lit-general-quiz",
+   "category": "Literary",
+   "name": "General Quiz",
+   "hindiName": null,
+   "maxParticipants": 3,
+   "maxAccompanists": 0,
+   "maxTotal": 3,
+   "minMinutes": null,
+   "maxMinutes": null,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Written preliminary round; selected teams go to the final",
+    "Finals are oral and include audio-visual questions",
+    "Evaluation rules, time per question and round types announced before the competition",
+    "Quiz Master's decisions are final and binding"
+   ],
+   "judging": []
+  },
+  {
+   "id": "lit-elocution-hindi",
+   "category": "Literary",
+   "name": "Elocution (Hindi)",
+   "hindiName": "वाग्मिता",
+   "maxParticipants": 1,
+   "maxAccompanists": 0,
+   "maxTotal": 1,
+   "minMinutes": 4,
+   "maxMinutes": 5,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "One speaker per university",
+    "Medium of expression: Hindi only",
+    "Topic announced at the manager's meeting",
+    "Prose or poetry, not a song",
+    "Reading from paper or any other source strictly prohibited"
+   ],
+   "judging": [
+    "Content & Relevance",
+    "Language & Expression",
+    "Delivery & Oratory Skills",
+    "Organization & Structure",
+    "Overall Impact"
+   ]
+  },
+  {
+   "id": "lit-elocution-english",
+   "category": "Literary",
+   "name": "Elocution (English)",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 0,
+   "maxTotal": 1,
+   "minMinutes": 4,
+   "maxMinutes": 5,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "One speaker per university",
+    "Medium of expression: English only",
+    "Topic announced at the manager's meeting",
+    "Prose or poetry, not a song",
+    "Reading from paper or any other source strictly prohibited"
+   ],
+   "judging": [
+    "Content & Relevance",
+    "Language & Expression",
+    "Delivery & Oratory Skills",
+    "Organization & Structure",
+    "Overall Impact"
+   ]
+  },
+  {
+   "id": "lit-debate-english",
+   "category": "Literary",
+   "name": "Debate (English)",
+   "hindiName": null,
+   "maxParticipants": 2,
+   "maxAccompanists": 0,
+   "maxTotal": 2,
+   "minMinutes": 4,
+   "maxMinutes": 5,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Two debaters per university: one FOR, one AGAINST the motion",
+    "Medium of expression: English only",
+    "FOR speaks first (4-5 min), then AGAINST (4-5 min); no rebuttal round",
+    "Topic announced at the manager's meeting",
+    "Reading from paper or any other source strictly prohibited"
+   ],
+   "judging": [
+    "Content & Argumentation",
+    "Logical Structure & Coherence",
+    "Language & Expression",
+    "Delivery & Oratory Skills",
+    "Overall Impact"
+   ]
+  },
+  {
+   "id": "lit-debate-hindi",
+   "category": "Literary",
+   "name": "Debate (Hindi)",
+   "hindiName": "वाद-विवाद",
+   "maxParticipants": 2,
+   "maxAccompanists": 0,
+   "maxTotal": 2,
+   "minMinutes": 4,
+   "maxMinutes": 5,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Two debaters per university: one FOR, one AGAINST the motion",
+    "Medium of expression: Hindi only",
+    "FOR speaks first (4-5 min), then AGAINST (4-5 min); no rebuttal round",
+    "Topic announced at the manager's meeting",
+    "Reading from paper or any other source strictly prohibited"
+   ],
+   "judging": [
+    "Content & Argumentation",
+    "Logical Structure & Coherence",
+    "Language & Expression",
+    "Delivery & Oratory Skills",
+    "Overall Impact"
+   ]
+  },
+  {
+   "id": "theatre-one-act-play",
+   "category": "Theatre",
+   "name": "One Act Play",
+   "hindiName": null,
+   "maxParticipants": 9,
+   "maxAccompanists": 5,
+   "maxTotal": 14,
+   "minMinutes": 25,
+   "maxMinutes": 30,
+   "setupMinutes": 20,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Timing starts at the signal or when the team starts the introduction, whichever is earlier",
+    "Strict max 20 minutes for stage set-up and removal; clear the stage after performance",
+    "Accompanists speak from the background or play background music; they do not appear on stage",
+    "Teams bring own sets, props, makeup; general lighting and ordinary furniture on prior request",
+    "Hindi, English or any regional language; for a regional language submit a synopsis with Hindi/English translation to the competition in-charge on registration day"
+   ],
+   "judging": [
+    "Theme",
+    "Acting",
+    "Stagecraft",
+    "Design",
+    "Overall impression"
+   ]
+  },
+  {
+   "id": "theatre-skit",
+   "category": "Theatre",
+   "name": "Skit",
+   "hindiName": null,
+   "maxParticipants": 6,
+   "maxAccompanists": 3,
+   "maxTotal": 9,
+   "minMinutes": 8,
+   "maxMinutes": 10,
+   "setupMinutes": 10,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Makeup, drapery and background music allowed; no personal remarks, aspersions or character assassination",
+    "Three copies of the theme synopsis with language (Hindi or English) on registration day",
+    "Strictly avoid vulgarity or bitter insinuations; only innocent satire or humour",
+    "Max 10 minutes for stage set-up and removal"
+   ],
+   "judging": [
+    "Theme",
+    "Acting",
+    "Stagecraft",
+    "Design",
+    "Overall impression"
+   ]
+  },
+  {
+   "id": "theatre-mime",
+   "category": "Theatre",
+   "name": "Mime",
+   "hindiName": null,
+   "maxParticipants": 6,
+   "maxAccompanists": 2,
+   "maxTotal": 8,
+   "minMinutes": 4,
+   "maxMinutes": 5,
+   "setupMinutes": 1,
+   "entriesPerUniversity": 1,
+   "rules": [],
+   "judging": [
+    "Concept, Storyline & Creativity",
+    "Clarity of Illusion (Space Work)",
+    "Expression & Focus",
+    "Use of Elements (Makeup & Music)",
+    "Overall Impact"
+   ]
+  },
+  {
+   "id": "theatre-mimicry",
+   "category": "Theatre",
+   "name": "Mimicry",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 0,
+   "maxTotal": 1,
+   "minMinutes": 4,
+   "maxMinutes": 5,
+   "setupMinutes": 2,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "May mimic sounds of machines and speeches of well-known persons, including film personalities"
+   ],
+   "judging": [
+    "Skill of imitation",
+    "Variety of sounds and voices",
+    "Overall presentation"
+   ]
+  },
+  {
+   "id": "fa-painting",
+   "category": "Fine Arts",
+   "name": "On the Spot Painting",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 0,
+   "maxTotal": 1,
+   "minMinutes": 120,
+   "maxMinutes": 150,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Theme announced at the start of the competition",
+    "Total time 2 hours 30 minutes",
+    "Participants bring own supplies; mobile phones and digital devices strictly prohibited during the event",
+    "Half imperial drawing paper (22\" x 15\") provided by the host institute",
+    "Any one medium: acrylic, water, poster, pastel, oil colours etc.",
+    "Bring your own drawing board or easel (advised)"
+   ],
+   "judging": [
+    "Relevance to Theme",
+    "Creativity & Originality",
+    "Composition & Layout",
+    "Colour Harmony & Technique",
+    "Overall Aesthetic Appeal"
+   ]
+  },
+  {
+   "id": "fa-collage",
+   "category": "Fine Arts",
+   "name": "Collage",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 0,
+   "maxTotal": 1,
+   "minMinutes": 120,
+   "maxMinutes": 150,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Theme announced at the start of the competition",
+    "Total time 2 hours 30 minutes",
+    "Participants bring own supplies; mobile phones and digital devices strictly prohibited during the event",
+    "Half imperial drawing paper (22\" x 15\") provided by the host institute",
+    "Only materials from old magazines and newspapers",
+    "No scissors, cutters or blades; tear/cut by hand",
+    "Bring own adhesive and materials"
+   ],
+   "judging": [
+    "Relevance to Theme",
+    "Creativity & Innovation",
+    "Neatness & Craftsmanship",
+    "Composition & Layout",
+    "Visual Impact & Aesthetic Appeal"
+   ]
+  },
+  {
+   "id": "fa-poster",
+   "category": "Fine Arts",
+   "name": "Poster Making",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 0,
+   "maxTotal": 1,
+   "minMinutes": 120,
+   "maxMinutes": 150,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Theme announced at the start of the competition",
+    "Total time 2 hours 30 minutes",
+    "Participants bring own supplies; mobile phones and digital devices strictly prohibited during the event",
+    "Half imperial drawing paper (22\" x 15\") provided by the host institute",
+    "Any one medium: acrylic, water, poster, pastel colours etc.",
+    "Bring your own drawing board or easel (advised)"
+   ],
+   "judging": [
+    "Relevance to Theme",
+    "Creativity & Originality",
+    "Visual Impact & Presentation",
+    "Clarity of Message",
+    "Overall Composition & Neatness"
+   ]
+  },
+  {
+   "id": "fa-clay",
+   "category": "Fine Arts",
+   "name": "Clay Modelling",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 0,
+   "maxTotal": 1,
+   "minMinutes": 120,
+   "maxMinutes": 150,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Theme announced at the start of the competition",
+    "Total time 2 hours 30 minutes",
+    "Max model size 12 x 12 x 12 inches (30 cm cube)",
+    "Bring non-electric hand-held tools, water sprays/bowls, cloths, aprons or gloves; armatures allowed",
+    "Bring a wooden plank/plywood base, min 2 ft x 2 ft and 12 mm thick",
+    "Prohibited: electric/battery tools, heating equipment, hair dryers, pre-moulded parts, external decorations, paint, glitter, sequins, fabric, other clay types",
+    "Mobile phones and digital devices strictly prohibited"
+   ],
+   "judging": [
+    "Relevance to Theme",
+    "Creativity & Originality",
+    "Technique & Detailing",
+    "Structural Stability",
+    "Aesthetic Appeal & Finish"
+   ]
+  },
+  {
+   "id": "fa-cartooning",
+   "category": "Fine Arts",
+   "name": "Cartooning",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 0,
+   "maxTotal": 1,
+   "minMinutes": 120,
+   "maxMinutes": 150,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Theme announced at the start of the competition",
+    "Total time 2 hours 30 minutes",
+    "Participants bring own supplies; mobile phones and digital devices strictly prohibited during the event",
+    "Half imperial drawing paper (22\" x 15\") provided by the host institute",
+    "Any one medium: acrylic, water, poster, pastel colours etc.",
+    "Bring your own drawing board or easel (advised)"
+   ],
+   "judging": [
+    "Relevance to Theme",
+    "Creativity & Originality",
+    "Artistic Composition & Design",
+    "Technique & Use of Medium",
+    "Overall Visual Impact"
+   ]
+  },
+  {
+   "id": "fa-rangoli",
+   "category": "Fine Arts",
+   "name": "Rangoli",
+   "hindiName": null,
+   "maxParticipants": 1,
+   "maxAccompanists": 0,
+   "maxTotal": 1,
+   "minMinutes": 120,
+   "maxMinutes": 150,
+   "setupMinutes": null,
+   "entriesPerUniversity": 1,
+   "rules": [
+    "Theme announced at the start of the event",
+    "Total time 2 hours 30 minutes",
+    "Size: max 4 ft x 4 ft (4 ft diameter if circular); min 2.5 ft x 2.5 ft; made on the space allotted",
+    "Bring own materials: rangoli powders/colours, flower petals, coloured sawdust or food grains",
+    "No pasting/gluing; no dies, stencils, moulds, mechanical tools; freehand only",
+    "Traditional forms such as Mandna, Alpana, Alekhan, Kolam, Rangoli allowed",
+    "Mobile phones and digital devices strictly prohibited"
+   ],
+   "judging": [
+    "Relevance to Theme",
+    "Creativity & Innovation",
+    "Design & Composition",
+    "Neatness & Precision",
+    "Colour Harmony & Aesthetic Appeal"
+   ]
+  }
+ ],
+ "culturalProcession": {
+  "note": "Additional event; its results/marks count toward the Overall Championship Trophy. Contingents may represent the culture of any State, Region or National Integrity as a whole.",
+  "types": [
+   "Introductory Participation (march together; Anchor announces universities and Vice Chancellors)",
+   "Performance Participation (cultural troops perform)"
+  ],
+  "rules": [
+   "Held on inaugural day before the formal inaugural ceremony",
+   "Team Managers deposit two university flags near the registration desk (ideal size 6 ft x 4 ft); flags hoisted before procession",
+   "Bring local/regional costumes",
+   "Host provides flag poles",
+   "Previous year's zonal overall champion leads; host university is last; others alphabetical",
+   "Route 1-2 km or more; performance area near the end: 3-5 min for Zonal, 2-3 min for National",
+   "Procession starts with a Flag Off ceremony; judging runs from start until officially finished",
+   "Optional university banner, preferably 10 ft x 3 ft",
+   "Host provides PA system with three microphones; recorded music allowed"
+  ]
+ },
+ "eligibility": [
+  "Bonafide full-time student in a degree, postgraduate, full-time Ph.D. or diploma programme (min one academic year) after passing 12th",
+  "Open university students are eligible if other conditions are met",
+  "Under 25 years of age on 1 July of the current academic year; no minimum age",
+  "Cannot represent more than one university in an academic year",
+  "Full-time employed students not eligible",
+  "Maximum 3-year gap after 12th; longer gap needs a valid reason accepted by the host",
+  "Students who changed university must provide a Transfer/Migration Certificate",
+  "Registrar's declaration of bonafide status with last semester/year marksheet required",
+  "University's AIU Annual Subscription Fee must be paid and up to date"
+ ],
+ "contingent": {
+  "maxStrength": 60,
+  "composition": "Includes 1 Dean/Director (or nominee), 2 Team Managers (preferably one male and one female), student participants, student accompanists and professional accompanists",
+  "notes": [
+   "Universities with female participants should depute a female team manager",
+   "Professional accompanists may be shared between universities but are counted and charged in both",
+   "For the National festival, max 2 members from the zonal contingent may be replaced; replaced members cannot take part in solo events",
+   "Top three (teams/individuals) of each competition except Cultural Procession in each of the 8 zones qualify for the National Youth Festival"
+  ]
+ },
+ "registration": {
+  "provisionalDeadline": "2026-12-16",
+  "detailedEntryDeadline": "2026-12-26",
+  "feePerIndividualINR": 3500,
+  "feeAppliesTo": "Participant, accompanist, team manager, DSW/nominee",
+  "cautionDepositINR": 5000,
+  "cautionDepositNote": "Refundable; submitted at the time of reporting",
+  "payment": {
+   "mode": "RTGS / NEFT / IMPS (registration fee only)",
+   "bank": "State Bank of India",
+   "accountName": "ORGANIZING SECRETARY NORTH CENTRAL ZONE YOUTH FEST",
+   "branch": "Banaras Hindu University",
+   "accountNumber": "45720927259",
+   "micr": "221002003",
+   "ifsc": "SBIN0000211"
+  },
+  "steps": [
+   "Provisional Registration",
+   "Dean/Director-Student Welfare (or nominee) details",
+   "Contingent Summary",
+   "Team Manager details",
+   "Student Participant details",
+   "Student Accompanist details",
+   "Professional Accompanist details",
+   "Travel Plan",
+   "Event-wise Participation details",
+   "View Provisional Annexures",
+   "Payment details",
+   "University Undertaking (signed and stamped by Registrar)",
+   "Final Submission at the Host University (print Annexures I, II, IIA, III, IV)"
+  ],
+  "checklist": [
+   "Annexures I, II, IIA, III signed and stamped by Dean/Director-Student Welfare - Registration Desk",
+   "Two self-attested sets of: date of birth/Xth certificate, Xth and XIIth marksheets, University ID card, Aadhaar (or Passport for international students), education gap declaration where applicable, migration certificate where applicable - Registration Desk",
+   "2 flags (one submitted, one retained for the cultural procession) - Registration Desk",
+   "Receipt/proof of Rs 3,500 per individual - Registration Desk",
+   "2 coloured photographs of each participant - Registration Desk",
+   "Original University Undertaking signed and stamped by the Registrar - Registration Desk",
+   "Annexure IV (Event Wise Registration) - at the respective event venues",
+   "English/Hindi transcript of Theatre & Dance events - at the respective event venues"
+  ]
+ },
+ "logistics": {
+  "idCard": "Carry photo ID cards signed by appropriate university authorities",
+  "travel": "Participating university bears travelling expenses",
+  "food": "Meals by host from lunch one day before the fest until breakfast the morning after the valedictory ceremony",
+  "accommodation": "Free board and lodging; troupes may be hosted in student hostels (common rooms, verandas etc.) from the night before the event until the morning after the valedictory ceremony",
+  "clothing": "Bring warm bedding, blankets, woollen clothing, essential medicines and locks; vaccination against cholera and typhoid strongly recommended",
+  "photos": "Two stamp-size photos of each participant, accompanist and official delegate to be sent to the host in advance"
+ },
+ "safetyAndRules": {
+  "medical": [
+   "First-aid stations, medical officers, hospital tie-ups, isolation facilities and emergency protocols at all venues",
+   "Trained counsellors during multi-day national events, with ambulance/medical facilities",
+   "Host ensures immediate first aid and prompt hospital treatment in any emergency"
+  ],
+  "discipline": [
+   "Liquor/intoxication, eve-teasing, influencing adjudicators and indecent behaviour inside campus and venues are strictly prohibited",
+   "No press statements on controversial issues",
+   "Violations may lead to debarment from AIU youth programmes",
+   "Blacklisted universities are debarred for the current year plus one more academic year"
+  ],
+  "props": "Avoid fire, inflammable substances, fireworks, arms or weapons; if essential, prior written approval from the host is needed",
+  "disqualification": "Ineligible participant leads to automatic disqualification of the university from those events",
+  "newItems": "Cultural contingents are requested to present new items as far as possible"
+ },
+ "judgmentAndAppeals": [
+  "Jury decisions are final and binding",
+  "Dissatisfaction may be referred to the Jury of Appeals",
+  "Appeals go in a confidential cover to the Observer/Technical Observer within one hour of the end of the competition",
+  "Protests only on rule violations or improper conduct (not on judgment); protest fee Rs 1,000, refunded only if upheld",
+  "No appeal lies against the Jury of Appeals' decision"
+ ],
+ "about": {
+  "aiu": "The Association of Indian Universities (AIU) is an Apex Advisory Body on Higher Education, serving as a national forum for universities and institutions of higher learning. AIU has been engaged in the promotion and coordination of Youth Affairs & Sports Activities in the Higher Education Sector in India. At present, AIU has about 1240 member Universities (Central, Institutes of National Importance, State, and Private Universities), including 21 overseas Universities, and has been serving the Higher Education Sector for the last 101 years.\n\nThe AIU has also expanded its membership to include UGC-affiliated autonomous colleges. At present, approximately 50 colleges are associated members of the AIU.\n\nMany national luminaries have served this organization in different capacities, and the most prominent examples are Dr. S. Radhakrishnan, Dr. Zakir Hussain, and Dr. Syama Prasad Mukherjee, who have served as Presidents of AIU. The organization has worked as an intellectual resource of the country and has contributed to the policy processes of the Government and its agencies.\n\nAIU has been annually organizing the Inter-University Youth Festivals (UNIFESTS) since 1985 at the Zonal and National levels, where a large number of youth artistes from member Universities and about 45,000 affiliated colleges participate. These festivals play a significant role in promoting among the youth a sense of pride in Indian culture and an awareness of youth identity. AIU is the only nodal agency in the country for organizing Inter-University Youth Programmes for about 40 million students of the Higher Education Sector in India. It is also the only establishment where such youth programmes can be conceptualized and implemented for students at the Zonal, National, as well as International levels.\n\nIn continuation of its endeavours and in addition to the above-mentioned Youth Festivals, AIU has also been organizing a range of national and international youth programmes, including the International Youth Festival, National Women Student Parliament, National Moot Court Competition, National Qawwali Competition, etc. These programmes have further strengthened AIU's role in providing diverse platforms for the holistic development, cultural expression, leadership, creativity, and intellectual engagement of students in the Higher Education Sector.",
+  "bhu": "The Banaras Hindu University, a pioneer institution was envisioned by its founder, a great visionary, an eminent educationist and a freedom fighter Bharat Ratna Mahamana Pandit Madan Mohan Malaviya Ji, as an institution of holistic education. This University is the largest residential University in Asia known as सर्वविद्या की राजधानी (“Capital of Knowledge”). Being a living embodiment of many visionaries such as Mahamana Malaviyaji, Dr. Annie Besant, Dr. S. Radhakrishnan, and others this seat of learning epitomizes a synthesis of ancient wisdom and modern scientific temper. The holistic model of education, conceived and enriched by its illustrious founder, offers refreshingly new perspectives to young minds and nurtures and facilitates their creative talents. Contributions of BHU in extending the frontiers of knowledge in critical areas as also in the regeneration and efflorescence of community values well is manifested through its alumni who form a great chain of distinguished personalities throughout the world occupying key positions in varied professional domains. Endowed with a glorious history, BHU has played a stellar role in India's freedom movement and in post independence nation building.\n\nThe Campus\nThe University is situated on the western bank of the holy river Ganga in the pious city of Varanasi known as the religious capital of India and also as a centre of Oriental Learning. In Indian religion, the Sun is the symbol of the light of knowledge and so is the Banaras Hindu University. The layout of the University is logically modeled on sunrise. As from the dawn onwards, the streaks of light from the Sun overspread the sky, similar to the growth of the University. The picturesque main campus of BHU is spread over 1300 acres of land with its majestic buildings of monumental architectural design, sprawling lush green fields and canopies of magnificent avenues, bearing testimony to the ingenuity and foresight of the founder. The South Campus of BHU, spread over 2600 acres of land, is located at Barkachha (district Mirzapur) about 80 km from the main campus. BHU has the phenomenal distinction of imparting education and conducting research in all academic disciplines from oriental and classical to modern science and technology – all within one walled campus. A unique feature of the University is that it embraces the Gurukul method of teaching and learning, with students, teachers and supporting staff living together and carrying out their academic pursuits. The University is a township in itself having its own service and support systems to provide, operate and maintain the amenities needed by all concerned and the residents.\n\nBHU, an Institution of National Importance established by an act of Parliament, provides a unique opportunity to get involved in multi-disciplinary areas as it is blessed with 5 Institutes, 16 Faculties and 134 Departments/Schools and 9 Research Centres. There are Departments of the university which are receiving support under UGC special assistance programmes (5 centres of Advance Study and 7 Departments under DRS level I & II), 5 UGC innovative/TRIEA/other programmes and many Departments/Schools are supported under DST/FIST programme.\n\nSpecific Achievements/Recognition\nIn the recent NIRF Ranking 2020, BHU has been ranked 3rd among Universities and 10th among all Institutions. It has also been bestowed with the tag of Institution of Eminence by MHRD, Govt. of India with an aim to be in world's top 500 Institution in next five years. BHU has been supported by UGC under University with Potential for Excellence (UPE) and DST through its PURSE programme. BHU also hosts the prestigious Commonwealth/UNESCO Chair etc. Faculty of BHU have been the recipients of prestigious S.S. Bhatnagar prize, Bhatnagar fellow, J.C. Bose, Raja Ramanna and Homi Bhabha Fellowships. Faculty and Alumni of BHU have been honoured with such prestigious awards including Sahitya Academy, Dada Saheb Falke and Gyanpeeth Awards. A large stream of faculty and students have received prestigious fellowships like Marie Curie, DAAD, Humboldt, Fulbright, SIMONS Associate, JSPS, INFN, Indo-US and others at International level. BHU students are being awarded prestigious national fellowships like INSA medal for young Scientists, BOYSCAST Fellow, Ramanujan, N-PDF, DS Kothari, DST INSPIRE, etc. As well as students from different national institutes are having these national fellowship are currently with BHU. As per DST-SCOPUS survey 2016, different disciplines of BHU stand among top"
+ },
+ "organisingCommittee": {
+  "patron": {
+   "name": "Prof. Ajit Kumar Chaturvedi",
+   "role": "Vice-Chancellor"
+  },
+  "jointSecretary": {
+   "name": "Dr. Dhirendra Kumar Rai",
+   "role": "Dept. of Journalism and Mass Communication"
+  },
+  "culturalCoordinator": {
+   "name": "Dr. Bala Lakhendra",
+   "role": "Dept. of Journalism and Mass Communication"
+  },
+  "organisingSecretary": {
+   "name": "Prof. Ranjan Kumar Singh",
+   "role": "Dean of Students"
+  },
+  "members": [
+   {
+    "name": "Prof. A.S. Raghubanshi",
+    "role": "Director, IESD"
+   },
+   {
+    "name": "Prof. S.N. Shankhwar",
+    "role": "Director, IMS"
+   },
+   {
+    "name": "Prof. V.K. Mishra",
+    "role": "Director, I.Ag.Scs."
+   },
+   {
+    "name": "Prof. Sanjay Kumar",
+    "role": "Director, Inst. of Science"
+   },
+   {
+    "name": "Prof. Ashish Bajpai",
+    "role": "Director, Management Studies"
+   },
+   {
+    "name": "Dr. Rajan Srivastava",
+    "role": "Registrar"
+   },
+   {
+    "name": "Dr. M.K. Pandey",
+    "role": "Finance Officer"
+   },
+   {
+    "name": "Prof. Sandeep Pokharia",
+    "role": "Chief Proctor"
+   },
+   {
+    "name": "Prof. Puneet",
+    "role": "Medical Superintendent"
+   },
+   {
+    "name": "Prof. B.M.N. Kumar",
+    "role": "Prof. Incharge, RGSC"
+   },
+   {
+    "name": "Prof. Sushma Ghidiyal",
+    "role": "Dean, Arts"
+   },
+   {
+    "name": "Prof. H. K. Singh",
+    "role": "Dean, Commerce"
+   },
+   {
+    "name": "Prof. A.K Upadhyay",
+    "role": "Dean, Social Science"
+   },
+   {
+    "name": "Prof. DR. K.H.H.V.S.S. Narasimha Murthy",
+    "role": "Dean, Ayurveda"
+   },
+   {
+    "name": "Prof. Atul Bhatnagar",
+    "role": "Dean, Dental Sciences"
+   },
+   {
+    "name": "Prof. Pradeep Singh",
+    "role": "Dean, Law"
+   },
+   {
+    "name": "Prof. Virendra Kumar Mishra",
+    "role": "Dean, IESD"
+   },
+   {
+    "name": "Prof. Sanjay Kumar",
+    "role": "Dean, Medicine"
+   },
+   {
+    "name": "Prof. Amit Raj Gupta",
+    "role": "Dean, VAS"
+   },
+   {
+    "name": "Prof. Sujit Kumar Dubey",
+    "role": "Dean, Management"
+   },
+   {
+    "name": "Prof. Sunil Kr. Singh",
+    "role": "Dean, Education"
+   },
+   {
+    "name": "Prof. Krishna Nand Singh",
+    "role": "Dean, Science"
+   },
+   {
+    "name": "Prof. R.R. Shukla",
+    "role": "Dean, SVDV"
+   },
+   {
+    "name": "Prof. Sangeeta Pandit",
+    "role": "Dean, Performing Arts"
+   },
+   {
+    "name": "Prof. Jasminder Kaur",
+    "role": "Dean, Visual Arts"
+   },
+   {
+    "name": "Prof. Rita Singh",
+    "role": "Principal, MMV"
+   },
+   {
+    "name": "Prof. Rajesh Kumar",
+    "role": "Coordinator, Computer Centre"
+   },
+   {
+    "name": "Prof. Anchal Srivastava",
+    "role": "Professor Incharge, UED"
+   }
+  ],
+  "coreCommittee": [
+   {
+    "name": "Prof. Ranjan Kumar Singh",
+    "department": "Dean of Students",
+    "responsibility": "Organising Secretary (Financial Management & Spot Purchase Committee)"
+   },
+   {
+    "name": "Dr. Alok Kumar Pandey",
+    "department": "Faculty of Social Science",
+    "responsibility": "Chairperson, Technical Support and Registration Committee"
+   },
+   {
+    "name": "Prof. Anchal Srivastava",
+    "department": "Institute of Science",
+    "responsibility": "Chairperson, Accommodation Committee"
+   },
+   {
+    "name": "Prof. Priyanka Gite",
+    "department": "Faculty of Commerce",
+    "responsibility": "Chairperson, Volunteer and Anchoring Screening Committee"
+   },
+   {
+    "name": "Prof. Sandeep Pokharia",
+    "department": "Chief Proctor",
+    "responsibility": "Chairperson, Security & Discipline"
+   },
+   {
+    "name": "Prof. Anurag Dave",
+    "department": "Professor Incharge, PRO",
+    "responsibility": "Chairperson, Media & Publicity Committee"
+   },
+   {
+    "name": "Prof. Yogendra Pandey",
+    "department": "Department of Education",
+    "responsibility": "Chairperson, Transportation Committee"
+   },
+   {
+    "name": "Dr. Dhirendra Kumar Rai",
+    "department": "Dept. of Journalism and Mass Communication",
+    "responsibility": "Chairperson, Food Management Committee"
+   },
+   {
+    "name": "Dr. Ashish Kumar Gupta",
+    "department": "Department of Applied Arts",
+    "responsibility": "Chairperson, Banner & Certificate Design Committee"
+   },
+   {
+    "name": "Dr. Prithviraj Sen",
+    "department": "CMO, USHCC",
+    "responsibility": "Chairperson, Medical & First Aid Committee"
+   },
+   {
+    "name": "Prof. S.N Sankhwar",
+    "department": "Director IMS",
+    "responsibility": "Chairperson, Jury Appeal and Grievance Redressal Committee"
+   },
+   {
+    "name": "Prof. Amit Gautam",
+    "department": "Institute of Management Sciences",
+    "responsibility": "Chairperson, Sponsorship Committee"
+   },
+   {
+    "name": "Prof. Seema Tiwari",
+    "department": "Mahila Mahavidyalaya",
+    "responsibility": "Chairperson, Women Safety Committee"
+   },
+   {
+    "name": "Prof. Abhimanyu Singh",
+    "department": "Physical Education, Faculty of Arts",
+    "responsibility": "Chairperson, Cultural Procession Committee"
+   },
+   {
+    "name": "Shri Nityanand Tiwari",
+    "department": "Dean of Students Office",
+    "responsibility": "Student Counsellor, Dean of Students Office"
+   },
+   {
+    "name": "Dr. Sanjeev Kumar Ranjan",
+    "department": "Dean of Students Office",
+    "responsibility": "Dean of Students Office"
+   }
+  ]
+ },
+ "developerTeam": [
+  {
+   "name": "Ambuj Singh",
+   "details": "B.Sc. Maths (Hons.), 3rd Year"
+  },
+  {
+   "name": "Sumit Kumar",
+   "details": "B.Sc. Stats (Hons.), 3rd Year"
+  },
+  {
+   "name": "Satvik Patwardhan",
+   "details": "M.Sc. Computer Science, 1st Year"
+  },
+  {
+   "name": "Raj Srivastava",
+   "details": "M.Sc. Computer Science, 1st Year"
+  }
+ ],
+ "festCommittees": [
+  {
+   "name": "Financial Management & Spot Purchase Committee",
+   "chairperson": null,
+   "coChairperson": null,
+   "members": [
+    "Prof. Ranjan Kumar Singh",
+    "Prof. Fate Bahadur Singh",
+    "Dr. M K Pandey",
+    "Dr. Sanjay Kumar",
+    "Dr. Bala Lakhendra"
+   ]
+  },
+  {
+   "name": "Technical Support and Registration Committee",
+   "chairperson": "Dr. Alok Kumar Pandey",
+   "coChairperson": null,
+   "members": [
+    "Coordinators nominee (Computer Center)",
+    "Dr. CSP Tripathi",
+    "Shri Nityanand Tiwari",
+    "Shri Sanjay Kumar",
+    "Shri Sanjeev Kr. Ranjan",
+    "Shri Shubhash Singh",
+    "Shri Nikhil Jain",
+    "Shri Sagar Yadav",
+    "Shri Vishal Kumar Giri",
+    "Ms. Preeti Patel"
+   ]
+  },
+  {
+   "name": "Accommodation Committee",
+   "chairperson": "Prof. Anchal Srivastava",
+   "coChairperson": "Prof. Gyan Prakash Mishra",
+   "members": [
+    "Prof. Ranjan Kumar Singh",
+    "Prof. Priyanka Gite",
+    "Dr. R.S. Mishra",
+    "Admin Warden (Birla A & C Hostel)",
+    "Admin Warden (SVBP Hostel)",
+    "Admin Warden (AND Hostel)",
+    "Admin Warden (RRMR Hostel)",
+    "Admin Warden (Bhabha Hostel)",
+    "Admin Warden (Pt. Brajnath Hostel)",
+    "Admin. Warden (New International Boys Hostel)",
+    "Admin. Warden (Moona Devi Hostel)",
+    "Admin. Warden (New PG Girls Hostel)",
+    "Admin. Warden (New International Girls Hostel)",
+    "Admin. Warden (New Ph.D. Girls Hostel)",
+    "Dr. Bala Lakhendra"
+   ]
+  },
+  {
+   "name": "Volunteer and Anchoring Screening Committee",
+   "chairperson": "Prof. Priyanka Gite",
+   "coChairperson": null,
+   "members": [
+    "Prof. Vivek Singh",
+    "Dr. Gitanjali Singh",
+    "Dr. P.S. Dwivedi",
+    "Dr. Uravashi Gahlout",
+    "Dr. Ishi Mohan",
+    "Dr. Afzal Ahmad",
+    "Dr. Neha Pandey",
+    "Shri Nityanand Tiwari"
+   ]
+  },
+  {
+   "name": "Security & Discipline Committee",
+   "chairperson": "Prof. Sandeep Pokharia",
+   "coChairperson": null,
+   "members": [
+    "All Dy. Chief Proctors & Proctors",
+    "All Admin. Wardens & Wardens"
+   ]
+  },
+  {
+   "name": "Media & Publicity Committee",
+   "chairperson": "Prof. Anurag Dave",
+   "coChairperson": null,
+   "members": [
+    "Dr. Rajesh Singh",
+    "Dr. Neha Pandey",
+    "Dr. Dhirendra Kumar Rai",
+    "Shri Chander Shekhar",
+    "Shri Biram Kr. Chaurasia",
+    "Shri Sanjeev Kr. Ranjan"
+   ]
+  },
+  {
+   "name": "Transportation Committee",
+   "chairperson": "Prof. Yogendra Pandey",
+   "coChairperson": null,
+   "members": [
+    "Dr. Arun Kumar Dubey",
+    "Dr. Shashi Shekhar",
+    "Shri Harish Shrivastava",
+    "Shri Sanjay Kumar",
+    "Shri Shubhash Singh",
+    "Shri Nikhil Jain"
+   ]
+  },
+  {
+   "name": "Food Management Committee",
+   "chairperson": "Dr. D. K Rai",
+   "coChairperson": null,
+   "members": [
+    "Dr. Kamlesh Singh",
+    "Dr. Satya Prakash",
+    "Dr. Lal Ji Pal",
+    "Dr. Sunil Meena",
+    "Dr. Kesari"
+   ]
+  },
+  {
+   "name": "Banner & Certificate Committee",
+   "chairperson": "Dr. Ashish Kumar Gupta",
+   "coChairperson": null,
+   "members": [
+    "Dr. Alok Kumar Pandey",
+    "Dr. Lalit Mohan Soni",
+    "Dr. Kanupriya",
+    "Shri Krishna Singh",
+    "Shri Nityanand Tiwari"
+   ]
+  },
+  {
+   "name": "Medical & First Aid Committee",
+   "chairperson": "Dr. Prithviraj Sen",
+   "coChairperson": null,
+   "members": [
+    "As recommended by CMO, USHCC"
+   ]
+  },
+  {
+   "name": "Jury Appeal and Grievance Redressal Committee",
+   "chairperson": "Prof. S.N Sankhwar",
+   "coChairperson": null,
+   "members": [
+    "Observer (AIU)",
+    "Technical Observer (AIU)",
+    "Organizing Secretary (Dean of Students)",
+    "Jury Member (Opted by Observer AIU)",
+    "Jury Opted by Jury of Appeal"
+   ]
+  },
+  {
+   "name": "Sponsorship Committee",
+   "chairperson": "Prof. Amit Gautam",
+   "coChairperson": null,
+   "members": [
+    "Prof. Ashutosh Mohan",
+    "Prof. Lalit Mohan Aggarwal",
+    "Prof. Sunil Choudhary",
+    "Dr. Sanjay Kumar",
+    "Shri Nityanand Tiwari",
+    "Shri Sanjeev Kumar Ranjan"
+   ]
+  },
+  {
+   "name": "Women Safety Committee",
+   "chairperson": "Prof. Seema Tiwari",
+   "coChairperson": null,
+   "members": [
+    "Prof. Anuradha Singh",
+    "Dr. Divya Bharti",
+    "Dr. Swapnil Singh",
+    "Dr. Divya Rani",
+    "Dr. Swapna Meena",
+    "Dr. T. Onima Reddy",
+    "Ms. Preeti Patel"
+   ]
+  },
+  {
+   "name": "Cultural Procession Committee",
+   "chairperson": "Prof. Abhimanyu Singh",
+   "coChairperson": null,
+   "members": [
+    "Prof. P K Sharma",
+    "Prof. P. Dalai",
+    "Prof. Sanjay Sonkar",
+    "Prof. T. Onima Reddy",
+    "Dr. Arun Deshmukh",
+    "Dr. Mayank Pratap",
+    "Dr. Shailesh Kumar",
+    "Dr. Binayak Dubey",
+    "Dr. Abhishek Verma",
+    "Dr. Khursheed Ahmed",
+    "Dr. Rajiv Kumar Singh",
+    "Dr. Robin Singh"
+   ]
+  }
+ ]
+}

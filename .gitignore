@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local environment files
+.env
+.env.local
+.env.*.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*.log
+
+# Local secrets & credentials
+*serviceAccountKey*.json
+*generated_credentials*
+admin/credentials*
+staff_to_recreate.csv
+
+# AI Studio platform metadata (excluded from clean GitHub repo)
+metadata.json
