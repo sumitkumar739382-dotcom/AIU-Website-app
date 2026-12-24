@@ -1,3 +1,4 @@
+// @ts-check
 // Reactive app state, localStorage preferences, toasts, offline & install state
 import { getStrings } from './i18n.js';
 import {
@@ -11,11 +12,16 @@ import {
   touchSessionActivity,
 } from './api.js';
 
+/**
+ * @typedef {{ lang: 'en' | 'hi', savedEventIds: string[], readNoticeIds: string[], myContingentId: string }} UserPrefs
+ */
+
 const PREFS_KEY = 'kym_prefs_v1';
 const LOCKOUT_KEY = 'kym_staff_lockout_v1';
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_MS = 15 * 60 * 1000;
 
+/** @type {UserPrefs} */
 const defaultPrefs = {
   lang: 'en',
   savedEventIds: [],
@@ -210,15 +216,17 @@ export function resetLoginLockout() {
 }
 
 let toastTimer = null;
-export function showToast(message) {
+export function showToast(message, type = 'info') {
   const host = document.getElementById('toast-host');
   if (!host) return;
+  const variant = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
+  host.className = `toast toast-${variant}`;
   host.textContent = String(message || '');
   host.classList.remove('hidden');
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     host.classList.add('hidden');
-  }, 3200);
+  }, 3400);
 }
 
 export async function refreshData() {

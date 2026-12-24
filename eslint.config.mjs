@@ -1,0 +1,37 @@
+export default [
+  {
+    files: ['js/**/*.js', 'tests/**/*.mjs', 'sw.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        navigator: 'readonly',
+        location: 'readonly',
+        history: 'readonly',
+        localStorage: 'readonly',
+        sessionStorage: 'readonly',
+        fetch: 'readonly',
+        URL: 'readonly',
+        Blob: 'readonly',
+        FileReader: 'readonly',
+        Image: 'readonly',
+        Node: 'readonly',
+        HTMLElement: 'readonly',
+        HashChangeEvent: 'readonly',
+        PopStateEvent: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        self: 'readonly',
+        caches: 'readonly',
+        Response: 'readonly',
+      },
+    },
+    rules: {
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      'no-undef': 'error',
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+    },
+  },
+];

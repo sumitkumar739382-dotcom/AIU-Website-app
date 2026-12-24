@@ -34,13 +34,13 @@
     {
       "name": "Events Schedule",
       "short_name": "Events",
-      "url": "/#/events",
+      "url": "/events",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Notice Board",
       "short_name": "Notices",
-      "url": "/#/notices",
+      "url": "/notices",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

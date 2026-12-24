@@ -1,14 +1,11 @@
-// Safe DOM creation, escaping, URL validation, dates, and .ics export
+// @ts-check
+// Safe DOM creation, URL validation, phone sanitisation, dates, and .ics export
 
-export function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
+/**
+ * Validates that a URL string uses the HTTPS protocol.
+ * @param {string | null | undefined} url
+ * @returns {string}
+ */
 export function safeHttpsUrl(url) {
   const clean = String(url || '').trim();
   if (!clean) return '';
@@ -20,11 +17,22 @@ export function safeHttpsUrl(url) {
   }
 }
 
+/**
+ * Sanitises a phone number string for use in a tel: href.
+ * @param {string | null | undefined} phone
+ * @returns {string}
+ */
 export function safeTelHref(phone) {
   const clean = String(phone || '').replace(/[^0-9+]/g, '');
   return clean ? `tel:${clean}` : '';
 }
 
+/**
+ * Builds a mailto: href with an optional encoded subject line.
+ * @param {string | null | undefined} email
+ * @param {string} [subject]
+ * @returns {string}
+ */
 export function safeMailtoHref(email, subject = '') {
   const clean = String(email || '').trim();
   if (!clean || !clean.includes('@')) return '';
@@ -33,6 +41,13 @@ export function safeMailtoHref(email, subject = '') {
     : `mailto:${clean}`;
 }
 
+/**
+ * Creates a DOM element safely without innerHTML.
+ * @param {string} tag
+ * @param {Record<string, any>} [attrs]
+ * @param {...any} children
+ * @returns {HTMLElement}
+ */
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   if (attrs && typeof attrs === 'object') {
@@ -55,6 +70,7 @@ export function el(tag, attrs = {}, ...children) {
       }
     }
   }
+  /** @param {any} child */
   const append = (child) => {
     if (child === null || child === undefined || child === false) return;
     if (Array.isArray(child)) {
@@ -69,6 +85,11 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+/**
+ * Removes all child nodes from a DOM element.
+ * @param {Element | null | undefined} node
+ * @returns {Element | null | undefined}
+ */
 export function clear(node) {
   while (node && node.firstChild) {
     node.removeChild(node.firstChild);
@@ -76,6 +97,7 @@ export function clear(node) {
   return node;
 }
 
+/** @type {Record<number, string>} */
 export const DAY_DATES = {
   1: '06-01-2027',
   2: '07-01-2027',
@@ -84,6 +106,12 @@ export const DAY_DATES = {
   5: '10-01-2027',
 };
 
+/**
+ * Parses a time string such as "09:30 AM" or "14:15" into minutes since midnight.
+ * Returns Number.MAX_SAFE_INTEGER when invalid or missing.
+ * @param {string | null | undefined} time
+ * @returns {number}
+ */
 export function startTimeToMinutes(time) {
   const raw = String(time || '').trim();
   const m = raw.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);
@@ -91,11 +119,23 @@ export function startTimeToMinutes(time) {
   let h = Number(m[1]);
   const min = Number(m[2]);
   const amPm = (m[3] || '').toUpperCase();
-  if (amPm === 'AM' && h === 12) h = 0;
-  else if (amPm === 'PM' && h !== 12) h += 12;
+  if (min < 0 || min > 59) return Number.MAX_SAFE_INTEGER;
+  if (amPm) {
+    if (h < 1 || h > 12) return Number.MAX_SAFE_INTEGER;
+    if (amPm === 'AM' && h === 12) h = 0;
+    else if (amPm === 'PM' && h !== 12) h += 12;
+  } else if (h < 0 || h > 23) {
+    return Number.MAX_SAFE_INTEGER;
+  }
   return h * 60 + min;
 }
 
+/**
+ * Formats a Date or date string for display.
+ * @param {Date | string | number | null | undefined} val
+ * @param {string} [fallback]
+ * @returns {string}
+ */
 export function formatDisplayDate(val, fallback = 'Just now') {
   if (!val) return fallback;
   const d = val instanceof Date ? val : new Date(val);
@@ -109,19 +149,29 @@ export function formatDisplayDate(val, fallback = 'Just now') {
   });
 }
 
+/**
+ * Formats an event's allowed duration string.
+ * @param {{ minMinutes?: number | null, maxMinutes?: number | null, durationMin?: number }} ev
+ * @param {string} [tba]
+ * @returns {string}
+ */
 export function formatBrochureTiming(ev, tba = 'To be announced') {
-  if (ev.minMinutes != null && ev.maxMinutes != null) {
+  if (ev.minMinutes !== null && ev.minMinutes !== undefined && ev.maxMinutes !== null && ev.maxMinutes !== undefined) {
     return `${ev.minMinutes}–${ev.maxMinutes} mins`;
   }
-  if (ev.maxMinutes != null) {
+  if (ev.maxMinutes !== null && ev.maxMinutes !== undefined) {
     return `Up to ${ev.maxMinutes} mins`;
   }
-  if (ev.durationMin > 0) {
+  if (ev.durationMin && ev.durationMin > 0) {
     return `${ev.durationMin} mins`;
   }
   return tba;
 }
 
+/**
+ * @param {string | null | undefined} text
+ * @returns {string}
+ */
 function escapeIcsText(text) {
   return String(text || '')
     .replace(/\\/g, '\\\\')
@@ -130,12 +180,22 @@ function escapeIcsText(text) {
     .replace(/\r?\n/g, '\\n');
 }
 
+/**
+ * @param {number} n
+ * @returns {string}
+ */
 function pad2(n) {
   return String(n).padStart(2, '0');
 }
 
+/**
+ * Triggers download of an .ics calendar invite for an event (TZID=Asia/Kolkata).
+ * @param {{ id: string, title: string, description?: string, day?: number, startTime?: string, durationMin?: number, maxMinutes?: number | null }} ev
+ * @param {string} venueName
+ * @returns {void}
+ */
 export function downloadEventIcs(ev, venueName) {
-  const dayNum = ev.day > 0 ? ev.day : 1;
+  const dayNum = ev.day && ev.day > 0 ? ev.day : 1;
   const calDay = 6 + Math.min(4, Math.max(0, dayNum - 1));
   const mins = startTimeToMinutes(ev.startTime);
   const startH = mins < Number.MAX_SAFE_INTEGER ? Math.floor(mins / 60) : 9;
@@ -189,6 +249,12 @@ export function downloadEventIcs(ev, venueName) {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Converts a Google Drive lh3 URL to a sized thumbnail URL.
+ * @param {string | null | undefined} urlOrPath
+ * @param {number} [width]
+ * @returns {string}
+ */
 export function getDriveThumbnailUrl(urlOrPath, width = 800) {
   const s = String(urlOrPath || '');
   const m = s.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
@@ -198,6 +264,11 @@ export function getDriveThumbnailUrl(urlOrPath, width = 800) {
   return s;
 }
 
+/**
+ * Masks the middle characters of a phone number for public display.
+ * @param {string | null | undefined} raw
+ * @returns {string}
+ */
 export function maskPhone(raw) {
   const clean = String(raw || '').trim();
   if (!clean) return '';
@@ -205,24 +276,40 @@ export function maskPhone(raw) {
   return clean.slice(0, 2) + '*'.repeat(Math.max(2, clean.length - 4)) + clean.slice(-2);
 }
 
-export function parseHashRoute() {
-  const raw = window.location.hash || '#/';
-  const clean = raw.startsWith('#') ? raw.slice(1) : raw;
-  const path = clean.startsWith('/') ? clean : `/${clean}`;
-  const trimmed = path.length > 1 ? path.replace(/\/+$/, '') : '/';
+/**
+ * Parses the current URL pathname into a normalized path and segment array.
+ * Falls back to legacy #/... hash path if present.
+ * @returns {{ path: string, parts: string[] }}
+ */
+export function parseRoute() {
+  const hash = window.location.hash || '';
+  const raw = hash.startsWith('#/') ? hash.slice(1) : (window.location.pathname || '/');
+  const clean = raw.startsWith('/') ? raw : `/${raw}`;
+  const trimmed = clean.length > 1 ? clean.replace(/\/+$/, '') : '/';
   const parts = trimmed.split('/').filter(Boolean);
   return { path: trimmed, parts };
 }
 
+/**
+ * Navigates to a clean path within the SPA using the History API.
+ * @param {string} path
+ * @returns {void}
+ */
 export function navigate(path) {
-  const target = path.startsWith('#') ? path : `#${path.startsWith('/') ? path : `/${path}`}`;
-  if (window.location.hash === target) {
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-  } else {
-    window.location.hash = target;
+  const raw = path.startsWith('#') ? path.slice(1) : path;
+  const clean = raw.startsWith('/') ? raw : `/${raw}`;
+  const target = clean.length > 1 ? clean.replace(/\/+$/, '') : '/';
+  if (window.location.pathname !== target || window.location.hash.startsWith('#/')) {
+    window.history.pushState(null, '', target);
   }
+  window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
+/**
+ * Checks whether a staff password meets minimum complexity rules.
+ * @param {string | null | undefined} pw
+ * @returns {boolean}
+ */
 export function isStrongStaffPassword(pw) {
   const s = String(pw || '');
   return s.length >= 12 && /[A-Za-z]/.test(s) && /[0-9]/.test(s);

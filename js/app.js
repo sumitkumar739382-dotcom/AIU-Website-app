@@ -1,29 +1,30 @@
-// Main application shell, hash router, responsive nav, header/footer, and SW registration
-import { clear, el, navigate, parseHashRoute } from './utils.js';
+// Main application shell, clean History API router, dynamic page imports, SEO meta updates, and SW registration
+import { clear, el, navigate, parseRoute } from './utils.js';
 import { icon, mountIconSprite } from './icons.js';
 import { initStore, state, strings, subscribe, unreadNoticeCount } from './store.js';
-import {
-  closeModal,
-  renderAbout,
-  renderAccommodation,
-  renderCommittee,
-  renderEventDetail,
-  renderEvents,
-  renderGallery,
-  renderHelp,
-  renderHome,
-  renderLostFound,
-  renderMessages,
-  renderNoticeDetail,
-  renderNotices,
-  renderRulesInfo,
-  renderSettings,
-  renderVenueDetail,
-  renderVenues,
-} from './pages-public.js';
 
 let waitingWorker = null;
 let lastRoutePath = '';
+let renderSeq = 0;
+
+const SITE_ORIGIN = 'https://youthfestbhu.vercel.app';
+
+function setMetaAttr(selector, attr, value) {
+  const node = document.querySelector(selector);
+  if (node) node.setAttribute(attr, value);
+}
+
+function updateSeoMeta(path, title, description) {
+  document.title = title;
+  const canonicalUrl = `${SITE_ORIGIN}${path === '/' ? '/' : path}`;
+  setMetaAttr('link[rel="canonical"]', 'href', canonicalUrl);
+  setMetaAttr('meta[name="description"]', 'content', description);
+  setMetaAttr('meta[property="og:title"]', 'content', title);
+  setMetaAttr('meta[property="og:description"]', 'content', description);
+  setMetaAttr('meta[property="og:url"]', 'content', canonicalUrl);
+  setMetaAttr('meta[name="twitter:title"]', 'content', title);
+  setMetaAttr('meta[name="twitter:description"]', 'content', description);
+}
 
 function navItems() {
   const s = strings();
@@ -46,13 +47,160 @@ function desktopExtras() {
   ];
 }
 
+function resolveRouteConfig(route, s) {
+  const [seg0, seg1] = route.parts;
+  if (route.path === '/') {
+    return {
+      title: `${s.welcome_title} — BHU Varanasi`,
+      desc: "Official website for Kashi Yuva Mahotsav 2027 — AIU's 40th Inter-University North Central Zone Youth Festival at BHU Varanasi, 6–10 January 2027.",
+      load: () => import('./pages/home.js'),
+      render: (mod, main, rerender) => mod.renderHome(main, rerender),
+    };
+  }
+  if (seg0 === 'events' && seg1) {
+    const id = decodeURIComponent(seg1);
+    const ev = state.events.find((e) => e.id === id);
+    return {
+      title: ev ? `${ev.title} — ${s.welcome_title}` : `${s.nav_events} — ${s.welcome_title}`,
+      desc: ev?.description ? ev.description.slice(0, 155) : 'Competition rules, timing, judging criteria, and venue details for Kashi Yuva Mahotsav 2027.',
+      load: () => import('./pages/events.js'),
+      render: (mod, main, rerender) => mod.renderEventDetail(main, id, rerender),
+    };
+  }
+  if (seg0 === 'events') {
+    return {
+      title: `${s.nav_events} — ${s.welcome_title}`,
+      desc: 'Browse all 27 competitions, schedules, rules, and judging criteria for Kashi Yuva Mahotsav 2027 at BHU Varanasi.',
+      load: () => import('./pages/events.js'),
+      render: (mod, main, rerender) => mod.renderEvents(main, rerender),
+    };
+  }
+  if (seg0 === 'venues' && seg1) {
+    const id = decodeURIComponent(seg1);
+    const venue = state.venues.find((v) => v.id === id);
+    return {
+      title: venue ? `${venue.name} — ${s.welcome_title}` : `${s.nav_venues} — ${s.welcome_title}`,
+      desc: venue?.description ? venue.description.slice(0, 155) : 'Campus map, facilities, and directions to festival venues at Banaras Hindu University.',
+      load: () => import('./pages/venues.js'),
+      render: (mod, main) => mod.renderVenueDetail(main, id),
+    };
+  }
+  if (seg0 === 'venues') {
+    return {
+      title: `${s.nav_venues} — ${s.welcome_title}`,
+      desc: 'Interactive Google Map and guide to all official festival venues across Banaras Hindu University, Varanasi.',
+      load: () => import('./pages/venues.js'),
+      render: (mod, main) => mod.renderVenues(main),
+    };
+  }
+  if (seg0 === 'notices' && seg1) {
+    const id = decodeURIComponent(seg1);
+    const notice = state.notices.find((n) => n.id === id);
+    return {
+      title: notice ? `${notice.title} — ${s.welcome_title}` : `${s.nav_notices} — ${s.welcome_title}`,
+      desc: notice?.body ? notice.body.slice(0, 155) : 'Official festival notice and announcement from Kashi Yuva Mahotsav 2027.',
+      load: () => import('./pages/notices.js'),
+      render: (mod, main) => mod.renderNoticeDetail(main, id),
+    };
+  }
+  if (seg0 === 'notices') {
+    return {
+      title: `${s.nav_notices} — ${s.welcome_title}`,
+      desc: 'Latest official announcements, schedule updates, and alerts for Kashi Yuva Mahotsav 2027.',
+      load: () => import('./pages/notices.js'),
+      render: (mod, main, rerender) => mod.renderNotices(main, rerender),
+    };
+  }
+  if (seg0 === 'gallery') {
+    return {
+      title: `${s.gallery_title} — ${s.welcome_title}`,
+      desc: 'Day-wise photos from Kashi Yuva Mahotsav 2027 at Banaras Hindu University, Varanasi.',
+      load: () => import('./pages/gallery.js'),
+      render: (mod, main, rerender) => mod.renderGallery(main, rerender),
+    };
+  }
+  if (seg0 === 'lost-found') {
+    return {
+      title: `${s.lost_found_title} — ${s.welcome_title}`,
+      desc: 'Report or browse lost items during Kashi Yuva Mahotsav 2027 at Banaras Hindu University.',
+      load: () => import('./pages/lost-found.js'),
+      render: (mod, main, rerender) => mod.renderLostFound(main, rerender),
+    };
+  }
+  if (seg0 === 'accommodation') {
+    return {
+      title: `${s.accommodation_title} — ${s.welcome_title}`,
+      desc: 'Assigned BHU hostels and Google Maps directions for Kashi Yuva Mahotsav 2027 contingents.',
+      load: () => import('./pages/accommodation.js'),
+      render: (mod, main) => mod.renderAccommodation(main),
+    };
+  }
+  if (seg0 === 'help') {
+    return {
+      title: `${s.nav_help} — ${s.welcome_title}`,
+      desc: 'Official festival contacts, BHU emergency numbers, and FAQs for Kashi Yuva Mahotsav 2027.',
+      load: () => import('./pages/help.js'),
+      render: (mod, main) => mod.renderHelp(main),
+    };
+  }
+  if (seg0 === 'messages') {
+    return {
+      title: `${s.messages_title} — ${s.welcome_title}`,
+      desc: 'Official welcome messages from AIU and BHU dignitaries for Kashi Yuva Mahotsav 2027.',
+      load: () => import('./pages/info.js'),
+      render: (mod, main, rerender) => mod.renderMessages(main, rerender),
+    };
+  }
+  if (seg0 === 'committee') {
+    return {
+      title: `${s.committee_title} — ${s.welcome_title}`,
+      desc: 'Organising committee, core committee, and developer team for Kashi Yuva Mahotsav 2027.',
+      load: () => import('./pages/info.js'),
+      render: (mod, main, rerender) => mod.renderCommittee(main, rerender),
+    };
+  }
+  if (seg0 === 'rules-info') {
+    return {
+      title: `${s.rules_info_title} — ${s.welcome_title}`,
+      desc: 'Eligibility, contingent rules, accommodation, medical, discipline, and appeals for UNIFEST 2027.',
+      load: () => import('./pages/info.js'),
+      render: (mod, main) => mod.renderRulesInfo(main),
+    };
+  }
+  if (seg0 === 'about') {
+    return {
+      title: `${s.about_festival_title} — ${s.welcome_title}`,
+      desc: 'About the Association of Indian Universities (AIU), Banaras Hindu University (BHU), and Kashi Yuva Mahotsav 2027.',
+      load: () => import('./pages/info.js'),
+      render: (mod, main, rerender) => mod.renderAbout(main, rerender),
+    };
+  }
+  if (seg0 === 'settings') {
+    return {
+      title: `${s.settings_title} — ${s.welcome_title}`,
+      desc: 'Manage your saved schedule, language preference, contingent selection, and offline app installation.',
+      load: () => import('./pages/settings.js'),
+      render: (mod, main, rerender) => mod.renderSettings(main, rerender),
+    };
+  }
+  if (seg0 === 'admin' || seg0 === 'staff-login') {
+    return {
+      title: `${s.tile_admin} — ${s.welcome_title}`,
+      desc: 'Authorised staff portal for Kashi Yuva Mahotsav 2027.',
+      load: () => import('./pages-admin.js'),
+      render: (mod, main, rerender) => mod.renderAdmin(main, rerender),
+    };
+  }
+  return null;
+}
+
 function renderShell() {
   const s = strings();
-  const route = parseHashRoute();
+  const route = parseRoute();
   const isHome = route.path === '/';
   const items = navItems();
+  const currentSeq = ++renderSeq;
 
-  // Skip link text
   const skip = document.getElementById('skip-link');
   if (skip) skip.textContent = s.skip_to_content;
 
@@ -76,6 +224,7 @@ function renderShell() {
           src: '/images/banner-mobile.webp',
           width: '1200',
           height: '800',
+          fetchpriority: 'high',
           alt: 'Kashi Yuva Mahotsav 2027 — AIU 40th Inter-University North Central Zone Youth Festival, Banaras Hindu University',
         }),
       );
@@ -93,7 +242,7 @@ function renderShell() {
     }
   }
 
-  // Offline indicator
+  // Offline & Fallback schedule indicators
   const offlineBanner = document.getElementById('offline-banner');
   if (offlineBanner) {
     if (state.online) {
@@ -106,6 +255,18 @@ function renderShell() {
     }
   }
 
+  const fallbackBanner = document.getElementById('fallback-banner');
+  if (fallbackBanner) {
+    if (state.online && !state.loading && state.source !== 'supabase') {
+      clear(fallbackBanner);
+      fallbackBanner.appendChild(icon('info', 16));
+      fallbackBanner.appendChild(document.createTextNode(s.fallback_notice));
+      fallbackBanner.classList.remove('hidden');
+    } else {
+      fallbackBanner.classList.add('hidden');
+    }
+  }
+
   // Desktop sidebar rail
   const rail = document.getElementById('nav-rail');
   if (rail) {
@@ -114,7 +275,7 @@ function renderShell() {
     rail.appendChild(
       el(
         'a',
-        { href: '#/', 'aria-label': s.app_name },
+        { href: '/', className: 'nav-rail-brand-link', 'aria-label': s.app_name },
         el('img', {
           src: '/images/launcher_emblem.jpg',
           alt: s.app_name,
@@ -192,87 +353,6 @@ function renderShell() {
     });
   }
 
-  // Main page content
-  const main = document.getElementById('main-content');
-  if (!main) return;
-
-  const rerender = () => renderShell();
-  const [seg0, seg1] = route.parts;
-
-  if (route.path === '/') {
-    document.title = `${s.welcome_title} — BHU Varanasi`;
-    renderHome(main, rerender);
-  } else if (seg0 === 'events' && seg1) {
-    document.title = `${s.nav_events} — ${s.welcome_title}`;
-    renderEventDetail(main, decodeURIComponent(seg1), rerender);
-  } else if (seg0 === 'events') {
-    document.title = `${s.nav_events} — ${s.welcome_title}`;
-    renderEvents(main, rerender);
-  } else if (seg0 === 'venues' && seg1) {
-    document.title = `${s.nav_venues} — ${s.welcome_title}`;
-    renderVenueDetail(main, decodeURIComponent(seg1));
-  } else if (seg0 === 'venues') {
-    document.title = `${s.nav_venues} — ${s.welcome_title}`;
-    renderVenues(main);
-  } else if (seg0 === 'notices' && seg1) {
-    document.title = `${s.nav_notices} — ${s.welcome_title}`;
-    renderNoticeDetail(main, decodeURIComponent(seg1));
-  } else if (seg0 === 'notices') {
-    document.title = `${s.nav_notices} — ${s.welcome_title}`;
-    renderNotices(main, rerender);
-  } else if (seg0 === 'gallery') {
-    document.title = `${s.gallery_title} — ${s.welcome_title}`;
-    renderGallery(main, rerender);
-  } else if (seg0 === 'lost-found') {
-    document.title = `${s.lost_found_title} — ${s.welcome_title}`;
-    renderLostFound(main, rerender);
-  } else if (seg0 === 'accommodation') {
-    document.title = `${s.accommodation_title} — ${s.welcome_title}`;
-    renderAccommodation(main);
-  } else if (seg0 === 'help') {
-    document.title = `${s.nav_help} — ${s.welcome_title}`;
-    renderHelp(main);
-  } else if (seg0 === 'messages') {
-    document.title = `${s.messages_title} — ${s.welcome_title}`;
-    renderMessages(main, rerender);
-  } else if (seg0 === 'committee') {
-    document.title = `${s.committee_title} — ${s.welcome_title}`;
-    renderCommittee(main, rerender);
-  } else if (seg0 === 'rules-info') {
-    document.title = `${s.rules_info_title} — ${s.welcome_title}`;
-    renderRulesInfo(main);
-  } else if (seg0 === 'about') {
-    document.title = `${s.about_festival_title} — ${s.welcome_title}`;
-    renderAbout(main, rerender);
-  } else if (seg0 === 'settings') {
-    document.title = `${s.settings_title} — ${s.welcome_title}`;
-    renderSettings(main, rerender);
-  } else if (seg0 === 'admin' || seg0 === 'staff-login') {
-    document.title = `${s.tile_admin} — ${s.welcome_title}`;
-    clear(main);
-    main.appendChild(el('div', { className: 'fest-card fest-card-pad empty-state', text: s.loading_data }));
-    import('./pages-admin.js')
-      .then((mod) => {
-        if (window.location.hash.startsWith('#/admin') || window.location.hash.startsWith('#/staff-login')) {
-          mod.renderAdmin(main, rerender);
-        }
-      })
-      .catch(() => {
-        clear(main);
-        main.appendChild(
-          el(
-            'div',
-            { className: 'fest-card fest-card-pad empty-state stack-sm' },
-            el('p', { className: 'm-0', text: s.staff_login_desc }),
-            el('button', { type: 'button', className: 'btn btn-outline', onClick: () => navigate('/') }, s.nav_home),
-          ),
-        );
-      });
-  } else {
-    navigate('/');
-    return;
-  }
-
   // Footer
   const footer = document.getElementById('site-footer');
   if (footer) {
@@ -291,10 +371,10 @@ function renderShell() {
       el(
         'div',
         { className: 'footer-links' },
-        el('a', { href: '#/events', text: s.nav_events }),
-        el('a', { href: '#/venues', text: s.nav_venues }),
-        el('a', { href: '#/accommodation', text: s.nav_accommodation }),
-        el('a', { href: '#/help', text: s.nav_help }),
+        el('a', { href: '/events', text: s.nav_events }),
+        el('a', { href: '/venues', text: s.nav_venues }),
+        el('a', { href: '/accommodation', text: s.nav_accommodation }),
+        el('a', { href: '/help', text: s.nav_help }),
         el('a', { href: '/privacy.html', text: s.privacy_policy_title }),
       ),
     );
@@ -305,6 +385,39 @@ function renderShell() {
       }),
     );
   }
+
+  // Main page content via dynamic import()
+  const main = document.getElementById('main-content');
+  if (!main) return;
+
+  const routeCfg = resolveRouteConfig(route, s);
+  if (!routeCfg) {
+    navigate('/');
+    return;
+  }
+
+  updateSeoMeta(route.path, routeCfg.title, routeCfg.desc);
+  const rerender = () => renderShell();
+
+  routeCfg
+    .load()
+    .then((mod) => {
+      if (currentSeq !== renderSeq) return;
+      routeCfg.render(mod, main, rerender);
+    })
+    .catch(() => {
+      if (currentSeq !== renderSeq) return;
+      clear(main);
+      main.appendChild(
+        el(
+          'div',
+          { className: 'fest-card fest-card-pad empty-state stack-sm' },
+          el('h1', { className: 'card-heading', text: s.app_name }),
+          el('p', { className: 'muted-text m-0', text: s.empty_results }),
+          el('button', { type: 'button', className: 'btn btn-outline', onClick: () => navigate('/') }, s.nav_home),
+        ),
+      );
+    });
 
   if (route.path !== lastRoutePath) {
     lastRoutePath = route.path;
@@ -367,12 +480,39 @@ function registerServiceWorker() {
   });
 }
 
+function handleSpaLinkClick(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const target = e.target instanceof Element ? e.target.closest('a[href]') : null;
+  if (!target) return;
+  if (target.hasAttribute('download')) return;
+  const tgt = target.getAttribute('target');
+  if (tgt && tgt !== '_self') return;
+  const rawHref = target.getAttribute('href') || '';
+  if (!rawHref || rawHref.startsWith('#') && !rawHref.startsWith('#/')) return;
+  let url;
+  try {
+    url = new URL(rawHref, window.location.origin);
+  } catch {
+    return;
+  }
+  if (url.origin !== window.location.origin) return;
+  if (/\.[a-z0-9]+$/i.test(url.pathname)) return;
+  e.preventDefault();
+  navigate(url.hash.startsWith('#/') ? url.hash.slice(1) : url.pathname);
+}
+
+function redirectLegacyHash() {
+  const hash = window.location.hash || '';
+  if (!hash.startsWith('#/')) return;
+  const clean = hash.slice(1).replace(/\/+$/, '') || '/';
+  window.history.replaceState(null, '', clean);
+}
+
 function boot() {
   mountIconSprite();
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeModal();
-  });
-  window.addEventListener('hashchange', renderShell);
+  redirectLegacyHash();
+  document.addEventListener('click', handleSpaLinkClick);
+  window.addEventListener('popstate', renderShell);
   subscribe(() => {
     renderShell();
   });

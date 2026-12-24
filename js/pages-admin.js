@@ -1,4 +1,4 @@
-// Role-gated Staff Admin Console (#/admin) — pure fetch Supabase + Apps Script
+// Role-gated Staff Admin Console (/admin) — pure fetch Supabase + Apps Script
 // Zero innerHTML, zero inline styles, CSP-safe
 import {
   approveDriveItem,
@@ -136,7 +136,7 @@ function renderLogin(container, rerender) {
     },
     'Show',
   );
-  const errBox = el('div', { className: 'fest-card fest-card-alert fest-card-pad text-sm hidden' });
+  const errBox = el('div', { id: 'staff-login-error', className: 'field-error hidden', role: 'alert' });
   const submitBtn = el(
     'button',
     {
@@ -155,6 +155,8 @@ function renderLogin(container, rerender) {
       onSubmit: async (e) => {
         e.preventDefault();
         errBox.classList.add('hidden');
+        idInput.removeAttribute('aria-invalid');
+        pwInput.removeAttribute('aria-invalid');
         const curLock = getLockoutState();
         if (curLock.lockedUntil > Date.now()) {
           errBox.textContent = 'Too many failed attempts. Please wait before trying again.';
@@ -162,6 +164,8 @@ function renderLogin(container, rerender) {
           return;
         }
         submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
+        submitBtn.classList.add('btn-loading');
         try {
           const { staff } = await signInStaff(idInput.value, pwInput.value);
           resetLoginLockout();
@@ -169,7 +173,7 @@ function renderLogin(container, rerender) {
           adminUi.auditLogs = null;
           adminUi.lfAdminItems = null;
           setStaff(staff);
-          showToast(`Signed in as ${staff.displayName}`);
+          showToast(`Signed in as ${staff.displayName}`, 'success');
           rerender();
         } catch (err) {
           const next = recordFailedLogin();
@@ -179,7 +183,13 @@ function renderLogin(container, rerender) {
               : translateSupabaseError(err, state.prefs.lang);
           errBox.textContent = msg;
           errBox.classList.remove('hidden');
+          idInput.setAttribute('aria-invalid', 'true');
+          idInput.setAttribute('aria-describedby', 'staff-login-error');
+          pwInput.setAttribute('aria-invalid', 'true');
+          pwInput.setAttribute('aria-describedby', 'staff-login-error');
           submitBtn.disabled = next.lockedUntil > Date.now();
+          submitBtn.removeAttribute('aria-busy');
+          submitBtn.classList.remove('btn-loading');
         }
       },
     },
@@ -187,7 +197,7 @@ function renderLogin(container, rerender) {
       'div',
       { className: 'text-center stack-xs' },
       el('div', { className: 'icon-box-lg' }, icon('shield', 28)),
-      el('h2', { className: 'font-display m-0', text: s.staff_login_title }),
+      el('h2', { className: 'card-heading-display', text: s.staff_login_title }),
       el('p', { className: 'text-sm muted-text m-0', text: s.staff_login_desc }),
     ),
     !configured
@@ -200,7 +210,7 @@ function renderLogin(container, rerender) {
     locked
       ? el(
           'div',
-          { className: 'fest-card fest-card-alert fest-card-pad text-sm' },
+          { className: 'field-error', role: 'alert' },
           `Too many failed attempts. Try again in about ${minsLeft} minute(s).`,
         )
       : null,
@@ -240,7 +250,7 @@ function renderForcePasswordChange(container, rerender) {
     required: true,
     minLength: '12',
   });
-  const errBox = el('div', { className: 'fest-card fest-card-alert fest-card-pad text-sm hidden' });
+  const errBox = el('div', { id: 'force-pw-error', className: 'field-error hidden', role: 'alert' });
   const btn = el('button', { type: 'submit', className: 'btn btn-primary btn-full', text: 'Update Password' });
 
   const form = el(
@@ -250,30 +260,40 @@ function renderForcePasswordChange(container, rerender) {
       onSubmit: async (e) => {
         e.preventDefault();
         errBox.classList.add('hidden');
+        newPw.removeAttribute('aria-invalid');
+        confirmPw.removeAttribute('aria-invalid');
         if (!isStrongStaffPassword(newPw.value)) {
           errBox.textContent = 'Password must be at least 12 characters with at least one letter and one number.';
           errBox.classList.remove('hidden');
+          newPw.setAttribute('aria-invalid', 'true');
+          newPw.setAttribute('aria-describedby', 'force-pw-error');
           return;
         }
         if (newPw.value !== confirmPw.value) {
           errBox.textContent = 'Passwords do not match.';
           errBox.classList.remove('hidden');
+          confirmPw.setAttribute('aria-invalid', 'true');
+          confirmPw.setAttribute('aria-describedby', 'force-pw-error');
           return;
         }
         btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        btn.classList.add('btn-loading');
         try {
           await changeOwnPassword(newPw.value);
           state.staff.mustChangePassword = false;
-          showToast('Password updated.');
+          showToast('Password updated.', 'success');
           rerender();
         } catch (err) {
           errBox.textContent = translateSupabaseError(err, state.prefs.lang);
           errBox.classList.remove('hidden');
           btn.disabled = false;
+          btn.removeAttribute('aria-busy');
+          btn.classList.remove('btn-loading');
         }
       },
     },
-    el('h2', { className: 'font-display m-0', text: 'Change Temporary Password' }),
+    el('h2', { className: 'card-heading-display', text: 'Change Temporary Password' }),
     el('p', { className: 'text-sm muted-text m-0', text: 'For security, please set a new password (12+ characters with at least one letter and one digit).' }),
     fieldGroup('new-own-pw', 'New password', newPw),
     fieldGroup('confirm-own-pw', 'Confirm new password', confirmPw),
@@ -736,6 +756,8 @@ function renderGalleryTab(host, rerender) {
         e.preventDefault();
         if (!file) return;
         btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        btn.classList.add('btn-loading');
         btn.textContent = 'Uploading…';
         try {
           const uploaded = await uploadGallery(dUrl, file, {
@@ -751,11 +773,13 @@ function renderGalleryTab(host, rerender) {
             featured: featChk.checked,
           }).catch(() => {});
           await refreshData();
-          showToast('Uploaded to Google Drive');
+          showToast('Uploaded to Google Drive', 'success');
           rerender();
         } catch (err) {
-          showToast(err?.message || 'Upload failed.');
+          showToast(err?.message || 'Upload failed.', 'error');
           btn.disabled = false;
+          btn.removeAttribute('aria-busy');
+          btn.classList.remove('btn-loading');
           btn.textContent = 'Upload to Google Drive';
         }
       },
@@ -842,7 +866,13 @@ function renderLostFoundModerationTab(host, rerender) {
       el(
         'div',
         { className: 'gallery-card-media' },
-        el('img', { src: getDriveThumbnailUrl(it.imageUrl, 800), alt: it.description || 'Item', loading: 'lazy' }),
+        el('img', {
+          src: getDriveThumbnailUrl(it.imageUrl, 800),
+          alt: it.description || 'Item',
+          width: '800',
+          height: '600',
+          loading: 'lazy',
+        }),
         el('span', { className: isPending ? 'pill pill-saffron-solid gallery-day-badge' : 'pill pill-secondary gallery-day-badge', text: `${isPending ? 'Pending' : 'Approved'} • ${it.status || 'Lost'}` }),
       ),
       el(

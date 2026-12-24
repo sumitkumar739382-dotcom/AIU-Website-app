@@ -1,5 +1,5 @@
 /* Service Worker for Kashi Yuva Mahotsav 2027 — Offline-first static PWA */
-const SHELL_CACHE = 'kym-2027-v5';
+const SHELL_CACHE = 'kym-2027-v8';
 const DATA_CACHE = 'kym-2027-data-v1';
 const IMG_CACHE = 'kym-2027-img-v1';
 const MAX_IMG_ENTRIES = 80;
@@ -8,7 +8,9 @@ const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/offline.html',
+  '/404.html',
   '/privacy.html',
+  '/favicon.ico',
   '/manifest.webmanifest',
   '/css/fonts.css',
   '/css/style.css',
@@ -19,7 +21,17 @@ const PRECACHE_URLS = [
   '/js/static-content.js',
   '/js/api.js',
   '/js/store.js',
-  '/js/pages-public.js',
+  '/js/pages/common.js',
+  '/js/pages/home.js',
+  '/js/pages/events.js',
+  '/js/pages/venues.js',
+  '/js/pages/notices.js',
+  '/js/pages/gallery.js',
+  '/js/pages/lost-found.js',
+  '/js/pages/accommodation.js',
+  '/js/pages/help.js',
+  '/js/pages/info.js',
+  '/js/pages/settings.js',
   '/js/pages-admin.js',
   '/js/app.js',
   '/data/aiu_unifest_content.json',
@@ -150,6 +162,9 @@ self.addEventListener('fetch', (event) => {
         .catch(async () => {
           const cached = await caches.match(req);
           if (cached) return cached;
+          if (url.origin === self.location.origin && !/\.[a-z0-9]+$/i.test(url.pathname)) {
+            return (await caches.match('/index.html')) || (await caches.match('/offline.html'));
+          }
           if (url.pathname === '/' || url.pathname === '/index.html') {
             return (await caches.match('/index.html')) || (await caches.match('/offline.html'));
           }

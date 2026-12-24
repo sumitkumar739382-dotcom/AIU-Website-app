@@ -6,7 +6,7 @@ Built as a **plain static site** using HTML, CSS, and vanilla JavaScript (ES mod
 
 ## Features
 
-- **Public festival guide** (hash-routed single-page app):
+- **Public festival guide** (clean-URL single-page app via History API, with legacy `#/` redirect support):
   - Home with responsive uncropped banner (`images/banner-desktop.webp` on desktop, `images/banner-mobile.webp` on mobile), brochure PDF view/download, quick-access tiles, dignitary messages preview, and official contacts
   - Events (search, category chips, day filter, saved events, rules, judging criteria, venue link, `.ics` calendar export with `TZID=Asia/Kolkata`)
   - Venues (campus map, venue details, coordinator, facilities, Google Maps embed & directions)
@@ -17,7 +17,7 @@ Built as a **plain static site** using HTML, CSS, and vanilla JavaScript (ES mod
   - Help (official contacts, BHU emergency numbers, EN/HI FAQ accordions)
   - Committee, Rules & Info, About Fest, Official Messages
   - Settings (English/Hindi toggle, My Schedule with `.ics` export, My Contingent selector, PWA install button, Privacy Policy)
-- **Staff Admin Console (`#/admin`)**:
+- **Staff Admin Console (`/admin`)**:
   - Connects directly to Supabase Auth & PostgREST via `fetch` (session stored only in `sessionStorage`, 12-hour inactivity auto-logout, 5-attempt 15-minute lockout)
   - Role-gated tabs: Notices, Events, Venues, Gallery upload, Lost & Found moderation, Contacts & Drive URL, Staff account RPCs (`create_staff_account`, `reset_staff_password`, `delete_staff_account`), and Audit Log
 - **Installable Offline-First PWA**:
@@ -60,3 +60,12 @@ Then open `http://localhost:8000`.
 2. Open **DevTools → Application → Service Workers** and confirm `sw.js` is **Activated and running**.
 3. Open **DevTools → Network** and toggle **Offline** (or switch off Wi-Fi), then reload the page and browse Home, Events, Venues, Notices, Rules, Accommodation, and Help — all bundled data, fonts, and banners remain available offline.
 4. Click the **Install App** button on Home/Settings or the browser address-bar install icon. On iPhone/iPad Safari, tap **Share → Add to Home Screen**.
+
+## Quality, Tests & Operations
+
+- **Unit tests (zero dependencies):** `node --test tests/*.test.mjs` (`tests/utils.test.mjs`, `tests/i18n.test.mjs`, `tests/events.test.mjs`)
+- **CI checks:** `.github/workflows/ci.yml` (runs tests, JSON validation, syntax checks, service worker precache check, and forbidden-pattern checks)
+- **Type checking & linting configs:** `jsconfig.json`, `.editorconfig`, `eslint.config.mjs` (JSDoc `// @ts-check` in `js/utils.js`, `js/api.js`, `js/store.js`)
+- **SEO & error files:** `robots.txt`, `sitemap.xml`, `404.html`, `favicon.ico`, `privacy.html`
+- **Operations runbook:** [docs/RUNBOOK.md](docs/RUNBOOK.md)
+

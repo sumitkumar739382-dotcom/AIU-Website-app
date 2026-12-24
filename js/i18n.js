@@ -119,6 +119,8 @@ const EN = {
   install_card_sub: 'Add this website to your home screen for quick offline access.',
   ios_install_hint: 'On iPhone/iPad Safari: tap Share -> Add to Home Screen.',
   offline_notice: 'You are offline — showing saved festival data.',
+  fallback_notice: 'Showing saved schedule - updates will appear when you are online.',
+  breadcrumb_label: 'Breadcrumb',
   update_available: 'New version available',
   reload_btn: 'Reload',
 
@@ -274,6 +276,8 @@ const HI = {
   install_card_sub: 'तेज़ ऑफ़लाइन पहुँच के लिए इस वेबसाइट को होम स्क्रीन पर जोड़ें।',
   ios_install_hint: 'iPhone/iPad Safari में: Share -> Add to Home Screen पर टैप करें।',
   offline_notice: 'आप ऑफ़लाइन हैं — सहेजा गया महोत्सव डेटा दिखाया जा रहा है।',
+  fallback_notice: 'सहेजी गई समय-सारणी दिखाई जा रही है — ऑनलाइन होने पर अपडेट मिलेंगे।',
+  breadcrumb_label: 'पथ',
   update_available: 'नया संस्करण उपलब्ध है',
   reload_btn: 'रीलोड करें',
 

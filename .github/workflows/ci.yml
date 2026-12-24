@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main, clean-urls]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs
+
+      - name: Validate JSON and manifest files
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            for (const f of ['data/aiu_unifest_content.json', 'data/official_fest_data.json', 'manifest.webmanifest', 'vercel.json', 'jsconfig.json']) {
+              JSON.parse(fs.readFileSync(f, 'utf8'));
+            }
+            console.log('JSON valid');
+          "
+
+      - name: Check JS syntax
+        run: |
+          find js -name '*.js' -print0 | xargs -0 -n1 node --check
+          node --check sw.js
+
+      - name: Verify service worker precache entries exist
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const sw = fs.readFileSync('sw.js', 'utf8');
+            const block = sw.match(/PRECACHE_URLS\s*=\s*\[([\s\S]*?)\];/);
+            if (!block) throw new Error('PRECACHE_URLS not found');
+            const urls = [...block[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+            for (const u of urls) {
+              if (u === '/') continue;
+              const target = path.join('.', u.replace(/^\//, ''));
+              if (!fs.existsSync(target)) {
+                throw new Error('Missing precache file: ' + u);
+              }
+            }
+            console.log('Verified', urls.length, 'precache URLs');
+          "
+
+      - name: Reject forbidden patterns (innerHTML, inline handlers/styles, console.*)
+        run: |
+          if grep -rnE '(\.innerHTML|\.outerHTML|\bdocument\.write\s*\()' js/ index.html 404.html offline.html privacy.html; then
+            echo 'Forbidden DOM sink found'
+            exit 1
+          fi
+          if grep -rnE '\bon[a-z]+\s*=' index.html 404.html offline.html privacy.html; then
+            echo 'Inline HTML event handler found'
+            exit 1
+          fi
+          if grep -rnE 'style="' index.html 404.html offline.html privacy.html js/; then
+            echo 'Inline style attribute found'
+            exit 1
+          fi
+          if grep -rnE '\bconsole\.' js/; then
+            echo 'console.* call found in js/'
+            exit 1
+          fi
+          echo 'Forbidden pattern check passed'

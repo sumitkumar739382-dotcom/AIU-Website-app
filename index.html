@@ -6,26 +6,119 @@
     <title>Kashi Yuva Mahotsav 2027 — BHU Varanasi</title>
     <meta
       name="description"
-      content="Official website for Kashi Yuva Mahotsav 2027 — AIU's 40th Inter-University North Central Zone Youth Festival (UNIFEST) at Banaras Hindu University, Varanasi, 6–10 January 2027."
+      content="Official website for Kashi Yuva Mahotsav 2027 — AIU's 40th Inter-University North Central Zone Youth Festival at BHU Varanasi, 6–10 January 2027."
     />
+    <link rel="canonical" href="https://youthfestbhu.vercel.app/" />
     <meta property="og:title" content="Kashi Yuva Mahotsav 2027 — BHU Varanasi" />
     <meta
       property="og:description"
       content="Schedule, venues, notices, gallery, lost & found, accommodation, and official contacts for Kashi Yuva Mahotsav 2027 at BHU Varanasi."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/images/banner-desktop.webp" />
+    <meta property="og:url" content="https://youthfestbhu.vercel.app/" />
+    <meta property="og:image" content="https://youthfestbhu.vercel.app/images/banner-desktop.webp" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Kashi Yuva Mahotsav 2027 — BHU Varanasi" />
+    <meta
+      name="twitter:description"
+      content="Schedule, venues, notices, gallery, lost & found, accommodation, and official contacts for Kashi Yuva Mahotsav 2027 at BHU Varanasi."
+    />
+    <meta name="twitter:image" content="https://youthfestbhu.vercel.app/images/banner-desktop.webp" />
     <meta name="theme-color" content="#80181b" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="KYM 2027" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/banner-desktop.webp"
+      media="(min-width: 768px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/banner-mobile.webp"
+      media="(max-width: 767px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/playfair-display-latin-700.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/plus-jakarta-sans-latin-400.woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/css/fonts.css" />
     <link rel="stylesheet" href="/css/style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Banaras Hindu University",
+            "alternateName": "BHU",
+            "url": "https://youthfestbhu.vercel.app/",
+            "email": "youthfest@bhu.ac.in",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Banaras Hindu University",
+              "addressLocality": "Varanasi",
+              "addressRegion": "Uttar Pradesh",
+              "addressCountry": "IN"
+            }
+          },
+          {
+            "@type": "Event",
+            "name": "Kashi Yuva Mahotsav 2027",
+            "alternateName": "AIU 40th Inter-University North Central Zone Youth Festival 2026-27 (UNIFEST)",
+            "startDate": "2027-01-06",
+            "endDate": "2027-01-10",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "url": "https://youthfestbhu.vercel.app/",
+            "image": ["https://youthfestbhu.vercel.app/images/banner-desktop.webp"],
+            "description": "AIU's 40th Inter-University North Central Zone Youth Festival 2026-27 (UNIFEST) hosted by Banaras Hindu University, Varanasi from 6 to 10 January 2027.",
+            "location": {
+              "@type": "Place",
+              "name": "Banaras Hindu University",
+              "address": {
+                "@type": "PostalAddress",
+                "streetAddress": "Ajagara, Banaras Hindu University",
+                "addressLocality": "Varanasi",
+                "addressRegion": "Uttar Pradesh",
+                "addressCountry": "IN"
+              }
+            },
+            "organizer": [
+              {
+                "@type": "Organization",
+                "name": "Banaras Hindu University",
+                "url": "https://www.bhu.ac.in/"
+              },
+              {
+                "@type": "Organization",
+                "name": "Association of Indian Universities",
+                "url": "https://www.aiu.ac.in/"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <a id="skip-link" class="skip-link" href="#main-content">Skip to main content</a>
@@ -37,6 +130,7 @@
       <div class="main-column">
         <header id="site-header" class="official-page-header"></header>
         <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite"></div>
+        <div id="fallback-banner" class="fallback-banner hidden" role="status" aria-live="polite"></div>
 
         <main id="main-content" class="page-content" tabindex="-1">
           <div class="fest-card fest-card-pad empty-state">

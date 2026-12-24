@@ -1,3 +1,4 @@
+// @ts-check
 // Pure fetch client for Supabase REST/Auth/RPC + bundled JSON fallback + Google Apps Script
 import {
   DRIVE_UPLOAD_URL,
@@ -6,6 +7,14 @@ import {
   SUPABASE_URL,
 } from './config.js';
 import { startTimeToMinutes } from './utils.js';
+
+/**
+ * @typedef {{ id: string, title: string, hindiName: string, category: string, description: string, rules: string, judgingCriteria: string, day: number, startTime: string, durationMin: number, venueId: string, maxParticipants: number, maxAccompanists: number, maxTotal: number, minMinutes: number | null, maxMinutes: number | null, setupMinutes: number | null, entriesPerUniversity: number, coordinatorName: string, coordinatorPhone: string, _order?: number }} FestEvent
+ * @typedef {{ id: string, name: string, description: string, capacity: number, facilities: string[], liveStatus: string, lat: number, lng: number, mapX: number, mapY: number, howToReach: string, mapsUrl: string, coordinatorName: string, directions: any[], qrOnBrochure: boolean }} FestVenue
+ * @typedef {{ id: string, title: string, body: string, type: string, eventId: string | null, pinned: boolean, createdBy: string, createdAt: Date | null }} FestNotice
+ * @typedef {{ id: string, userId: string, displayName: string, role: string, venueId: string | null, disabled: boolean, mustChangePassword: boolean, createdBy: string, createdAt: Date | null, lastLoginAt: Date | null }} StaffProfile
+ * @typedef {{ access_token: string, refresh_token: string, expires_at: number, user: any }} StaffSession
+ */
 
 const SESSION_KEY = 'kym_staff_session';
 const LAST_ACTIVITY_KEY = 'kym_staff_last_activity';
@@ -40,8 +49,8 @@ export async function loadBundledData() {
   if (cachedBundlePromise) return cachedBundlePromise;
   cachedBundlePromise = (async () => {
     const [officialRes, sampleRes] = await Promise.all([
-      fetch('./data/aiu_unifest_content.json'),
-      fetch('./data/official_fest_data.json'),
+      fetch('/data/aiu_unifest_content.json'),
+      fetch('/data/official_fest_data.json'),
     ]);
     if (!officialRes.ok || !sampleRes.ok) {
       throw new Error('Could not load bundled festival data.');
@@ -174,6 +183,11 @@ export async function loadBundledData() {
   return cachedBundlePromise;
 }
 
+/**
+ * Sorts events by festival day (unscheduled last), start time, then original order.
+ * @param {FestEvent[]} events
+ * @returns {FestEvent[]}
+ */
 export function sortEvents(events) {
   return [...events].sort((a, b) => {
     const dayA = a.day > 0 ? a.day : 999;
@@ -431,7 +445,11 @@ async function restFetch(path, { method = 'GET', body = null, auth = false, pref
 // Public Reads
 // ---------------------------------------------------------------------------
 
-export async function fetchTablePublic(table, query = 'select=*') {
+/**
+ * @param {string} table
+ * @param {string} [query]
+ */
+async function fetchTablePublic(table, query = 'select=*') {
   return restFetch(`/rest/v1/${encodeURIComponent(table)}?${query}`, { method: 'GET', auth: false });
 }
 
@@ -968,7 +986,11 @@ export function getCachedDriveImages(category) {
   }
 }
 
-export function setCachedDriveImages(category, images) {
+/**
+ * @param {string} category
+ * @param {any[]} images
+ */
+function setCachedDriveImages(category, images) {
   try {
     window.localStorage.setItem(`${DRIVE_CACHE_PREFIX}${category}`, JSON.stringify(images));
   } catch {
@@ -992,7 +1014,12 @@ export async function fetchDriveImages(webAppUrl, category) {
   return list;
 }
 
-export async function prepareImageForUpload(file) {
+/**
+ * Compresses and base64-encodes a browser File for Google Apps Script upload.
+ * @param {File} file
+ * @returns {Promise<string>}
+ */
+async function prepareImageForUpload(file) {
   if (!file || !file.type || !file.type.startsWith('image/')) {
     throw new Error('Please choose a valid image file (JPEG, PNG, or WebP).');
   }
