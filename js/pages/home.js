@@ -54,7 +54,6 @@ export function renderHome(container, rerender) {
 
   // Tier 3: Simple text links for everything else
   const moreLinks = [
-    { path: '/messages', label: s.tile_messages },
     { path: '/committee', label: s.tile_committee },
     { path: '/rules-info', label: s.tile_rules_info },
     { path: '/about', label: s.tile_about },

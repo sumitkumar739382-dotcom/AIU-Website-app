@@ -1112,9 +1112,9 @@ function renderStaffTab(host, rerender) {
   };
   if (adminUi.staffList === null && !adminUi.staffLoading) loadStaff();
 
-  const uidIn = el('input', { id: 'st-uid', type: 'text', className: 'input-field', placeholder: 'e.g. stage_coord1', required: true });
-  const nameIn = el('input', { id: 'st-name', type: 'text', className: 'input-field', placeholder: 'Full Name', required: true });
-  const pwIn = el('input', { id: 'st-pw', type: 'password', className: 'input-field', placeholder: 'Min 12 chars, letters + digits', required: true, minLength: '12' });
+  const uidIn = el('input', { id: 'st-uid', type: 'text', className: 'input-field', placeholder: 'e.g. stage_coord1', autocomplete: 'off', required: true });
+  const nameIn = el('input', { id: 'st-name', type: 'text', className: 'input-field', placeholder: 'Full Name', autocomplete: 'off', required: true });
+  const pwIn = el('input', { id: 'st-pw', type: 'password', className: 'input-field', placeholder: 'Min 12 chars, letters + digits', autocomplete: 'new-password', required: true, minLength: '12' });
   const roleSel = el(
     'select',
     { id: 'st-role', className: 'input-field' },
@@ -1126,6 +1126,7 @@ function renderStaffTab(host, rerender) {
     'form',
     {
       className: 'fest-card fest-card-pad stack-sm',
+      autocomplete: 'off',
       onSubmit: async (e) => {
         e.preventDefault();
         if (!isStrongStaffPassword(pwIn.value)) {
