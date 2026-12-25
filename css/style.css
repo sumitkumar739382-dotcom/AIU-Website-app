@@ -249,7 +249,7 @@ img {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 16px clamp(14px, 2.5vw, 32px) calc(92px + env(safe-area-inset-bottom, 0px));
+  padding: 16px clamp(14px, 2.5vw, 32px) 12px;
 }
 
 /* Official Header (banner artwork is the primary visual) */
@@ -600,7 +600,7 @@ img {
   }
 
   .page-content {
-    padding-bottom: 32px;
+    padding-bottom: 12px;
   }
 
   .toast,
@@ -626,7 +626,7 @@ img {
 
 /* Left-Aligned Skyline Footer */
 .site-footer {
-  margin-top: 32px;
+  margin-top: 0;
   border-top: 1px solid var(--bhu-gold);
   background: var(--surface);
   text-align: left;
@@ -1050,6 +1050,10 @@ img {
 .home-section {
   padding: 22px 0;
   border-top: 1px solid var(--border);
+}
+
+.home-section:last-child {
+  padding-bottom: 0;
 }
 
 .primary-nav-grid {
