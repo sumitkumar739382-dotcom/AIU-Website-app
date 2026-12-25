@@ -40,7 +40,7 @@ export function renderHelp(container) {
           ? contacts.map((c) =>
               el(
                 'div',
-                { className: 'editorial-row row-between-wrap' },
+                { className: 'editorial-row stack-xs' },
                 el(
                   'div',
                   { className: 'stack-xs' },
@@ -51,12 +51,16 @@ export function renderHelp(container) {
                   }),
                 ),
                 c.phone
-                  ? el('a', { href: safeTelHref(c.phone), className: 'btn btn-danger btn-sm' }, s.call_now)
+                  ? el('div', { className: 'row-wrap' }, el('a', { href: safeTelHref(c.phone), className: 'btn btn-danger btn-sm' }, s.call_now))
                   : c.email
                     ? el(
-                        'a',
-                        { href: safeMailtoHref(c.email, s.welcome_title), className: 'btn btn-outline btn-sm' },
-                        s.email_now,
+                        'div',
+                        { className: 'row-wrap' },
+                        el(
+                          'a',
+                          { href: safeMailtoHref(c.email, s.welcome_title), className: 'btn btn-outline btn-sm' },
+                          s.email_now,
+                        ),
                       )
                     : null,
               ),
@@ -64,14 +68,14 @@ export function renderHelp(container) {
           : state.emergencyContacts.map((ec) =>
               el(
                 'div',
-                { className: 'editorial-row row-between-wrap' },
+                { className: 'editorial-row stack-xs' },
                 el(
                   'div',
                   { className: 'stack-xs' },
                   el('div', { className: 'font-bold', text: ec.label }),
                   el('div', { className: 'text-danger font-semibold text-sm', text: ec.phone }),
                 ),
-                el('a', { href: safeTelHref(ec.phone), className: 'btn btn-danger btn-sm' }, s.call_now),
+                el('div', { className: 'row-wrap' }, el('a', { href: safeTelHref(ec.phone), className: 'btn btn-danger btn-sm' }, s.call_now)),
               ),
             )),
       ),

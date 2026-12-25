@@ -8,7 +8,7 @@ export function renderHome(container, rerender) {
   const s = strings();
   const official = state.officialContent;
   const contacts = official?.contacts || [];
-  const eventsCount = state.events.filter(isCompetitionEvent).length;
+  const eventsCount = state.events.filter((ev) => isCompetitionEvent(ev) || ev.id === 'cultural-procession').length;
   const venuesCount = state.venues.length;
   const savedCount = state.prefs.savedEventIds.length;
   const brochurePath = '/brochure/Kashi_Yuva_Mahotsav_2027_Brochure.pdf';
@@ -30,7 +30,7 @@ export function renderHome(container, rerender) {
     {
       path: '/events',
       title: s.tile_events,
-      meta: eventsCount > 0 ? `${eventsCount} · ${s.tile_events_sub}` : s.tile_events_sub,
+      meta: eventsCount > 0 ? `${eventsCount} ${s.events_count_suffix} · ${s.tile_events_sub}` : s.tile_events_sub,
     },
     {
       path: '/venues',
@@ -217,7 +217,7 @@ export function renderHome(container, rerender) {
           ...contacts.map((c) =>
             el(
               'div',
-              { className: 'editorial-row row-between-wrap' },
+              { className: 'editorial-row stack-xs' },
               el(
                 'div',
                 { className: 'stack-xs' },
@@ -229,18 +229,26 @@ export function renderHome(container, rerender) {
               ),
               c.phone
                 ? el(
-                    'a',
-                    { href: safeTelHref(c.phone), className: 'btn btn-danger btn-sm' },
-                    s.call_now,
+                    'div',
+                    { className: 'row-wrap' },
+                    el(
+                      'a',
+                      { href: safeTelHref(c.phone), className: 'btn btn-danger btn-sm' },
+                      s.call_now,
+                    ),
                   )
                 : c.email
                   ? el(
-                      'a',
-                      {
-                        href: safeMailtoHref(c.email, official?.festival?.brandName || s.welcome_title),
-                        className: 'btn btn-outline btn-sm',
-                      },
-                      s.email_now,
+                      'div',
+                      { className: 'row-wrap' },
+                      el(
+                        'a',
+                        {
+                          href: safeMailtoHref(c.email, official?.festival?.brandName || s.welcome_title),
+                          className: 'btn btn-outline btn-sm',
+                        },
+                        s.email_now,
+                      ),
                     )
                   : null,
             ),

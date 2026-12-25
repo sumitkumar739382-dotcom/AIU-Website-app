@@ -245,6 +245,33 @@ export function renderRulesInfo(container) {
           el('ul', { className: 'list-styled' }, ...oc.judgmentAndAppeals.map((j) => el('li', { text: j }))),
         )
       : null,
+    el(
+      'section',
+      { className: 'editorial-section stack-sm prose-measure' },
+      sectionHeader(s.rules_grace_points_heading),
+      el(
+        'div',
+        { className: 'stack-xs' },
+        el('div', { className: 'text-xs font-bold text-primary', text: s.rules_grace_heading }),
+        el(
+          'ul',
+          { className: 'list-styled' },
+          el('li', { text: s.rules_grace_15 }),
+          el('li', { text: s.rules_grace_30 }),
+        ),
+      ),
+      el(
+        'div',
+        { className: 'stack-xs' },
+        el('div', { className: 'text-xs font-bold text-primary', text: s.rules_points_heading }),
+        el(
+          'ul',
+          { className: 'list-styled' },
+          el('li', { text: s.rules_points_group }),
+          el('li', { text: s.rules_points_solo }),
+        ),
+      ),
+    ),
   );
   clear(container);
   container.appendChild(root);

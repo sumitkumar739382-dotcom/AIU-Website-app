@@ -7,6 +7,7 @@ import {
   EVENT_CATEGORIES,
   formatBrochureTiming,
   formatEventDate,
+  isCompetitionEvent,
   navigate,
   safeTelHref,
 } from '../utils.js';
@@ -53,7 +54,7 @@ function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
     const catLabel = formatCategory(state.prefs.lang, ev.category);
     const catSlug = categorySlug(ev.category);
     const tailMetaParts = [dayText, timeText, venueName].filter(Boolean);
-    const durationText = formatBrochureTiming(ev, '');
+    const durationText = isCompetitionEvent(ev) ? formatBrochureTiming(ev, '') : '';
 
     host.appendChild(
       el(
@@ -268,7 +269,7 @@ export function renderEventDetail(container, eventId, rerender) {
 
   const catLabel = formatCategory(state.prefs.lang, ev.category);
   const catSlug = categorySlug(ev.category);
-  const durationText = formatBrochureTiming(ev, '');
+  const durationText = isCompetitionEvent(ev) ? formatBrochureTiming(ev, '') : '';
   const detailDateLabel = ev.day > 0 ? formatEventDate(ev.day, state.prefs.lang) : '';
   const scheduleStr =
     ev.day > 0

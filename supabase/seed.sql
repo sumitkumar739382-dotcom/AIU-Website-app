@@ -125,7 +125,7 @@ insert into public.events (id, title, hindi_name, category, description, rules, 
 • Finals are oral and include audio-visual questions
 • Evaluation rules, time per question and round types announced before the competition
 • Quiz Master''s decisions are final and binding', null, 3, null, 3, null, null, null, 1) on conflict (id) do update set title = excluded.title, category = excluded.category, rules = excluded.rules;
-insert into public.events (id, title, hindi_name, category, description, rules, judging_criteria, max_participants, max_accompanists, max_total, min_minutes, max_minutes, setup_minutes, entries_per_university) values ('lit-elocution-hindi', 'Elocution (Hindi)', 'वाग्मिता', 'Literary', null, '• One speaker per university
+insert into public.events (id, title, hindi_name, category, description, rules, judging_criteria, max_participants, max_accompanists, max_total, min_minutes, max_minutes, setup_minutes, entries_per_university) values ('lit-elocution-hindi', 'Vagmita (Hindi Elocution)', 'वाग्मिता (हिंदी भाषण)', 'Literary', null, '• One speaker per university
 • Medium of expression: Hindi only
 • Topic announced at the manager''s meeting
 • Prose or poetry, not a song
@@ -133,7 +133,7 @@ insert into public.events (id, title, hindi_name, category, description, rules, 
 • Language & Expression
 • Delivery & Oratory Skills
 • Organization & Structure
-• Overall Impact', 1, null, 1, 4, 5, null, 1) on conflict (id) do update set title = excluded.title, category = excluded.category, rules = excluded.rules;
+• Overall Impact', 1, null, 1, 4, 5, null, 1) on conflict (id) do update set title = excluded.title, hindi_name = excluded.hindi_name, category = excluded.category, rules = excluded.rules;
 insert into public.events (id, title, hindi_name, category, description, rules, judging_criteria, max_participants, max_accompanists, max_total, min_minutes, max_minutes, setup_minutes, entries_per_university) values ('lit-elocution-english', 'Elocution (English)', null, 'Literary', null, '• One speaker per university
 • Medium of expression: English only
 • Topic announced at the manager''s meeting
@@ -152,7 +152,7 @@ insert into public.events (id, title, hindi_name, category, description, rules, 
 • Language & Expression
 • Delivery & Oratory Skills
 • Overall Impact', 2, null, 2, 4, 5, null, 1) on conflict (id) do update set title = excluded.title, category = excluded.category, rules = excluded.rules;
-insert into public.events (id, title, hindi_name, category, description, rules, judging_criteria, max_participants, max_accompanists, max_total, min_minutes, max_minutes, setup_minutes, entries_per_university) values ('lit-debate-hindi', 'Debate (Hindi)', 'वाद-विवाद', 'Literary', null, '• Two debaters per university: one FOR, one AGAINST the motion
+insert into public.events (id, title, hindi_name, category, description, rules, judging_criteria, max_participants, max_accompanists, max_total, min_minutes, max_minutes, setup_minutes, entries_per_university) values ('lit-debate-hindi', 'Vaad Vivaad (Hindi Debate)', 'वाद-विवाद (हिंदी)', 'Literary', null, '• Two debaters per university: one FOR, one AGAINST the motion
 • Medium of expression: Hindi only
 • FOR speaks first (4-5 min), then AGAINST (4-5 min); no rebuttal round
 • Topic announced at the manager''s meeting
@@ -160,7 +160,7 @@ insert into public.events (id, title, hindi_name, category, description, rules, 
 • Logical Structure & Coherence
 • Language & Expression
 • Delivery & Oratory Skills
-• Overall Impact', 2, null, 2, 4, 5, null, 1) on conflict (id) do update set title = excluded.title, category = excluded.category, rules = excluded.rules;
+• Overall Impact', 2, null, 2, 4, 5, null, 1) on conflict (id) do update set title = excluded.title, hindi_name = excluded.hindi_name, category = excluded.category, rules = excluded.rules;
 insert into public.events (id, title, hindi_name, category, description, rules, judging_criteria, max_participants, max_accompanists, max_total, min_minutes, max_minutes, setup_minutes, entries_per_university) values ('theatre-one-act-play', 'One Act Play', null, 'Theatre', null, '• Timing starts at the signal or when the team starts the introduction, whichever is earlier
 • Strict max 20 minutes for stage set-up and removal; clear the stage after performance
 • Accompanists speak from the background or play background music; they do not appear on stage
@@ -258,5 +258,5 @@ insert into public.events (id, title, hindi_name, category, description, rules, 
 on conflict (id) do update set title = excluded.title, hindi_name = excluded.hindi_name, category = excluded.category, description = excluded.description, rules = excluded.rules, venue_coordinator_name = excluded.venue_coordinator_name;
 
 insert into public.festival_contacts (id, label, phone, position) values ('contact_dr_bala_lakhendra', 'Dr. Bala Lakhendra (Cultural Co-ordinator, Kashi Yuva Mahotsav)', '7985735729', 1) on conflict (id) do update set label = excluded.label, phone = excluded.phone, position = excluded.position;
-insert into public.festival_contacts (id, label, phone, position) values ('contact_shri_nityanand_tiwari', 'Shri Nityanand Tiwari (Student Counsellor, Dean of Students Office)', '7985735729', 2) on conflict (id) do update set label = excluded.label, phone = excluded.phone, position = excluded.position;
+insert into public.festival_contacts (id, label, phone, position) values ('contact_shri_nityanand_tiwari', 'Shri Nityanand Tiwari (Student Counsellor, Dean of Students Office)', '9415622085', 2) on conflict (id) do update set label = excluded.label, phone = excluded.phone, position = excluded.position;
 insert into public.festival_contacts (id, label, phone, position) values ('contact_dr_sanjeev_kumar_ranjan', 'Dr. Sanjeev Kumar Ranjan (Dean of Students Office)', '9889863702', 3) on conflict (id) do update set label = excluded.label, phone = excluded.phone, position = excluded.position;

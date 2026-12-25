@@ -219,6 +219,14 @@ const EN = {
   events_filter_categories: 'Filter events by category',
   events_filter_days: 'Filter events by day',
   venue_selector_label: 'Select a location to view on the map',
+  events_count_suffix: 'events',
+  rules_grace_points_heading: 'Grace Time & Points',
+  rules_grace_heading: 'Grace Time (before or after the prescribed time)',
+  rules_grace_15: '15 seconds: Light Vocal, Western Vocal, Vagmita, Elocution (English), Debate (English), Debate (Hindi) / Vaad Vivaad, and Mimicry.',
+  rules_grace_30: '30 seconds: All other events.',
+  rules_points_heading: 'Points (1st / 2nd / 3rd)',
+  rules_points_group: 'Group events: 9 / 7 / 5',
+  rules_points_solo: 'Solo events: 5 / 3 / 1',
 };
 
 const HI = {
@@ -441,6 +449,14 @@ const HI = {
   events_filter_categories: 'श्रेणी के अनुसार प्रतियोगिताएँ फ़िल्टर करें',
   events_filter_days: 'दिन के अनुसार प्रतियोगिताएँ फ़िल्टर करें',
   venue_selector_label: 'मानचित्र पर देखने के लिए स्थान चुनें',
+  events_count_suffix: 'आयोजन',
+  rules_grace_points_heading: 'अतिरिक्त समय व अंक',
+  rules_grace_heading: 'अतिरिक्त समय (निर्धारित समय से पहले या बाद में)',
+  rules_grace_15: '15 सेकंड: लाइट वोकल (Light Vocal), वेस्टर्न वोकल (Western Vocal), वाग्मिता (Vagmita), एलोक्यूशन (अंग्रेज़ी), दोनों वाद-विवाद (अंग्रेज़ी व हिंदी), और मिमिक्री (Mimicry)।',
+  rules_grace_30: '30 सेकंड: अन्य सभी प्रतियोगिताएँ।',
+  rules_points_heading: 'अंक (प्रथम / द्वितीय / तृतीय)',
+  rules_points_group: 'समूह प्रतियोगिताएँ: 9 / 7 / 5',
+  rules_points_solo: 'एकल प्रतियोगिताएँ: 5 / 3 / 1',
 };
 
 export function getStrings(lang) {

@@ -363,8 +363,8 @@
     {
       "id": "lit-elocution-hindi",
       "category": "Literary",
-      "title": "Elocution (Hindi)",
-      "hindiName": "वाग्मिता",
+      "title": "Vagmita (Hindi Elocution)",
+      "hindiName": "वाग्मिता (हिंदी भाषण)",
       "maxParticipants": 1,
       "maxAccompanists": 0,
       "maxTotal": 1,
@@ -429,8 +429,8 @@
     {
       "id": "lit-debate-hindi",
       "category": "Literary",
-      "title": "Debate (Hindi)",
-      "hindiName": "वाद-विवाद",
+      "title": "Vaad Vivaad (Hindi Debate)",
+      "hindiName": "वाद-विवाद (हिंदी)",
       "maxParticipants": 2,
       "maxAccompanists": 0,
       "maxTotal": 2,
@@ -789,7 +789,7 @@
     {
       "id": "contact_shri_nityanand_tiwari",
       "label": "Shri Nityanand Tiwari (Student Counsellor, Dean of Students Office)",
-      "phone": "7985735729",
+      "phone": "9415622085",
       "order": 2
     },
     {
