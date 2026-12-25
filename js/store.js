@@ -53,15 +53,61 @@ function savePrefs(prefs) {
   }
 }
 
+const STAFF_ROLES = ['super_admin', 'organiser', 'tech_volunteer', 'volunteer'];
+
 export const RoleGuard = {
+  roles: STAFF_ROLES,
   canAccessAdmin(role, disabled) {
-    return !disabled && ['official', 'organiser', 'developer', 'super_admin', 'volunteer'].includes(role);
+    return !disabled && STAFF_ROLES.includes(role);
+  },
+  canManageAll(role, disabled) {
+    return !disabled && role === 'super_admin';
   },
   canManageContent(role, disabled) {
-    return !disabled && ['official', 'organiser', 'developer', 'super_admin'].includes(role);
+    return !disabled && role === 'super_admin';
   },
   canManageStaff(role, disabled) {
-    return !disabled && ['developer', 'super_admin'].includes(role);
+    return !disabled && role === 'super_admin';
+  },
+  canPostNotices(role, disabled) {
+    return !disabled && (role === 'organiser' || role === 'super_admin');
+  },
+  canManageNotices(role, disabled) {
+    return !disabled && role === 'super_admin';
+  },
+  canViewLostFound(role, disabled) {
+    return !disabled && (role === 'volunteer' || role === 'organiser' || role === 'super_admin');
+  },
+  canManageLostFound(role, disabled) {
+    return !disabled && role === 'super_admin';
+  },
+  canUploadGallery(role, disabled) {
+    return !disabled && (role === 'tech_volunteer' || role === 'super_admin');
+  },
+  canDeleteGallery(role, disabled) {
+    return !disabled && role === 'super_admin';
+  },
+  canChangeOwnPassword(role, disabled) {
+    return !disabled && STAFF_ROLES.includes(role) && role !== 'volunteer';
+  },
+  mustForcePasswordChange(role, mustChangePassword) {
+    return role !== 'volunteer' && Boolean(mustChangePassword);
+  },
+  allowedAdminTabs(role, disabled) {
+    if (disabled || !STAFF_ROLES.includes(role)) return [];
+    if (role === 'super_admin') {
+      return ['notices', 'events', 'venues', 'gallery', 'lost_found', 'contacts', 'staff', 'audit'];
+    }
+    if (role === 'organiser') {
+      return ['notices', 'lost_found'];
+    }
+    if (role === 'tech_volunteer') {
+      return ['gallery'];
+    }
+    if (role === 'volunteer') {
+      return ['lost_found'];
+    }
+    return [];
   },
 };
 

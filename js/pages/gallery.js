@@ -70,29 +70,27 @@ export function renderGallery(container, rerender) {
     'div',
     { className: 'stack-md' },
     pageTopBar(s.gallery_title, false),
-    !dUrl
-      ? el('p', { className: 'm-0 text-sm muted-text editorial-note prose-measure', text: s.gallery_unconfigured })
-      : ui.driveLoading
-        ? el('p', { className: 'm-0 text-sm muted-text', 'aria-live': 'polite', text: s.gallery_loading_more })
-        : ui.driveError
-          ? el(
-              'div',
-              { className: 'inline-alert row-between-wrap', role: 'alert' },
-              el('span', { className: 'text-sm flex-1', text: ui.driveError }),
-              el(
-                'button',
-                {
-                  type: 'button',
-                  className: 'btn btn-outline btn-sm',
-                  onClick: () => {
-                    loadDrive();
-                    rerender();
-                  },
+    dUrl && ui.driveLoading
+      ? el('p', { className: 'm-0 text-sm muted-text', 'aria-live': 'polite', text: s.gallery_loading_more })
+      : dUrl && ui.driveError
+        ? el(
+            'div',
+            { className: 'inline-alert row-between-wrap', role: 'alert' },
+            el('span', { className: 'text-sm flex-1', text: ui.driveError }),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'btn btn-outline btn-sm',
+                onClick: () => {
+                  loadDrive();
+                  rerender();
                 },
-                s.retry_button,
-              ),
-            )
-          : null,
+              },
+              s.retry_button,
+            ),
+          )
+        : null,
     el(
       'div',
       { className: 'chip-row', role: 'group', 'aria-label': s.all_days },

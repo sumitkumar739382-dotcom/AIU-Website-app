@@ -1,11 +1,17 @@
 import { createClient } from '@supabase/supabase-js';
 
 const dryRun = process.argv.includes('--dry-run');
-const [userId, displayName, password, role = 'developer', venueId = null] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const [userId, displayName, password, role = 'super_admin', venueId = null] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const ALLOWED_ROLES = ['super_admin', 'organiser', 'tech_volunteer', 'volunteer'];
 
 if (!userId || !displayName || !password) {
   console.error('Usage: node admin/supabase_create_staff.mjs <userId> <displayName> <password> [role] [venueId] [--dry-run]');
+  console.error('Allowed roles: super_admin, organiser, tech_volunteer, volunteer');
   console.error('Password policy: at least 12 characters, containing at least one letter and one digit.');
+  process.exit(1);
+}
+if (!ALLOWED_ROLES.includes(role)) {
+  console.error(`Invalid role "${role}". Allowed roles: ${ALLOWED_ROLES.join(', ')}`);
   process.exit(1);
 }
 if (password.length < 12 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {

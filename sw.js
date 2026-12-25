@@ -1,5 +1,5 @@
 /* Service Worker for Kashi Yuva Mahotsav 2027 — Offline-first static PWA */
-const SHELL_CACHE = 'kym-2027-v22';
+const SHELL_CACHE = 'kym-2027-v23';
 const DATA_CACHE = 'kym-2027-data-v1';
 const IMG_CACHE = 'kym-2027-img-v1';
 const MAX_IMG_ENTRIES = 80;
@@ -82,6 +82,10 @@ function isNeverCache(req, url) {
   if (url.pathname.includes('/rest/v1/staff')) return true;
   if (url.pathname.includes('/rest/v1/audit_log')) return true;
   if (url.pathname.includes('/rest/v1/imports')) return true;
+  if (url.pathname.includes('/rest/v1/lost_found')) return true;
+  if (url.pathname.includes('/functions/v1/')) return true;
+  if (url.pathname.includes('/storage/v1/object/sign/')) return true;
+  if (url.hostname === 'challenges.cloudflare.com') return true;
   if (url.hostname === 'script.google.com' || url.hostname === 'script.googleusercontent.com') return true;
   return false;
 }

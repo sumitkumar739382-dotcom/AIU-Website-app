@@ -5,6 +5,7 @@ import {
   INTERNAL_EMAIL_DOMAIN,
   SUPABASE_ANON_KEY,
   SUPABASE_URL,
+  TURNSTILE_SITE_KEY,
 } from './config.js';
 import { hasValidCoordinates, safeAppsScriptUrl, startTimeToMinutes } from './utils.js';
 
@@ -29,6 +30,14 @@ function baseUrl() {
 
 export function isSupabaseConfigured() {
   return Boolean(baseUrl() && String(SUPABASE_ANON_KEY || '').trim());
+}
+
+export function isTurnstileConfigured() {
+  return Boolean(String(TURNSTILE_SITE_KEY || '').trim());
+}
+
+export function getLostFoundEndpoint() {
+  return isSupabaseConfigured() ? `${baseUrl()}/functions/v1/submit-lost-found` : '';
 }
 
 export function getEffectiveDriveUrl(appConfigUrl = '') {
@@ -569,6 +578,7 @@ export async function fetchAllPublicData(bundled) {
         caption: String(r.caption || ''),
         day: Number(r.day ?? 1),
         imageKey: String(r.image_url || r.image_key || 'bhu_hero'),
+        storagePath: String(r.storage_path || ''),
         featured: Boolean(r.featured),
         order: Number(r.position ?? r.display_order ?? idx + 1),
       }))
@@ -928,6 +938,207 @@ export async function deleteGalleryRow(id) {
   });
 }
 
+function generateObjectId() {
+  if (typeof window !== 'undefined' && window.crypto && typeof window.crypto.randomUUID === 'function') {
+    return window.crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function encodeStoragePath(path) {
+  return String(path || '')
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/');
+}
+
+async function deleteStorageObject(bucket, storagePath) {
+  const clean = String(storagePath || '').trim().replace(/^\/+/, '');
+  if (!clean || /^https?:\/\//i.test(clean) || clean.includes('..')) return;
+  const token = await getValidAccessToken();
+  if (!token || !isSupabaseConfigured()) return;
+  await fetch(`${baseUrl()}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeStoragePath(clean)}`, {
+    method: 'DELETE',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${token}`,
+    },
+  }).catch(() => {});
+}
+
+export async function uploadGalleryPhoto(file, { day = 1, caption = '', eventId = null, order = 100 } = {}) {
+  if (!isSupabaseConfigured()) throw new Error('Supabase is not configured.');
+  const token = await getValidAccessToken();
+  if (!token) throw new Error('Unauthorized');
+  const safeDay = Math.min(5, Math.max(1, Number(day || 1)));
+  const { blob, mimeType, ext } = await compressImageToBlob(file);
+  const storagePath = `day-${safeDay}/${generateObjectId()}.${ext}`;
+  const uploadRes = await fetch(`${baseUrl()}/storage/v1/object/gallery/${encodeStoragePath(storagePath)}`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${token}`,
+      'Content-Type': mimeType,
+      'x-upsert': 'false',
+    },
+    body: blob,
+  });
+  if (!uploadRes.ok) {
+    const errJson = await uploadRes.json().catch(() => ({}));
+    const err = new Error(errJson?.message || errJson?.error || 'Could not upload photo.');
+    err.code = errJson?.statusCode || String(uploadRes.status);
+    throw err;
+  }
+  const imageUrl = `${baseUrl()}/storage/v1/object/public/gallery/${encodeStoragePath(storagePath)}`;
+  await insertGalleryRow({
+    storagePath,
+    imageUrl,
+    caption: String(caption || '').trim().slice(0, 120),
+    day: safeDay,
+    eventId,
+    order,
+  });
+  return { storagePath, imageUrl };
+}
+
+export async function deleteGalleryPhoto(id, storagePath = '') {
+  await deleteGalleryRow(id);
+  const clean = String(storagePath || '').trim();
+  if (clean && !/^https?:\/\//i.test(clean) && !clean.startsWith('/')) {
+    await deleteStorageObject('gallery', clean);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Lost & Found (Supabase Edge Function + private "lost-found" bucket)
+// ---------------------------------------------------------------------------
+
+export async function fetchPublicLostItems() {
+  const endpoint = getLostFoundEndpoint();
+  if (!endpoint) return [];
+  const res = await fetch(endpoint, {
+    method: 'GET',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+    },
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.ok) {
+    throw new Error(json?.error || 'Could not load Lost & Found items.');
+  }
+  return Array.isArray(json.items) ? json.items : [];
+}
+
+export async function submitLostFoundReport(fields, photoFile, turnstileToken) {
+  const endpoint = getLostFoundEndpoint();
+  if (!endpoint) throw new Error('Lost & Found submission is currently unavailable.');
+  const kind = fields.kind === 'found' ? 'found' : 'lost';
+  const fd = new window.FormData();
+  fd.set('kind', kind);
+  fd.set('item', String(fields.item || '').trim());
+  fd.set('description', String(fields.description || '').trim());
+  fd.set('place', String(fields.place || '').trim());
+  fd.set('item_date', String(fields.itemDate || '').trim());
+  fd.set('reporter_name', String(fields.reporterName || '').trim());
+  fd.set('reporter_phone', String(fields.reporterPhone || '').trim());
+  fd.set('cf-turnstile-response', String(turnstileToken || '').trim());
+
+  if (photoFile) {
+    const { blob, ext } = await compressImageToBlob(photoFile);
+    fd.set('photo', blob, `photo.${ext}`);
+  }
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+    },
+    body: fd,
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.ok) {
+    throw new Error(json?.error || 'Could not submit your report. Please try again.');
+  }
+  return json;
+}
+
+async function signLostFoundPaths(paths) {
+  const map = new Map();
+  const cleanPaths = Array.from(new Set(paths.map((p) => String(p || '').trim()).filter(Boolean)));
+  if (cleanPaths.length === 0) return map;
+  const token = await getValidAccessToken();
+  if (!token || !isSupabaseConfigured()) return map;
+  const res = await fetch(`${baseUrl()}/storage/v1/object/sign/lost-found`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ expiresIn: 3600, paths: cleanPaths }),
+  });
+  if (!res.ok) return map;
+  const json = await res.json().catch(() => []);
+  if (!Array.isArray(json)) return map;
+  for (const entry of json) {
+    if (!entry?.path || !entry?.signedURL) continue;
+    const raw = String(entry.signedURL);
+    const full = raw.startsWith('http')
+      ? raw
+      : `${baseUrl()}/storage/v1${raw.startsWith('/') ? '' : '/'}${raw}`;
+    map.set(String(entry.path), full);
+  }
+  return map;
+}
+
+export async function listAdminLostFound() {
+  const rows = await restFetch('/rest/v1/lost_found_items?select=*&order=created_at.desc&limit=300', {
+    method: 'GET',
+    auth: true,
+  });
+  const list = Array.isArray(rows) ? rows : [];
+  const signedMap = await signLostFoundPaths(list.map((r) => r.photo_path).filter(Boolean));
+  return list.map((r) => ({
+    id: String(r.id || ''),
+    kind: r.kind === 'found' ? 'found' : 'lost',
+    item: String(r.item || ''),
+    description: String(r.description || ''),
+    place: String(r.place || ''),
+    itemDate: r.item_date ? String(r.item_date) : '',
+    reporterName: r.reporter_name ? String(r.reporter_name) : '',
+    reporterPhone: r.reporter_phone ? String(r.reporter_phone) : '',
+    photoPath: r.photo_path ? String(r.photo_path) : '',
+    photoUrl: r.photo_path ? (signedMap.get(String(r.photo_path)) || '') : '',
+    status: ['open', 'returned', 'hidden'].includes(String(r.status)) ? String(r.status) : 'open',
+    createdAt: r.created_at ? new Date(r.created_at) : null,
+  }));
+}
+
+export async function updateLostFoundStatus(id, status) {
+  if (!['open', 'returned', 'hidden'].includes(status)) {
+    throw new Error('Invalid status');
+  }
+  return restFetch(`/rest/v1/lost_found_items?id=eq.${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    auth: true,
+    prefer: 'return=representation',
+    body: {
+      status,
+      updated_at: new Date().toISOString(),
+    },
+  });
+}
+
+export async function deleteLostFoundItem(id, photoPath = '') {
+  await restFetch(`/rest/v1/lost_found_items?id=eq.${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    auth: true,
+  });
+  if (photoPath) {
+    await deleteStorageObject('lost-found', photoPath);
+  }
+}
+
 export async function upsertAppConfig(key, value) {
   return restFetch('/rest/v1/app_config', {
     method: 'POST',
@@ -1054,12 +1265,13 @@ export async function fetchDriveImages(webAppUrl, category) {
 }
 
 /**
- * Compresses and base64-encodes a browser File for Google Apps Script upload.
+ * Compresses a browser image File (JPEG/PNG/WebP) to a JPEG Blob (<= 1600px, <= 2 MB).
  * @param {File} file
- * @returns {Promise<string>}
+ * @returns {Promise<{ blob: Blob, mimeType: string, ext: string }>}
  */
-async function prepareImageForUpload(file) {
-  if (!file || !file.type || !file.type.startsWith('image/')) {
+export async function compressImageToBlob(file) {
+  const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!file || !file.type || !allowed.includes(file.type.toLowerCase())) {
     throw new Error('Please choose a valid image file (JPEG, PNG, or WebP).');
   }
   const objUrl = URL.createObjectURL(file);
@@ -1089,19 +1301,29 @@ async function prepareImageForUpload(file) {
     if (blob.size > MAX_UPLOAD_BYTES) {
       throw new Error('Image is still larger than 2 MB after compression. Please pick a smaller image.');
     }
-    return await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const str = String(reader.result || '');
-        const comma = str.indexOf(',');
-        resolve(comma >= 0 ? str.slice(comma + 1) : str);
-      };
-      reader.onerror = () => reject(new Error('Failed to read compressed image.'));
-      reader.readAsDataURL(blob);
-    });
+    return { blob, mimeType: 'image/jpeg', ext: 'jpg' };
   } finally {
     URL.revokeObjectURL(objUrl);
   }
+}
+
+/**
+ * Compresses and base64-encodes a browser File for legacy Google Apps Script upload.
+ * @param {File} file
+ * @returns {Promise<string>}
+ */
+async function prepareImageForUpload(file) {
+  const { blob } = await compressImageToBlob(file);
+  return await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const str = String(reader.result || '');
+      const comma = str.indexOf(',');
+      resolve(comma >= 0 ? str.slice(comma + 1) : str);
+    };
+    reader.onerror = () => reject(new Error('Failed to read compressed image.'));
+    reader.readAsDataURL(blob);
+  });
 }
 
 export async function submitLostFound(webAppUrl, file, { status, description, contactName, contactPhone }) {

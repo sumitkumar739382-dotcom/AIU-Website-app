@@ -1,17 +1,15 @@
 // Role-gated Staff Admin Console (/admin) — pure fetch Supabase + Apps Script
 // Zero innerHTML, zero inline styles, CSP-safe
 import {
-  approveDriveItem,
   changeOwnPassword,
   createStaffAccount,
   deleteContact,
-  deleteDriveItem,
-  deleteGalleryRow,
+  deleteGalleryPhoto,
+  deleteLostFoundItem,
   deleteNotice,
   deleteStaffAccount,
-  insertGalleryRow,
   isSupabaseConfigured,
-  listAdminDrive,
+  listAdminLostFound,
   listAuditLogs,
   listStaffAccounts,
   resetStaffPassword,
@@ -19,10 +17,10 @@ import {
   signOutStaffRemote,
   translateSupabaseError,
   updateEvent,
+  updateLostFoundStatus,
   updateStaffAccount,
   updateVenue,
-  uploadGallery,
-  upsertAppConfig,
+  uploadGalleryPhoto,
   upsertContact,
   upsertNotice,
 } from './api.js';
@@ -35,7 +33,6 @@ import {
   getDriveThumbnailUrl,
   isStrongStaffPassword,
   navigate,
-  safeAppsScriptUrl,
   safeHttpsUrl,
   safeTelHref,
 } from './utils.js';
@@ -45,7 +42,6 @@ import { resolveGalleryImage } from './static-content.js';
 import { confirmModal, createResilientImg } from './pages/common.js';
 import {
   clearStaff,
-  driveUrl,
   getLockoutState,
   recordFailedLogin,
   refreshData,
@@ -331,7 +327,8 @@ function renderForcePasswordChange(container, rerender) {
 
 function renderNoticesTab(host, rerender) {
   const s = strings();
-  const editing = adminUi.editingNotice;
+  const canManage = RoleGuard.canManageNotices(state.staff?.role, state.staff?.disabled);
+  const editing = canManage ? adminUi.editingNotice : null;
 
   const titleIn = el('input', {
     id: 'adm-notice-title',
@@ -424,58 +421,60 @@ function renderNoticesTab(host, rerender) {
                 el('div', { className: 'meta-line', text: [n.pinned ? s.pinned_badge : '', n.type.toUpperCase(), formatDisplayDate(n.createdAt, s.just_now)].filter(Boolean).join(' · ') }),
                 el('div', { className: 'font-bold', text: n.title }),
               ),
-              el(
-                'div',
-                { className: 'row-wrap' },
-                el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'btn btn-outline btn-sm',
-                    onClick: async (ev) => {
-                      const btn = ev.currentTarget;
-                      setBtnBusy(btn, true, '', 'Saving…');
-                      try {
-                        await upsertNotice({ ...n, pinned: !n.pinned, createdBy: state.staff?.id || null });
-                        await refreshData();
-                        showToast(n.pinned ? 'Notice unpinned' : 'Notice pinned', 'success');
-                        rerender();
-                      } catch (err) {
-                        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
-                        setBtnBusy(btn, false, n.pinned ? 'Unpin' : 'Pin');
-                      }
-                    },
-                  },
-                  n.pinned ? 'Unpin' : 'Pin',
-                ),
-                el('button', { type: 'button', className: 'btn btn-outline btn-sm', onClick: () => { adminUi.editingNotice = n; rerender(); } }, icon('edit', 14), 'Edit'),
-                el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'btn btn-danger btn-sm',
-                    onClick: async () => {
-                      const ok = await confirmModal({
-                        title: 'Delete Notice',
-                        message: `Delete "${n.title}"? This action cannot be undone.`,
-                        confirmLabel: s.delete_button,
-                        danger: true,
-                      });
-                      if (!ok) return;
-                      try {
-                        await deleteNotice(n.id);
-                        await refreshData();
-                        showToast('Notice deleted', 'success');
-                        rerender();
-                      } catch (err) {
-                        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
-                      }
-                    },
-                  },
-                  icon('trash', 14),
-                  s.delete_button,
-                ),
-              ),
+              canManage
+                ? el(
+                    'div',
+                    { className: 'row-wrap' },
+                    el(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'btn btn-outline btn-sm',
+                        onClick: async (ev) => {
+                          const btn = ev.currentTarget;
+                          setBtnBusy(btn, true, '', 'Saving…');
+                          try {
+                            await upsertNotice({ ...n, pinned: !n.pinned, createdBy: state.staff?.id || null });
+                            await refreshData();
+                            showToast(n.pinned ? 'Notice unpinned' : 'Notice pinned', 'success');
+                            rerender();
+                          } catch (err) {
+                            showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                            setBtnBusy(btn, false, n.pinned ? 'Unpin' : 'Pin');
+                          }
+                        },
+                      },
+                      n.pinned ? 'Unpin' : 'Pin',
+                    ),
+                    el('button', { type: 'button', className: 'btn btn-outline btn-sm', onClick: () => { adminUi.editingNotice = n; rerender(); } }, icon('edit', 14), 'Edit'),
+                    el(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'btn btn-danger btn-sm',
+                        onClick: async () => {
+                          const ok = await confirmModal({
+                            title: 'Delete Notice',
+                            message: `Delete "${n.title}"? This action cannot be undone.`,
+                            confirmLabel: s.delete_button,
+                            danger: true,
+                          });
+                          if (!ok) return;
+                          try {
+                            await deleteNotice(n.id);
+                            await refreshData();
+                            showToast('Notice deleted', 'success');
+                            rerender();
+                          } catch (err) {
+                            showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                          }
+                        },
+                      },
+                      icon('trash', 14),
+                      s.delete_button,
+                    ),
+                  )
+                : null,
             ),
           ),
         );
@@ -717,16 +716,7 @@ function renderContactsTab(host, rerender) {
   const phoneIn = el('input', { id: 'adm-c-phone', type: 'tel', className: 'input-field', value: editing?.phone || '', required: true });
   const orderIn = el('input', { id: 'adm-c-order', type: 'number', className: 'input-field', value: String(editing?.order ?? 1) });
 
-  const driveUrlIn = el('input', {
-    id: 'adm-drive-url',
-    type: 'url',
-    className: 'input-field',
-    placeholder: 'https://script.google.com/macros/s/.../exec',
-    value: state.appConfig.drive_upload_url || state.appConfig.drive_gallery_url || '',
-  });
-
   const saveContactBtn = el('button', { type: 'submit', className: 'btn btn-primary' }, s.save_button);
-  const saveUrlBtn = el('button', { type: 'submit', className: 'btn btn-outline' }, 'Save URL');
 
   host.appendChild(
     el(
@@ -802,49 +792,19 @@ function renderContactsTab(host, rerender) {
           ),
         ),
       ),
-      el(
-        'form',
-        {
-          className: 'fest-card fest-card-pad stack-sm',
-          onSubmit: async (e) => {
-            e.preventDefault();
-            const rawUrl = driveUrlIn.value.trim();
-            const validUrl = rawUrl ? safeAppsScriptUrl(rawUrl) : '';
-            if (rawUrl && !validUrl) {
-              driveUrlIn.setAttribute('aria-invalid', 'true');
-              showToast('Enter a valid https://script.google.com/macros/s/.../exec URL (or leave blank to disable).', 'error');
-              driveUrlIn.focus();
-              return;
-            }
-            driveUrlIn.removeAttribute('aria-invalid');
-            setBtnBusy(saveUrlBtn, true, '', 'Saving…');
-            try {
-              await upsertAppConfig('drive_upload_url', validUrl);
-              await refreshData();
-              showToast('Drive Apps Script URL updated', 'success');
-              rerender();
-            } catch (err) {
-              showToast(translateSupabaseError(err, state.prefs.lang), 'error');
-              setBtnBusy(saveUrlBtn, false, 'Save URL');
-            }
-          },
-        },
-        el('h2', { className: 'section-title', text: 'Google Apps Script URL (Gallery & Lost & Found)' }),
-        fieldGroup('adm-drive-url', 'Web App URL', driveUrlIn),
-        el('div', {}, saveUrlBtn),
-      ),
     ),
   );
 }
 
 function renderGalleryTab(host, rerender) {
   const s = strings();
-  const dUrl = driveUrl();
+  const canDelete = RoleGuard.canDeleteGallery(state.staff?.role, state.staff?.disabled);
+  const configured = isSupabaseConfigured();
   let file = null;
   const fileIn = el('input', {
     id: 'adm-gal-file',
     type: 'file',
-    accept: 'image/*',
+    accept: 'image/jpeg,image/png,image/webp',
     className: 'input-field',
     required: true,
     onChange: (e) => {
@@ -857,8 +817,7 @@ function renderGalleryTab(host, rerender) {
     ...[1, 2, 3, 4, 5].map((d) => el('option', { value: String(d), text: `Day ${d}` })),
   );
   const capIn = el('input', { id: 'adm-gal-cap', type: 'text', className: 'input-field', maxLength: '120', placeholder: 'Short caption (max 120 chars)' });
-  const featChk = el('input', { id: 'adm-gal-feat', type: 'checkbox' });
-  const btn = el('button', { type: 'submit', className: 'btn btn-primary', disabled: !dUrl }, icon('upload', 16), 'Upload to Google Drive');
+  const btn = el('button', { type: 'submit', className: 'btn btn-primary', disabled: !configured }, icon('upload', 16), 'Upload Photo');
 
   const form = el(
     'form',
@@ -870,47 +829,33 @@ function renderGalleryTab(host, rerender) {
         btn.disabled = true;
         btn.setAttribute('aria-busy', 'true');
         btn.classList.add('btn-loading');
-        btn.textContent = 'Uploading…';
+        btn.textContent = 'Compressing & uploading…';
         try {
-          const uploaded = await uploadGallery(dUrl, file, {
+          await uploadGalleryPhoto(file, {
             day: Number(daySel.value),
             caption: capIn.value.trim(),
-            featured: featChk.checked,
           });
-          let dbSaved = true;
-          try {
-            await insertGalleryRow({
-              title: uploaded.caption || uploaded.name || 'Festival Photo',
-              caption: uploaded.caption || '',
-              day: uploaded.day || Number(daySel.value),
-              imageUrl: uploaded.imageUrl,
-              featured: featChk.checked,
-            });
-          } catch {
-            dbSaved = false;
-          }
+          file = null;
+          fileIn.value = '';
+          capIn.value = '';
           await refreshData();
-          showToast(
-            dbSaved
-              ? 'Uploaded to Google Drive'
-              : 'Photo uploaded to Drive, but saving the gallery database entry failed.',
-            dbSaved ? 'success' : 'warning',
-          );
+          showToast('Uploaded to gallery', 'success');
           rerender();
         } catch (err) {
-          showToast(err?.message || 'Upload failed.', 'error');
+          const msg = err?.code ? translateSupabaseError(err, state.prefs.lang) : (err?.message || 'Upload failed.');
+          showToast(msg, 'error');
           btn.disabled = false;
           btn.removeAttribute('aria-busy');
           btn.classList.remove('btn-loading');
-          btn.textContent = 'Upload to Google Drive';
+          btn.textContent = 'Upload Photo';
         }
       },
     },
     el('h2', { className: 'section-title', text: 'Upload Gallery Photo' }),
-    !dUrl ? el('div', { className: 'text-sm text-danger', text: 'Configure the Google Apps Script Web App URL in the Contacts tab first.' }) : null,
+    el('p', { className: 'text-sm muted-text m-0', text: 'Photos are compressed automatically in your browser (max 1600px JPEG, ≤ 2 MB) before uploading to Supabase Storage.' }),
+    !configured ? el('div', { className: 'text-sm text-danger', text: 'Supabase is not configured in js/config.js.' }) : null,
     fieldGroup('adm-gal-file', 'Image (JPEG, PNG, WebP)', fileIn),
     el('div', { className: 'grid-2' }, fieldGroup('adm-gal-day', 'Festival Day', daySel), fieldGroup('adm-gal-cap', 'Caption', capIn)),
-    el('label', { htmlFor: 'adm-gal-feat', className: 'checkbox-row' }, featChk, 'Mark as featured'),
     el('div', {}, btn),
   );
 
@@ -933,36 +878,38 @@ function renderGalleryTab(host, rerender) {
               el('div', { className: 'meta-line', text: `Day ${g.day}` }),
               el('div', { className: 'font-bold', text: g.title }),
               g.caption ? el('div', { className: 'text-sm muted-text', text: g.caption }) : null,
-              el(
-                'div',
-                {},
-                el(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'btn btn-danger btn-sm',
-                    onClick: async () => {
-                      const ok = await confirmModal({
-                        title: 'Remove Gallery Photo',
-                        message: `Remove "${g.title}" from the gallery?`,
-                        confirmLabel: s.delete_button,
-                        danger: true,
-                      });
-                      if (!ok) return;
-                      try {
-                        await deleteGalleryRow(g.id);
-                        await refreshData();
-                        showToast('Removed from gallery', 'success');
-                        rerender();
-                      } catch (err) {
-                        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
-                      }
-                    },
-                  },
-                  icon('trash', 14),
-                  s.delete_button,
-                ),
-              ),
+              canDelete
+                ? el(
+                    'div',
+                    {},
+                    el(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'btn btn-danger btn-sm',
+                        onClick: async () => {
+                          const ok = await confirmModal({
+                            title: 'Remove Gallery Photo',
+                            message: `Remove "${g.title}" from the gallery?`,
+                            confirmLabel: s.delete_button,
+                            danger: true,
+                          });
+                          if (!ok) return;
+                          try {
+                            await deleteGalleryPhoto(g.id, g.storagePath || '');
+                            await refreshData();
+                            showToast('Removed from gallery', 'success');
+                            rerender();
+                          } catch (err) {
+                            showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                          }
+                        },
+                      },
+                      icon('trash', 14),
+                      s.delete_button,
+                    ),
+                  )
+                : null,
             );
           }),
         );
@@ -972,15 +919,16 @@ function renderGalleryTab(host, rerender) {
 
 function renderLostFoundModerationTab(host, rerender) {
   const s = strings();
-  const dUrl = driveUrl();
-  if (!dUrl) {
-    host.appendChild(el('div', { className: 'fest-card fest-card-pad empty-state', text: 'Configure DRIVE_UPLOAD_URL to moderate Lost & Found reports.' }));
+  const canManage = RoleGuard.canManageLostFound(state.staff?.role, state.staff?.disabled);
+
+  if (!isSupabaseConfigured()) {
+    host.appendChild(el('div', { className: 'fest-card fest-card-pad empty-state', text: 'Supabase is not configured.' }));
     return;
   }
 
   const loadAdminItems = () => {
     adminUi.lfAdminLoading = true;
-    listAdminDrive(dUrl, 'lost_and_found')
+    listAdminLostFound()
       .then((list) => {
         adminUi.lfAdminItems = list;
         adminUi.lfAdminLoading = false;
@@ -989,7 +937,7 @@ function renderLostFoundModerationTab(host, rerender) {
       .catch((err) => {
         adminUi.lfAdminItems = [];
         adminUi.lfAdminLoading = false;
-        showToast(err?.message || 'Could not load moderation queue.', 'error');
+        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
         rerender();
       });
   };
@@ -999,96 +947,179 @@ function renderLostFoundModerationTab(host, rerender) {
   }
 
   const items = adminUi.lfAdminItems || [];
-  const pending = items.filter((it) => it.approved !== true);
-  const approved = items.filter((it) => it.approved === true);
+  const openLost = items.filter((it) => it.kind === 'lost' && it.status === 'open');
+  const openFound = items.filter((it) => it.kind === 'found' && it.status === 'open');
+  const archived = items.filter((it) => it.status !== 'open');
 
-  const buildCard = (it, isPending) =>
+  const statusLabel = (st) => {
+    if (st === 'returned') return s.lf_status_returned;
+    if (st === 'hidden') return s.lf_status_hidden;
+    return s.lf_status_open;
+  };
+
+  const buildCard = (it) =>
     el(
       'article',
       { className: 'gallery-item stack-xs' },
-      el(
-        'div',
-        { className: 'gallery-card-media' },
-        createResilientImg({
-          src: getDriveThumbnailUrl(it.imageUrl, 800),
-          alt: it.description || 'Item',
-          width: '800',
-          height: '600',
-          loading: 'lazy',
-        }),
-      ),
-      el('div', {
-        className: isPending ? 'meta-line font-bold text-primary' : 'meta-line font-bold text-success',
-        text: `${isPending ? 'Pending' : 'Approved'} · ${it.status || 'Lost'}`,
-      }),
-      el('div', { className: 'font-bold', text: it.description || it.name }),
-      it.contactName ? el('div', { className: 'text-sm muted-text', text: `Name: ${it.contactName}` }) : null,
-      it.contactPhone
-        ? el('a', { href: safeTelHref(it.contactPhone), className: 'text-sm text-link font-semibold' }, `Call: ${it.contactPhone}`)
+      it.photoUrl
+        ? el(
+            'div',
+            { className: 'gallery-card-media' },
+            createResilientImg({
+              src: it.photoUrl,
+              alt: it.item || it.description || 'Lost & Found item',
+              width: '800',
+              height: '600',
+              loading: 'lazy',
+            }),
+          )
         : null,
-      el(
-        'div',
-        { className: 'row-wrap mt-sm' },
-        isPending
-          ? el(
+      el('div', {
+        className: it.kind === 'found' ? 'meta-line font-bold text-success' : 'meta-line font-bold text-primary',
+        text: `${it.kind === 'found' ? s.lf_status_found : s.lf_status_lost} · ${statusLabel(it.status)}`,
+      }),
+      it.item ? el('div', { className: 'font-bold', text: it.item }) : null,
+      el('div', { className: 'text-sm', text: it.description }),
+      it.place ? el('div', { className: 'text-sm muted-text', text: `${s.lf_place_prefix} ${it.place}` }) : null,
+      it.itemDate ? el('div', { className: 'text-sm muted-text', text: `${s.lf_date_prefix} ${it.itemDate}` }) : null,
+      it.reporterName ? el('div', { className: 'text-sm muted-text', text: `Name: ${it.reporterName}` }) : null,
+      it.reporterPhone
+        ? el('a', { href: safeTelHref(it.reporterPhone), className: 'text-sm text-link font-semibold' }, `Call: ${it.reporterPhone}`)
+        : null,
+      canManage
+        ? el(
+            'div',
+            { className: 'row-wrap mt-sm' },
+            it.status !== 'returned'
+              ? el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'btn btn-primary btn-sm',
+                    onClick: async (ev) => {
+                      const btn = ev.currentTarget;
+                      setBtnBusy(btn, true, '', 'Saving…');
+                      try {
+                        await updateLostFoundStatus(it.id, 'returned');
+                        it.status = 'returned';
+                        showToast('Marked as returned', 'success');
+                        rerender();
+                      } catch (err) {
+                        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                        setBtnBusy(btn, false, 'Mark Returned');
+                      }
+                    },
+                  },
+                  'Mark Returned',
+                )
+              : null,
+            it.status !== 'hidden'
+              ? el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'btn btn-outline btn-sm',
+                    onClick: async (ev) => {
+                      const btn = ev.currentTarget;
+                      setBtnBusy(btn, true, '', 'Saving…');
+                      try {
+                        await updateLostFoundStatus(it.id, 'hidden');
+                        it.status = 'hidden';
+                        showToast('Item hidden', 'success');
+                        rerender();
+                      } catch (err) {
+                        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                        setBtnBusy(btn, false, 'Hide');
+                      }
+                    },
+                  },
+                  'Hide',
+                )
+              : el(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'btn btn-outline btn-sm',
+                    onClick: async (ev) => {
+                      const btn = ev.currentTarget;
+                      setBtnBusy(btn, true, '', 'Saving…');
+                      try {
+                        await updateLostFoundStatus(it.id, 'open');
+                        it.status = 'open';
+                        showToast('Item restored', 'success');
+                        rerender();
+                      } catch (err) {
+                        showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+                        setBtnBusy(btn, false, 'Restore');
+                      }
+                    },
+                  },
+                  'Restore',
+                ),
+            el(
               'button',
               {
                 type: 'button',
-                className: 'btn btn-primary btn-sm',
-                onClick: async (ev) => {
-                  const btn = ev.currentTarget;
-                  setBtnBusy(btn, true, '', 'Approving…');
+                className: 'btn btn-danger btn-sm',
+                onClick: async () => {
+                  const ok = await confirmModal({
+                    title: 'Delete Lost & Found Report',
+                    message: 'Permanently delete this report and its uploaded photo?',
+                    confirmLabel: s.delete_button,
+                    danger: true,
+                  });
+                  if (!ok) return;
                   try {
-                    await approveDriveItem(dUrl, it.fileId);
-                    it.approved = true;
-                    showToast('Report approved', 'success');
+                    await deleteLostFoundItem(it.id, it.photoPath || '');
+                    adminUi.lfAdminItems = items.filter((x) => x.id !== it.id);
+                    showToast('Report deleted', 'success');
                     rerender();
                   } catch (err) {
-                    showToast(err?.message || 'Approve failed', 'error');
-                    setBtnBusy(btn, false, 'Approve');
+                    showToast(translateSupabaseError(err, state.prefs.lang), 'error');
                   }
                 },
               },
-              'Approve',
-            )
-          : null,
-        el(
-          'button',
-          {
-            type: 'button',
-            className: 'btn btn-danger btn-sm',
-            onClick: async () => {
-              const ok = await confirmModal({
-                title: 'Delete Lost & Found Report',
-                message: 'Permanently delete this report and its uploaded photo?',
-                confirmLabel: s.delete_button,
-                danger: true,
-              });
-              if (!ok) return;
-              try {
-                await deleteDriveItem(dUrl, it.fileId);
-                adminUi.lfAdminItems = items.filter((x) => x.fileId !== it.fileId);
-                showToast('Report deleted', 'success');
-                rerender();
-              } catch (err) {
-                showToast(err?.message || 'Delete failed', 'error');
-              }
-            },
-          },
-          icon('trash', 14),
-          s.delete_button,
-        ),
-      ),
+              icon('trash', 14),
+              s.delete_button,
+            ),
+          )
+        : null,
     );
 
   host.appendChild(
     el(
       'div',
       { className: 'stack-md' },
-      el('div', { className: 'row-between-wrap' }, el('h2', { className: 'section-title', text: `Pending Review (${pending.length})` }), el('button', { type: 'button', className: adminUi.lfAdminLoading ? 'btn btn-outline btn-sm btn-loading' : 'btn btn-outline btn-sm', disabled: adminUi.lfAdminLoading, onClick: loadAdminItems }, s.refresh_button)),
-      pending.length === 0 ? el('div', { className: 'empty-state-flat text-sm muted-text', text: adminUi.lfAdminLoading ? s.loading_data : 'No pending reports.' }) : el('div', { className: 'gallery-grid' }, ...pending.map((it) => buildCard(it, true))),
-      el('h2', { className: 'section-title', text: `Approved (${approved.length})` }),
-      approved.length === 0 ? el('div', { className: 'empty-state-flat text-sm muted-text', text: 'No approved reports yet.' }) : el('div', { className: 'gallery-grid' }, ...approved.map((it) => buildCard(it, false))),
+      el(
+        'div',
+        { className: 'row-between-wrap' },
+        el('h2', { className: 'section-title', text: `Found Items — Staff Only (${openFound.length})` }),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: adminUi.lfAdminLoading ? 'btn btn-outline btn-sm btn-loading' : 'btn btn-outline btn-sm',
+            disabled: adminUi.lfAdminLoading,
+            onClick: loadAdminItems,
+          },
+          s.refresh_button,
+        ),
+      ),
+      openFound.length === 0
+        ? el('div', { className: 'empty-state-flat text-sm muted-text', text: adminUi.lfAdminLoading ? s.loading_data : 'No open found items.' })
+        : el('div', { className: 'gallery-grid' }, ...openFound.map(buildCard)),
+      el('h2', { className: 'section-title', text: `Lost Items — Full Staff Details (${openLost.length})` }),
+      openLost.length === 0
+        ? el('div', { className: 'empty-state-flat text-sm muted-text', text: adminUi.lfAdminLoading ? s.loading_data : 'No open lost items.' })
+        : el('div', { className: 'gallery-grid' }, ...openLost.map(buildCard)),
+      archived.length > 0
+        ? el(
+            'div',
+            { className: 'stack-sm' },
+            el('h2', { className: 'section-title', text: `Returned / Hidden (${archived.length})` }),
+            el('div', { className: 'gallery-grid' }, ...archived.map(buildCard)),
+          )
+        : null,
     ),
   );
 }
@@ -1118,7 +1149,7 @@ function renderStaffTab(host, rerender) {
   const roleSel = el(
     'select',
     { id: 'st-role', className: 'input-field' },
-    ...['organiser', 'official', 'developer', 'super_admin'].map((r) => el('option', { value: r, text: r })),
+    ...['organiser', 'tech_volunteer', 'volunteer', 'super_admin'].map((r) => el('option', { value: r, text: r })),
   );
   const createBtn = el('button', { type: 'submit', className: 'btn btn-primary' }, 'Create Account');
 
@@ -1132,6 +1163,10 @@ function renderStaffTab(host, rerender) {
         if (!isStrongStaffPassword(pwIn.value)) {
           showToast('Password must be 12+ characters with at least one letter and one digit.', 'error');
           pwIn.focus();
+          return;
+        }
+        if (roleSel.value === 'volunteer' && (adminUi.staffList || []).some((st) => st.role === 'volunteer')) {
+          showToast('Only one shared volunteer account is allowed.', 'error');
           return;
         }
         setBtnBusy(createBtn, true, '', 'Creating…');
@@ -1356,40 +1391,42 @@ export function renderAdmin(container, rerender) {
     renderLogin(container, rerender);
     return;
   }
-  if (state.staff.mustChangePassword) {
+  if (RoleGuard.mustForcePasswordChange(state.staff.role, state.staff.mustChangePassword)) {
     renderForcePasswordChange(container, rerender);
     return;
   }
 
-  const canContent = RoleGuard.canManageContent(state.staff.role, state.staff.disabled);
-  const canStaff = RoleGuard.canManageStaff(state.staff.role, state.staff.disabled);
-
-  const tabs = [];
-  if (canContent) {
-    tabs.push({ id: 'notices', label: 'Notices' });
-    tabs.push({ id: 'events', label: 'Events' });
-    tabs.push({ id: 'venues', label: 'Venues' });
-    tabs.push({ id: 'gallery', label: 'Gallery' });
-  }
-  tabs.push({ id: 'lost_found', label: 'Lost & Found' });
-  if (canStaff) {
-    tabs.push({ id: 'contacts', label: 'Contacts' });
-    tabs.push({ id: 'staff', label: 'Staff' });
-    tabs.push({ id: 'audit', label: 'Audit Log' });
-  }
+  const allowedIds = RoleGuard.allowedAdminTabs(state.staff.role, state.staff.disabled);
+  const tabLabels = {
+    notices: 'Notices',
+    events: 'Events',
+    venues: 'Venues',
+    gallery: 'Gallery',
+    lost_found: 'Lost & Found',
+    contacts: 'Contacts',
+    staff: 'Staff',
+    audit: 'Audit Log',
+  };
+  const tabs = allowedIds.map((id) => ({ id, label: tabLabels[id] || id }));
   if (!tabs.some((t) => t.id === adminUi.tab)) {
     adminUi.tab = tabs[0].id;
   }
 
+  const canAll = RoleGuard.canManageAll(state.staff.role, state.staff.disabled);
+  const canNotices = RoleGuard.canPostNotices(state.staff.role, state.staff.disabled);
+  const canGallery = RoleGuard.canUploadGallery(state.staff.role, state.staff.disabled);
+  const canViewLf = RoleGuard.canViewLostFound(state.staff.role, state.staff.disabled);
+  const canStaff = RoleGuard.canManageStaff(state.staff.role, state.staff.disabled);
+
   const panelHost = el('div', { className: 'stack-md' });
-  if (adminUi.tab === 'notices' && canContent) renderNoticesTab(panelHost, rerender);
-  else if (adminUi.tab === 'events' && canContent) renderEventsTab(panelHost, rerender);
-  else if (adminUi.tab === 'venues' && canContent) renderVenuesTab(panelHost, rerender);
-  else if (adminUi.tab === 'gallery' && canContent) renderGalleryTab(panelHost, rerender);
-  else if (adminUi.tab === 'lost_found') renderLostFoundModerationTab(panelHost, rerender);
-  else if (adminUi.tab === 'contacts' && canStaff) renderContactsTab(panelHost, rerender);
+  if (adminUi.tab === 'notices' && canNotices) renderNoticesTab(panelHost, rerender);
+  else if (adminUi.tab === 'events' && canAll) renderEventsTab(panelHost, rerender);
+  else if (adminUi.tab === 'venues' && canAll) renderVenuesTab(panelHost, rerender);
+  else if (adminUi.tab === 'gallery' && canGallery) renderGalleryTab(panelHost, rerender);
+  else if (adminUi.tab === 'lost_found' && canViewLf) renderLostFoundModerationTab(panelHost, rerender);
+  else if (adminUi.tab === 'contacts' && canAll) renderContactsTab(panelHost, rerender);
   else if (adminUi.tab === 'staff' && canStaff) renderStaffTab(panelHost, rerender);
-  else if (adminUi.tab === 'audit' && canStaff) renderAuditTab(panelHost, rerender);
+  else if (adminUi.tab === 'audit' && canAll) renderAuditTab(panelHost, rerender);
 
   const root = el(
     'div',
