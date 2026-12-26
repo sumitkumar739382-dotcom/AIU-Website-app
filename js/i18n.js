@@ -18,7 +18,7 @@ const EN = {
   welcome_title: 'Kashi Yuva Mahotsav 2027',
   welcome_desc: 'Five days of music, dance, theatre, literary and fine arts at BHU, Varanasi.',
   date_pill: '6–10 January 2027',
-  quick_access: 'Explore',
+  quick_access: 'Quick Access',
   more_links_heading: 'More',
   all_messages_link: 'All messages',
   tile_events: 'Events',

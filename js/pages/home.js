@@ -1,7 +1,8 @@
 // Home page renderer — editorial BHU festival hierarchy (no repetitive card grid)
 import { clear, el, isCompetitionEvent, navigate, safeMailtoHref, safeTelHref } from '../utils.js';
 import { OFFICIAL_MESSAGES } from '../static-content.js';
-import { state, strings } from '../store.js';
+import { icon } from '../icons.js';
+import { state, strings, unreadNoticeCount } from '../store.js';
 import { buildInstallCard, cardKeyActivate, sectionHeader } from './common.js';
 
 export function renderHome(container, rerender) {
@@ -25,87 +26,115 @@ export function renderHome(container, rerender) {
     ),
   );
 
-  // Tier 1: Primary destinations (Events, Venues, Schedule)
-  const primaryItems = [
+  const unreadNotices = unreadNoticeCount();
+
+  // Quick Access grid — 13 destinations matching the requested card layout
+  const quickAccessItems = [
     {
       path: '/events',
+      icon: 'calendar',
       title: s.tile_events,
-      meta: eventsCount > 0 ? `${eventsCount} ${s.events_count_suffix} · ${s.tile_events_sub}` : s.tile_events_sub,
+      sub: eventsCount > 0 ? `${eventsCount} ${s.events_count_suffix} · ${s.tile_events_sub}` : s.tile_events_sub,
     },
     {
       path: '/venues',
+      icon: 'compass',
       title: s.tile_venues,
-      meta: venuesCount > 0 ? `${venuesCount} · ${s.tile_venues_sub}` : s.tile_venues_sub,
+      sub: venuesCount > 0 ? `${venuesCount} · ${s.tile_venues_sub}` : s.tile_venues_sub,
+    },
+    {
+      path: '/accommodation',
+      icon: 'building',
+      title: s.tile_accommodation,
+      sub: s.tile_accommodation_sub,
+    },
+    {
+      path: '/gallery',
+      icon: 'image',
+      title: s.tile_gallery,
+      sub: s.tile_gallery_sub,
+    },
+    {
+      path: '/lost-found',
+      icon: 'package',
+      title: s.tile_lost_found,
+      sub: s.tile_lost_found_sub,
+    },
+    {
+      path: '/committee',
+      icon: 'users',
+      title: s.tile_committee,
+      sub: s.tile_committee_sub,
+    },
+    {
+      path: '/rules-info',
+      icon: 'gavel',
+      title: s.tile_rules_info,
+      sub: s.tile_rules_info_sub,
+    },
+    {
+      path: '/about',
+      icon: 'info',
+      title: s.tile_about,
+      sub: s.tile_about_sub,
+    },
+    {
+      path: '/notices',
+      icon: 'megaphone',
+      title: s.tile_notices,
+      sub: s.tile_notices_sub,
+      badge: unreadNotices > 0 ? String(unreadNotices) : '',
+    },
+    {
+      path: '/help',
+      icon: 'shield',
+      title: s.tile_emergency,
+      sub: s.tile_emergency_sub,
+      emergency: true,
     },
     {
       path: '/settings',
+      icon: 'bookmarkCheck',
       title: s.tile_schedule,
-      meta: savedCount > 0 ? `${savedCount} · ${s.tile_schedule_sub}` : s.tile_schedule_sub,
+      sub: savedCount > 0 ? `${savedCount} · ${s.tile_schedule_sub}` : s.tile_schedule_sub,
     },
-  ];
-
-  // Tier 2: Secondary destinations (Notices, Gallery, Stay, Lost & Found)
-  const secondaryItems = [
-    { path: '/notices', title: s.tile_notices, sub: s.tile_notices_sub },
-    { path: '/gallery', title: s.tile_gallery, sub: s.tile_gallery_sub },
-    { path: '/accommodation', title: s.tile_accommodation, sub: s.tile_accommodation_sub },
-    { path: '/lost-found', title: s.tile_lost_found, sub: s.tile_lost_found_sub },
-  ];
-
-  // Tier 3: Simple text links for everything else
-  const moreLinks = [
-    { path: '/committee', label: s.tile_committee },
-    { path: '/rules-info', label: s.tile_rules_info },
-    { path: '/about', label: s.tile_about },
-    { path: '/help', label: s.tile_emergency },
-    { path: '/settings', label: s.tile_settings },
+    {
+      path: '/settings',
+      icon: 'settings',
+      title: s.tile_settings,
+      sub: s.tile_settings_sub,
+    },
   ];
 
   root.appendChild(
     el(
       'section',
-      { className: 'home-section', 'aria-label': s.quick_access },
+      { className: 'home-section stack-sm', 'aria-label': s.quick_access },
+      sectionHeader(s.quick_access),
       el(
         'div',
-        { className: 'primary-nav-grid' },
-        ...primaryItems.map((item, idx) =>
+        { className: 'quick-access-grid' },
+        ...quickAccessItems.map((item) =>
           el(
-            'button',
+            'a',
             {
-              type: 'button',
-              className: idx === 0 ? 'primary-nav-item primary-nav-item-lead' : 'primary-nav-item',
-              onClick: () => navigate(item.path),
+              href: item.path,
+              className: item.emergency ? 'quick-tile quick-tile-emergency' : 'quick-tile',
             },
-            el('span', { className: 'primary-nav-title', text: item.title }),
-            el('span', { className: 'primary-nav-meta', text: item.meta }),
-          ),
-        ),
-      ),
-      el(
-        'div',
-        { className: 'secondary-nav-grid' },
-        ...secondaryItems.map((item) =>
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'secondary-nav-item',
-              onClick: () => navigate(item.path),
-            },
-            el('span', { className: 'secondary-nav-title', text: item.title }),
-            el('span', { className: 'secondary-nav-sub', text: item.sub }),
-          ),
-        ),
-      ),
-      el(
-        'div',
-        { className: 'more-links-row' },
-        el('span', { className: 'more-links-label', text: s.more_links_heading }),
-        el(
-          'nav',
-          { className: 'more-links-list', 'aria-label': s.more_links_heading },
-          ...moreLinks.map((lnk) =>
-            el('a', { href: lnk.path, className: 'more-link-item', text: lnk.label }),
+            el(
+              'div',
+              { className: 'quick-tile-top' },
+              el('span', { className: 'quick-tile-icon', 'aria-hidden': 'true' }, icon(item.icon, 20)),
+              item.badge
+                ? el('span', { className: 'quick-tile-badge', text: item.badge })
+                : null,
+            ),
+            el(
+              'div',
+              { className: 'quick-tile-body' },
+              el('span', { className: 'quick-tile-title', text: item.title }),
+              el('span', { className: 'quick-tile-sub', text: item.sub }),
+            ),
           ),
         ),
       ),

@@ -1690,22 +1690,50 @@ img {
 }
 
 /* Quick Access Grid */
+.quick-access-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .quick-access-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .quick-access-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
 .quick-tile {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: flex-start;
   text-align: left;
+  text-decoration: none;
   min-height: 112px;
-  padding: 14px;
+  padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   box-shadow: var(--shadow-card);
   width: 100%;
   cursor: pointer;
   color: var(--text);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+@media (min-width: 768px) {
+  .quick-tile {
+    min-height: 126px;
+    padding: 16px 18px;
+  }
 }
 
 .quick-tile:hover {
@@ -1725,8 +1753,9 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   width: 100%;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 
 .quick-tile-icon {
@@ -1734,7 +1763,7 @@ img {
   height: 40px;
   border-radius: var(--radius-md);
   background: var(--primary-container);
-  color: var(--on-primary-container);
+  color: var(--primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1743,19 +1772,53 @@ img {
 
 .quick-tile-emergency .quick-tile-icon {
   background: var(--alert-crimson-container);
-  color: var(--on-alert-crimson-container);
+  color: var(--primary);
+}
+
+.quick-tile-badge {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bhu-maroon);
+  color: var(--bhu-white);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.quick-tile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin-top: auto;
 }
 
 .quick-tile-title {
-  margin: 0 0 2px;
+  margin: 0;
   font-weight: 700;
   font-size: var(--fs-body);
+  line-height: 1.25;
+  color: var(--text);
 }
 
 .quick-tile-sub {
   margin: 0;
   font-size: var(--fs-label);
+  line-height: 1.35;
   color: var(--text-muted);
+}
+
+@media (min-width: 768px) {
+  .quick-tile-sub {
+    font-size: var(--fs-support);
+  }
 }
 
 /* Forms, Search & Chips */
