@@ -174,6 +174,10 @@ export function driveUrl() {
   return getEffectiveDriveUrl(state.appConfig.drive_upload_url || state.appConfig.drive_gallery_url || '');
 }
 
+export function youtubeLiveUrl() {
+  return String(state.appConfig?.youtube_live_url || '').trim();
+}
+
 function syncDocumentLang() {
   document.documentElement.lang = state.prefs.lang === 'hi' ? 'hi' : 'en';
 }

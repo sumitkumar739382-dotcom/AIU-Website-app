@@ -1,8 +1,17 @@
 // Home page renderer — 12-colour Quick Access, artwork showcase, brochure, messages & contacts
-import { clear, el, isCompetitionEvent, navigate, safeMailtoHref, safeTelHref } from '../utils.js';
+import {
+  clear,
+  el,
+  isCompetitionEvent,
+  navigate,
+  safeMailtoHref,
+  safeTelHref,
+  youtubeLiveEmbedUrl,
+  youtubeWatchUrl,
+} from '../utils.js';
 import { OFFICIAL_MESSAGES } from '../static-content.js';
 import { icon } from '../icons.js';
-import { state, strings, unreadNoticeCount } from '../store.js';
+import { state, strings, unreadNoticeCount, youtubeLiveUrl } from '../store.js';
 import { buildInstallCard, cardKeyActivate, sectionHeader } from './common.js';
 
 export function renderHome(container, rerender) {
@@ -16,6 +25,60 @@ export function renderHome(container, rerender) {
 
   const root = el('div', { className: 'home-layout' });
   root.appendChild(el('h1', { className: 'sr-only', text: s.welcome_title }));
+
+  // 0. YouTube Live Stream Banner — automatically replaces the hero banner when set by Super Admin
+  const rawLiveUrl = youtubeLiveUrl();
+  const liveEmbedUrl = youtubeLiveEmbedUrl(rawLiveUrl);
+  const liveWatchUrl = youtubeWatchUrl(rawLiveUrl);
+  if (liveEmbedUrl) {
+    root.appendChild(
+      el(
+        'section',
+        { className: 'home-live-banner', 'aria-label': s.live_stream_title },
+        el(
+          'div',
+          { className: 'home-live-header' },
+          el(
+            'div',
+            { className: 'home-live-heading' },
+            el(
+              'span',
+              { className: 'home-live-badge' },
+              el('span', { className: 'home-live-dot', 'aria-hidden': 'true' }),
+              s.live_stream_badge,
+            ),
+            el('h2', { className: 'home-live-title', text: s.live_stream_title }),
+          ),
+          liveWatchUrl
+            ? el(
+                'a',
+                {
+                  href: liveWatchUrl,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'home-live-link',
+                },
+                s.live_stream_open_yt,
+              )
+            : null,
+        ),
+        el(
+          'div',
+          { className: 'home-live-frame-wrap' },
+          el('iframe', {
+            src: liveEmbedUrl,
+            className: 'home-live-iframe',
+            title: s.live_stream_title,
+            allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
+            allowfullscreen: '',
+            referrerpolicy: 'strict-origin-when-cross-origin',
+            loading: 'eager',
+          }),
+        ),
+        el('p', { className: 'home-live-hint', text: s.live_stream_hint }),
+      ),
+    );
+  }
 
   // 1. Quick Access grid — 12 destinations, each with a distinct festival colour & large icon
   const unreadNotices = unreadNoticeCount();

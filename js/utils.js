@@ -480,3 +480,71 @@ export function hasValidCoordinates(lat, lng) {
   );
 }
 
+const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'youtu.be',
+  'www.youtu.be',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com',
+]);
+
+/**
+ * Extracts a validated 11-character YouTube video or live stream ID from an HTTPS YouTube URL
+ * or raw 11-character ID. Rejects non-HTTPS schemes, unknown hosts, and malformed IDs.
+ * @param {string | null | undefined} input
+ * @returns {string}
+ */
+export function extractYouTubeVideoId(input) {
+  const clean = String(input || '').trim();
+  if (!clean) return '';
+  if (YOUTUBE_ID_RE.test(clean)) return clean;
+  try {
+    const parsed = new URL(clean);
+    if (parsed.protocol !== 'https:') return '';
+    const host = parsed.hostname.toLowerCase();
+    if (!YOUTUBE_HOSTS.has(host)) return '';
+
+    let candidate = '';
+    if (host === 'youtu.be' || host === 'www.youtu.be') {
+      const segs = parsed.pathname.split('/').filter(Boolean);
+      candidate = segs[0] || '';
+    } else if (parsed.pathname === '/watch') {
+      candidate = parsed.searchParams.get('v') || '';
+    } else {
+      const match = parsed.pathname.match(/^\/(?:live|embed|shorts|v)\/([A-Za-z0-9_-]{11})(?:\/|$)/);
+      candidate = match ? match[1] : '';
+    }
+    return YOUTUBE_ID_RE.test(candidate) ? candidate : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Builds a privacy-enhanced YouTube autoplay embed URL (muted for reliable browser autoplay).
+ * Returns an empty string when input is not a valid YouTube link or ID.
+ * @param {string | null | undefined} input
+ * @returns {string}
+ */
+export function youtubeLiveEmbedUrl(input) {
+  const id = extractYouTubeVideoId(input);
+  if (!id) return '';
+  return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1`;
+}
+
+/**
+ * Builds a canonical HTTPS YouTube watch URL from a valid link or ID.
+ * Returns an empty string when invalid.
+ * @param {string | null | undefined} input
+ * @returns {string}
+ */
+export function youtubeWatchUrl(input) {
+  const id = extractYouTubeVideoId(input);
+  if (!id) return '';
+  return `https://www.youtube.com/watch?v=${id}`;
+}
+
+

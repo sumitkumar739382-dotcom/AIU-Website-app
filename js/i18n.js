@@ -287,6 +287,10 @@ const EN = {
   notice_type_general: 'General',
   notice_type_event: 'Event Update',
   notice_type_alert: 'Alert',
+  live_stream_badge: 'LIVE',
+  live_stream_title: 'Festival Live Stream',
+  live_stream_hint: 'Playing muted for automatic start — tap the player to unmute.',
+  live_stream_open_yt: 'Open on YouTube',
 };
 
 const HI = {
@@ -577,6 +581,10 @@ const HI = {
   notice_type_general: 'सामान्य',
   notice_type_event: 'प्रतियोगिता अपडेट',
   notice_type_alert: 'चेतावनी',
+  live_stream_badge: 'लाइव',
+  live_stream_title: 'महोत्सव लाइव प्रसारण',
+  live_stream_hint: 'स्वतः चालू होने के लिए ध्वनि बंद है — सुनने के लिए प्लेयर पर टैप करें।',
+  live_stream_open_yt: 'YouTube पर खोलें',
 };
 
 export function getStrings(lang) {

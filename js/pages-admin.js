@@ -21,6 +21,7 @@ import {
   updateStaffAccount,
   updateVenue,
   uploadGalleryPhoto,
+  upsertAppConfig,
   upsertContact,
   upsertNotice,
 } from './api.js';
@@ -29,12 +30,14 @@ import {
   DAY_DATES,
   el,
   EVENT_CATEGORIES,
+  extractYouTubeVideoId,
   formatDisplayDate,
   getDriveThumbnailUrl,
   isStrongStaffPassword,
   navigate,
   safeHttpsUrl,
   safeTelHref,
+  youtubeWatchUrl,
 } from './utils.js';
 import { formatCategory } from './i18n.js';
 import { icon } from './icons.js';
@@ -43,6 +46,7 @@ import { confirmModal, createResilientImg } from './pages/common.js';
 import {
   clearStaff,
   getLockoutState,
+  notify,
   recordFailedLogin,
   refreshData,
   resetLoginLockout,
@@ -710,7 +714,107 @@ function renderVenuesTab(host, rerender) {
 
 function renderContactsTab(host, rerender) {
   const s = strings();
+  const canAll = RoleGuard.canManageAll(state.staff?.role, state.staff?.disabled);
+  const configured = isSupabaseConfigured();
   const editing = adminUi.editingContact;
+
+  // Super Admin only: Home Page YouTube Live Stream control stored in public.app_config
+  const currentLiveUrl = String(state.appConfig?.youtube_live_url || '').trim();
+  const currentLiveId = extractYouTubeVideoId(currentLiveUrl);
+  const liveWatchHref = youtubeWatchUrl(currentLiveUrl);
+  const liveUrlIn = el('input', {
+    id: 'adm-yt-live-url',
+    type: 'text',
+    inputmode: 'url',
+    autocomplete: 'off',
+    spellcheck: 'false',
+    className: 'input-field',
+    placeholder: 'https://www.youtube.com/live/VIDEO_ID or https://youtu.be/VIDEO_ID',
+    value: currentLiveUrl,
+  });
+  const saveLiveBtn = el('button', { type: 'submit', className: 'btn btn-primary', disabled: !configured }, 'Save Stream Link');
+  const clearLiveBtn = el(
+    'button',
+    {
+      type: 'button',
+      className: 'btn btn-outline',
+      disabled: !configured || !currentLiveUrl,
+      onClick: async () => {
+        if (!canAll) return;
+        setBtnBusy(clearLiveBtn, true, '', 'Clearing…');
+        try {
+          await upsertAppConfig('youtube_live_url', { url: '' });
+          state.appConfig = { ...state.appConfig, youtube_live_url: '' };
+          notify();
+          showToast('Live stream turned off on home page', 'success');
+          rerender();
+        } catch (err) {
+          showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+          setBtnBusy(clearLiveBtn, false, 'Turn Off / Clear');
+        }
+      },
+    },
+    'Turn Off / Clear',
+  );
+
+  const liveStreamCard = canAll
+    ? el(
+        'form',
+        {
+          className: 'fest-card fest-card-pad stack-sm',
+          onSubmit: async (e) => {
+            e.preventDefault();
+            if (!canAll) return;
+            const rawVal = liveUrlIn.value.trim();
+            if (rawVal && !extractYouTubeVideoId(rawVal)) {
+              showToast('Enter a valid HTTPS YouTube live/video link or 11-character video ID.', 'error');
+              return;
+            }
+            setBtnBusy(saveLiveBtn, true, '', 'Saving…');
+            try {
+              const savedVal = rawVal;
+              await upsertAppConfig('youtube_live_url', { url: savedVal });
+              state.appConfig = { ...state.appConfig, youtube_live_url: savedVal };
+              notify();
+              showToast(savedVal ? 'YouTube live stream enabled on home page' : 'Live stream turned off on home page', 'success');
+              rerender();
+            } catch (err) {
+              showToast(translateSupabaseError(err, state.prefs.lang), 'error');
+              setBtnBusy(saveLiveBtn, false, 'Save Stream Link');
+            }
+          },
+        },
+        el(
+          'div',
+          { className: 'row-between-wrap' },
+          el('h2', { className: 'section-title', text: 'Home Page YouTube Live Stream' }),
+          el('span', {
+            className: currentLiveId ? 'status-pill status-live' : 'status-pill status-upcoming',
+            text: currentLiveId ? 'Live on Home' : 'Off',
+          }),
+        ),
+        el('p', {
+          className: 'm-0 text-sm muted-text',
+          text: 'Paste a YouTube Live or video link to automatically play it at the top of the home page (muted for reliable browser autoplay). Leave blank and save — or click Turn Off / Clear — to hide it.',
+        }),
+        !configured
+          ? el('p', { className: 'm-0 text-sm notice-alert-text', text: 'Connect Supabase to save the live stream setting.' })
+          : null,
+        fieldGroup('adm-yt-live-url', 'YouTube Live URL (HTTPS)', liveUrlIn),
+        el(
+          'div',
+          { className: 'row-wrap' },
+          saveLiveBtn,
+          clearLiveBtn,
+          liveWatchHref
+            ? el('a', { href: liveWatchHref, target: '_blank', rel: 'noopener noreferrer', className: 'btn btn-outline btn-sm' }, 'Open on YouTube')
+            : null,
+          currentLiveId
+            ? el('button', { type: 'button', className: 'btn btn-outline btn-sm', onClick: () => navigate('/') }, 'Preview on Home')
+            : null,
+        ),
+      )
+    : null;
 
   const labelIn = el('input', { id: 'adm-c-label', type: 'text', className: 'input-field', value: editing?.label || '', required: true });
   const phoneIn = el('input', { id: 'adm-c-phone', type: 'tel', className: 'input-field', value: editing?.phone || '', required: true });
@@ -722,6 +826,7 @@ function renderContactsTab(host, rerender) {
     el(
       'div',
       { className: 'stack-md' },
+      liveStreamCard,
       el(
         'form',
         {

@@ -16,7 +16,7 @@
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com https://*.supabase.co; connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com https://script.google.com https://script.googleusercontent.com; frame-src https://maps.google.com https://www.google.com https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com https://*.supabase.co; connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com https://script.google.com https://script.googleusercontent.com; frame-src https://maps.google.com https://www.google.com https://challenges.cloudflare.com https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         },
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
         { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" }
