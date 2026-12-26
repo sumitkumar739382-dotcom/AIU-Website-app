@@ -18,8 +18,13 @@
 //   RATE_LIMIT_SALT (optional extra salt for IP hashing)
 
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+const MAX_MULTIPART_BYTES = 4 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const RATE_LIMIT_WINDOW_SECONDS = 900;
 const RATE_LIMIT_MAX_REQUESTS = 5;
+const GET_RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
+const GET_RATE_LIMIT_WINDOW_SECONDS = 60;
+const GET_RATE_LIMIT_MAX_REQUESTS = 60;
 const SIGNED_URL_TTL_SECONDS = 3600; // 1 hour
 const BUCKET = 'lost-found';
 
@@ -50,6 +55,7 @@ function jsonResponse(body: unknown, status: number, cors: Record<string, string
       ...cors,
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 }
@@ -142,8 +148,30 @@ async function checkAndRecordRateLimit(
   supabaseUrl: string,
   serviceKey: string,
   ipHash: string,
+  windowMs = RATE_LIMIT_WINDOW_MS,
+  windowSeconds = RATE_LIMIT_WINDOW_SECONDS,
+  maxRequests = RATE_LIMIT_MAX_REQUESTS,
 ): Promise<boolean> {
-  const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+  // Prefer atomic PostgreSQL RPC (migration 0012) to prevent TOCTOU races.
+  const rpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/check_lost_found_rate_limit`, {
+    method: 'POST',
+    headers: serviceHeaders(serviceKey, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify({
+      p_ip_hash: ipHash,
+      p_window_seconds: windowSeconds,
+      p_max_requests: maxRequests,
+    }),
+  });
+  if (rpcRes.ok) {
+    const allowed = await rpcRes.json().catch(() => false);
+    return allowed === true;
+  }
+  // Only fall back when the RPC has not yet been deployed (404 / missing function).
+  if (rpcRes.status !== 404) {
+    return false;
+  }
+
+  const windowStart = new Date(Date.now() - windowMs).toISOString();
   const countRes = await fetch(
     `${supabaseUrl}/rest/v1/lost_found_rate_limits?select=id&ip_hash=eq.${encodeURIComponent(ipHash)}&created_at=gte.${encodeURIComponent(windowStart)}`,
     {
@@ -156,16 +184,19 @@ async function checkAndRecordRateLimit(
     return false;
   }
   const rows = await countRes.json().catch(() => []);
-  if (Array.isArray(rows) && rows.length >= RATE_LIMIT_MAX_REQUESTS) {
+  if (Array.isArray(rows) && rows.length >= maxRequests) {
     return false;
   }
 
-  // Record this attempt
-  await fetch(`${supabaseUrl}/rest/v1/lost_found_rate_limits`, {
+  // Record this attempt and fail closed if insert fails
+  const recordRes = await fetch(`${supabaseUrl}/rest/v1/lost_found_rate_limits`, {
     method: 'POST',
     headers: serviceHeaders(serviceKey, { 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
     body: JSON.stringify({ ip_hash: ipHash }),
   });
+  if (!recordRes.ok) {
+    return false;
+  }
 
   // Best-effort cleanup of records older than 24 hours
   const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -206,12 +237,25 @@ async function createSignedUrls(
   return map;
 }
 
+function isSafeStoragePath(path: string): boolean {
+  const clean = String(path || '').trim();
+  if (!clean || clean.startsWith('/') || /^https?:\/\//i.test(clean) || clean.includes('..') || clean.includes('\\')) {
+    return false;
+  }
+  return /^(lost|found)\/[a-zA-Z0-9._-]+$/.test(clean);
+}
+
+function encodeStoragePath(path: string): string {
+  return path.split('/').map((seg) => encodeURIComponent(seg)).join('/');
+}
+
 async function deleteStorageObject(
   supabaseUrl: string,
   serviceKey: string,
   path: string,
 ): Promise<void> {
-  await fetch(`${supabaseUrl}/storage/v1/object/${BUCKET}/${path}`, {
+  if (!isSafeStoragePath(path)) return;
+  await fetch(`${supabaseUrl}/storage/v1/object/${BUCKET}/${encodeStoragePath(path)}`, {
     method: 'DELETE',
     headers: serviceHeaders(serviceKey),
   }).catch(() => {});
@@ -231,6 +275,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   // GET: public open Lost items ONLY (strictly no name, no phone, no Found items)
   if (req.method === 'GET') {
+    const getIp = getClientIp(req);
+    const getSalt = Deno.env.get('RATE_LIMIT_SALT') || Deno.env.get('TURNSTILE_SECRET_KEY')?.slice(0, 16) || 'kym2027';
+    const getIpHash = await sha256Hex(`get|${getIp}|${getSalt}`);
+    const getAllowed = await checkAndRecordRateLimit(
+      supabaseUrl,
+      serviceKey,
+      getIpHash,
+      GET_RATE_LIMIT_WINDOW_MS,
+      GET_RATE_LIMIT_WINDOW_SECONDS,
+      GET_RATE_LIMIT_MAX_REQUESTS,
+    );
+    if (!getAllowed) {
+      return jsonResponse({ ok: false, error: 'Too many requests. Please wait a minute and try again.' }, 429, cors);
+    }
+
     const query =
       'select=id,kind,item,description,place,item_date,photo_path,status,created_at' +
       '&kind=eq.lost&status=eq.open&order=created_at.desc&limit=100';
@@ -245,7 +304,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const list = Array.isArray(rows) ? rows : [];
     const paths = list
       .map((r) => (r.photo_path ? String(r.photo_path) : ''))
-      .filter(Boolean);
+      .filter((p) => isSafeStoragePath(p));
     const signedMap = await createSignedUrls(supabaseUrl, serviceKey, paths);
 
     const items = list.map((r) => ({
@@ -255,7 +314,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       description: String(r.description || ''),
       place: String(r.place || ''),
       itemDate: r.item_date ? String(r.item_date) : '',
-      photoUrl: r.photo_path ? (signedMap.get(String(r.photo_path)) || '') : '',
+      photoUrl: r.photo_path && isSafeStoragePath(String(r.photo_path)) ? (signedMap.get(String(r.photo_path)) || '') : '',
       status: 'open',
       createdAt: r.created_at ? String(r.created_at) : '',
     }));
@@ -276,6 +335,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse({ ok: false, error: 'Expected multipart form submission.' }, 400, cors);
   }
 
+  const contentLength = Number(req.headers.get('content-length') || '0');
+  if (Number.isFinite(contentLength) && contentLength > MAX_MULTIPART_BYTES) {
+    return jsonResponse({ ok: false, error: 'Submission is too large (max 2 MB image).' }, 413, cors);
+  }
+
   let formData: FormData;
   try {
     formData = await req.formData();
@@ -291,8 +355,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const rateSalt = Deno.env.get('RATE_LIMIT_SALT') || turnstileSecret.slice(0, 16);
-  const ipHash = await sha256Hex(`${ip}|${rateSalt}`);
-  const allowed = await checkAndRecordRateLimit(supabaseUrl, serviceKey, ipHash);
+  const ipHash = await sha256Hex(`post|${ip}|${rateSalt}`);
+  const allowed = await checkAndRecordRateLimit(
+    supabaseUrl,
+    serviceKey,
+    ipHash,
+    RATE_LIMIT_WINDOW_MS,
+    RATE_LIMIT_WINDOW_SECONDS,
+    RATE_LIMIT_MAX_REQUESTS,
+  );
   if (!allowed) {
     return jsonResponse({ ok: false, error: 'Too many submissions. Please wait 15 minutes and try again.' }, 429, cors);
   }

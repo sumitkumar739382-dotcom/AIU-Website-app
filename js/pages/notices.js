@@ -44,13 +44,14 @@ export function renderNotices(container, rerender) {
     ),
     el(
       'div',
-      { className: 'chip-row' },
+      { className: 'chip-row', role: 'group', 'aria-label': s.nav_notices },
       ...['all', 'general', 'event', 'alert'].map((f) =>
         el(
           'button',
           {
             type: 'button',
             className: ui.noticeFilter === f ? 'chip active' : 'chip',
+            'aria-pressed': ui.noticeFilter === f ? 'true' : 'false',
             onClick: () => {
               ui.noticeFilter = f;
               rerender();

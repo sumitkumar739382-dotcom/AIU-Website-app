@@ -102,7 +102,9 @@ export function el(tag, attrs = {}, ...children) {
       } else if (val === true) {
         node.setAttribute(key, '');
       } else {
-        node.setAttribute(key, String(val));
+        const attrName =
+          key === 'htmlFor' ? 'for' : key === 'tabIndex' ? 'tabindex' : key === 'maxLength' ? 'maxlength' : key === 'minLength' ? 'minlength' : key;
+        node.setAttribute(attrName, String(val));
       }
     }
   }

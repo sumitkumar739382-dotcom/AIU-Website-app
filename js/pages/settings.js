@@ -1,11 +1,10 @@
 // Settings page renderer — flat editorial layout (Language, My Schedule, My Contingent, PWA Install, Privacy)
-import { clear, downloadEventIcs, el, navigate } from '../utils.js';
+import { clear, downloadEventIcs, el } from '../utils.js';
 import { formatDay } from '../i18n.js';
 import { icon } from '../icons.js';
 import { setLanguage, setMyContingent, state, strings, toggleSavedEvent } from '../store.js';
 import {
   buildInstallCard,
-  cardKeyActivate,
   closeModal,
   openModal,
   pageTopBar,
@@ -79,16 +78,13 @@ export function renderSettings(container, rerender) {
               const vName = venueMap.get(ev.venueId)?.name || s.to_be_announced;
               return el(
                 'div',
-                {
-                  className: 'editorial-row editorial-row-clickable row-between-wrap',
-                  role: 'button',
-                  tabIndex: 0,
-                  onClick: () => navigate(`/events/${encodeURIComponent(ev.id)}`),
-                  onKeydown: cardKeyActivate(() => navigate(`/events/${encodeURIComponent(ev.id)}`)),
-                },
+                { className: 'editorial-row row-between-wrap' },
                 el(
-                  'div',
-                  { className: 'flex-1 stack-xs' },
+                  'a',
+                  {
+                    href: `/events/${encodeURIComponent(ev.id)}`,
+                    className: 'row-hit-link flex-1 stack-xs',
+                  },
                   el('div', { className: 'font-bold', text: state.prefs.lang === 'hi' && ev.hindiName ? ev.hindiName : ev.title }),
                   el('div', {
                     className: 'meta-line',
@@ -99,10 +95,7 @@ export function renderSettings(container, rerender) {
                 ),
                 el(
                   'div',
-                  {
-                    className: 'row-center',
-                    onClick: (e) => e.stopPropagation(),
-                  },
+                  { className: 'row-center' },
                   el(
                     'button',
                     {
@@ -140,9 +133,9 @@ export function renderSettings(container, rerender) {
         el('div', { className: 'font-bold', text: s.language_setting }),
         el(
           'div',
-          { className: 'chip-row' },
-          el('button', { type: 'button', className: state.prefs.lang === 'en' ? 'chip active' : 'chip', onClick: () => { setLanguage('en'); rerender(); } }, 'English'),
-          el('button', { type: 'button', className: state.prefs.lang === 'hi' ? 'chip active' : 'chip', onClick: () => { setLanguage('hi'); rerender(); } }, 'हिन्दी'),
+          { className: 'chip-row', role: 'group', 'aria-label': s.language_setting },
+          el('button', { type: 'button', className: state.prefs.lang === 'en' ? 'chip active' : 'chip', 'aria-pressed': state.prefs.lang === 'en' ? 'true' : 'false', onClick: () => { setLanguage('en'); rerender(); } }, 'English'),
+          el('button', { type: 'button', className: state.prefs.lang === 'hi' ? 'chip active' : 'chip', 'aria-pressed': state.prefs.lang === 'hi' ? 'true' : 'false', onClick: () => { setLanguage('hi'); rerender(); } }, 'हिन्दी'),
         ),
       ),
       el(

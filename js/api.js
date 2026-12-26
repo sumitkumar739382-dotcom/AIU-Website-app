@@ -360,9 +360,10 @@ export function isSessionExpiredByInactivity() {
   return last > 0 && Date.now() - last > INACTIVITY_LIMIT_MS;
 }
 
-export function translateSupabaseError(err, lang = 'en') {
+export function translateSupabaseError(err, lang = 'en', isStaff = Boolean(readStoredSession())) {
   const msg = String(err?.message || err || '').toLowerCase();
-  const code = String(err?.code || '');
+  const code = String(err?.code ?? '').trim();
+  const status = err?.status != null && String(err.status).trim() !== '' ? String(err.status).trim() : '';
   const isHi = lang === 'hi';
   if (code === '42501' || msg.includes('permission denied') || msg.includes('row-level security')) {
     return isHi
@@ -384,7 +385,14 @@ export function translateSupabaseError(err, lang = 'en') {
       ? 'इंटरनेट कनेक्शन उपलब्ध नहीं है। कृपया पुनः प्रयास करें।'
       : 'Could not reach the server. Check your internet and try again.';
   }
-  return isHi ? 'अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।' : 'Request could not be completed. Please try again.';
+  const base = isHi
+    ? 'अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।'
+    : 'Request could not be completed. Please try again.';
+  if (!isStaff) return base;
+  const details = [];
+  if (code) details.push(`code: ${code}`);
+  if (status) details.push(`HTTP ${status}`);
+  return details.length > 0 ? `${base} (${details.join(', ')})` : base;
 }
 
 async function getValidAccessToken() {
@@ -416,6 +424,7 @@ async function restFetch(path, { method = 'GET', body = null, auth = false, pref
     if (!staffToken) {
       const e = new Error('Unauthorized');
       e.code = '401';
+      e.status = 401;
       throw e;
     }
     bearer = staffToken;
@@ -448,6 +457,7 @@ async function restFetch(path, { method = 'GET', body = null, auth = false, pref
   if (!res.ok) {
     const err = new Error(json?.message || json?.error_description || json?.error || `HTTP ${res.status}`);
     err.code = json?.code || String(res.status);
+    err.status = res.status;
     throw err;
   }
   return json;
@@ -987,17 +997,23 @@ export async function uploadGalleryPhoto(file, { day = 1, caption = '', eventId 
     const errJson = await uploadRes.json().catch(() => ({}));
     const err = new Error(errJson?.message || errJson?.error || 'Could not upload photo.');
     err.code = errJson?.statusCode || String(uploadRes.status);
+    err.status = uploadRes.status;
     throw err;
   }
   const imageUrl = `${baseUrl()}/storage/v1/object/public/gallery/${encodeStoragePath(storagePath)}`;
-  await insertGalleryRow({
-    storagePath,
-    imageUrl,
-    caption: String(caption || '').trim().slice(0, 120),
-    day: safeDay,
-    eventId,
-    order,
-  });
+  try {
+    await insertGalleryRow({
+      storagePath,
+      imageUrl,
+      caption: String(caption || '').trim().slice(0, 120),
+      day: safeDay,
+      eventId,
+      order,
+    });
+  } catch (err) {
+    await deleteStorageObject('gallery', storagePath);
+    throw err;
+  }
   return { storagePath, imageUrl };
 }
 
@@ -1324,33 +1340,6 @@ async function prepareImageForUpload(file) {
     reader.onerror = () => reject(new Error('Failed to read compressed image.'));
     reader.readAsDataURL(blob);
   });
-}
-
-export async function submitLostFound(webAppUrl, file, { status, description, contactName, contactPhone }) {
-  const url = safeAppsScriptUrl(webAppUrl);
-  if (!url) throw new Error('Lost & Found submission is currently unavailable.');
-  const desc = String(description || '').trim();
-  const name = String(contactName || '').trim();
-  const phone = String(contactPhone || '').trim();
-  if (!desc || desc.length > 300) throw new Error('Description is required (max 300 characters).');
-  if (!name || name.length > 60) throw new Error('Contact name is required (max 60 characters).');
-  if (!phone || phone.length > 20 || !/^[0-9 +\-()]+$/.test(phone)) {
-    throw new Error('Enter a valid phone number (max 20 characters).');
-  }
-  const base64 = await prepareImageForUpload(file);
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({
-      action: 'submit_lost_found',
-      status: status === 'Found' ? 'Found' : 'Lost',
-      description: desc,
-      contactName: name,
-      contactPhone: phone,
-      base64,
-    }),
-  });
-  return parseJsonResponse(res, 'Could not submit report.');
 }
 
 export async function uploadGallery(webAppUrl, file, { day, caption, featured }) {

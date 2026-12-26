@@ -18,7 +18,7 @@
   </head>
   <body>
     <header class="official-page-header">
-      <img class="official-header-slim" src="/images/official_header.png" width="1200" height="197" alt="Kashi Yuva Mahotsav 2027 header" />
+      <img class="official-header-slim" src="/images/official_header.png" width="1024" height="197" alt="Kashi Yuva Mahotsav 2027 header" />
     </header>
 
     <main class="page-content stack-md">
@@ -54,7 +54,7 @@
         <section class="stack-xs">
           <h2 class="section-title">4. Lost &amp; Found Reports</h2>
           <p class="m-0 leading-relaxed">
-            If you submit a Lost &amp; Found report, we collect the photo, description, contact name, and phone number you provide. Organisers review every submission before publishing. On the public board, contact names are hidden and phone numbers are masked; unmasked details are visible only to authorised staff. Reports are stored in Google Drive and deleted within [number of days] after the festival.
+            If you submit a Lost &amp; Found report, we collect the item details, place, date (for lost items), description, optional or required photo, and your contact name and phone number (for lost items). Submissions are protected by Cloudflare Turnstile and rate limiting. Open &ldquo;Lost&rdquo; reports appear publicly without your name or phone number; &ldquo;Found&rdquo; reports and all reporter contact details are stored privately in Supabase and visible only to authorised volunteers, organisers, and super admins. Lost &amp; Found photos use short-lived private signed links and reports are removed after the festival concludes according to BHU&rsquo;s retention guidelines.
           </p>
         </section>
 
@@ -68,7 +68,7 @@
         <section class="stack-xs">
           <h2 class="section-title">6. Service Providers &amp; External Links</h2>
           <p class="m-0 leading-relaxed">
-            When configured, this website connects to Supabase (database and staff sign-in) and Google Drive / Google Apps Script (gallery photos and Lost &amp; Found storage), and is hosted on Vercel. Embedded venue maps and outbound links to Google Maps, telephone dialers (tel:), and email clients (mailto:) are governed by those services' own privacy policies.
+            When configured, this website connects to Supabase (database, staff sign-in, gallery storage, and private Lost &amp; Found storage) and Cloudflare Turnstile (bot protection on the Lost &amp; Found form). Optional legacy gallery photos may also load from Google Drive if configured by organisers. Embedded venue maps and outbound links to Google Maps, telephone dialers (tel:), and email clients (mailto:) are governed by those services&rsquo; own privacy policies.
           </p>
         </section>
 
@@ -86,7 +86,7 @@
           काशी युवा महोत्सव 2027 (बीएचयू, वाराणसी) की यह आधिकारिक वेबसाइट बिना खाता बनाए सभी प्रतिभागियों और आगंतुकों के लिए उपलब्ध है। आपकी चुनी गई भाषा, सहेजे गए कार्यक्रम ("मेरी समय-सारणी"), पढ़ी गई सूचनाएँ और ऑफ़लाइन कैश केवल आपके ब्राउज़र में सहेजे जाते हैं। यह वेबसाइट कोई विज्ञापन कुकी, ट्रैकर या पुश नोटिफ़िकेशन का उपयोग नहीं करती।
         </p>
         <p class="m-0 leading-relaxed">
-          खोया-पाया रिपोर्ट में दिया गया फ़ोटो, विवरण, नाम और फ़ोन नंबर आयोजकों की समीक्षा के बाद ही प्रकाशित होता है; सार्वजनिक सूची में नाम नहीं दिखता और फ़ोन नंबर आंशिक रूप से छिपाया जाता है। रिपोर्ट Google Drive में संग्रहीत होती हैं और महोत्सव के बाद [number of days] के भीतर हटा दी जाती हैं। किसी भी डेटा अनुरोध के लिए "Privacy request" विषय के साथ <a href="mailto:youthfest@bhu.ac.in?subject=Privacy%20request" class="text-primary font-bold">youthfest@bhu.ac.in</a> पर ईमेल करें।
+          खोया-पाया रिपोर्ट में दिया गया विवरण, स्थान, फ़ोटो और (खोए सामान हेतु) नाम व फ़ोन नंबर Cloudflare Turnstile सुरक्षा जांच के बाद Supabase के निजी स्टोरेज में सुरक्षित रूप से सहेजे जाते हैं। सार्वजनिक सूची में केवल &ldquo;खोया&rdquo; सामान बिना नाम और फ़ोन नंबर के दिखता है; &ldquo;मिला&rdquo; सामान तथा संपर्क विवरण केवल अधिकृत स्वयंसेवकों, आयोजकों और सुपर एडमिन को दिखते हैं। महोत्सव समाप्त होने के बाद बीएचयू के नियमों के अनुसार ये रिपोर्ट हटा दी जाती हैं। किसी भी डेटा अनुरोध के लिए &ldquo;Privacy request&rdquo; विषय के साथ <a href="mailto:youthfest@bhu.ac.in?subject=Privacy%20request" class="text-primary font-bold">youthfest@bhu.ac.in</a> पर ईमेल करें।
         </p>
       </article>
     </main>

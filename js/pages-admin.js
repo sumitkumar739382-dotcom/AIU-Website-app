@@ -414,7 +414,7 @@ function renderNoticesTab(host, rerender) {
           ...state.notices.map((n) =>
             el(
               'div',
-              { className: 'editorial-row row-between-wrap' },
+              { className: 'editorial-row row-between-wrap admin-notice-row' },
               el(
                 'div',
                 { className: 'flex-1 stack-xs' },
@@ -424,7 +424,7 @@ function renderNoticesTab(host, rerender) {
               canManage
                 ? el(
                     'div',
-                    { className: 'row-wrap' },
+                    { className: 'row-wrap admin-notice-actions' },
                     el(
                       'button',
                       {
@@ -1209,7 +1209,7 @@ function renderStaffTab(host, rerender) {
                 {},
                 ...rows.map((st) => {
                   const isSelf = st.id === state.staff?.id;
-                  const resetPwIn = el('input', { type: 'password', className: 'input-field', placeholder: 'New 12+ char password', 'aria-label': `New password for ${st.userId}` });
+                  const resetPwIn = el('input', { type: 'password', className: 'input-field', placeholder: 'New 12+ char password', autocomplete: 'new-password', 'aria-label': `New password for ${st.userId}` });
                   return el(
                     'tr',
                     {},

@@ -7,6 +7,7 @@ import {
   safeTelHref,
   startTimeToMinutes,
 } from '../js/utils.js';
+import { translateSupabaseError } from '../js/api.js';
 
 describe('startTimeToMinutes', () => {
   it('parses AM/PM times accurately', () => {
@@ -78,5 +79,54 @@ describe('formatEventDate', () => {
     assert.equal(formatEventDate(null, 'en'), '');
     assert.equal(formatEventDate('invalid', 'en'), '');
     assert.equal(formatEventDate('32-13-2027', 'en'), '');
+  });
+});
+
+describe('translateSupabaseError', () => {
+  it('hides code and HTTP status for unauthenticated users on unknown errors', () => {
+    const err = Object.assign(new Error('column foo does not exist'), { code: '42703', status: 400 });
+    assert.equal(
+      translateSupabaseError(err, 'en', false),
+      'Request could not be completed. Please try again.',
+    );
+    assert.equal(
+      translateSupabaseError(err, 'hi', false),
+      'अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें।',
+    );
+  });
+
+  it('appends code and HTTP status for logged-in staff on unknown errors without leaking raw message', () => {
+    const err = Object.assign(new Error('column foo does not exist'), { code: 'PGRST204', status: 400 });
+    assert.equal(
+      translateSupabaseError(err, 'en', true),
+      'Request could not be completed. Please try again. (code: PGRST204, HTTP 400)',
+    );
+    assert.equal(
+      translateSupabaseError(err, 'hi', true),
+      'अनुरोध पूरा नहीं हो सका। कृपया पुनः प्रयास करें। (code: PGRST204, HTTP 400)',
+    );
+    assert.equal(
+      translateSupabaseError({ code: '23505' }, 'en', true),
+      'Request could not be completed. Please try again. (code: 23505)',
+    );
+    assert.equal(
+      translateSupabaseError({ status: 502 }, 'en', true),
+      'Request could not be completed. Please try again. (HTTP 502)',
+    );
+    assert.equal(
+      translateSupabaseError(new Error('unexpected failure'), 'en', true),
+      'Request could not be completed. Please try again.',
+    );
+  });
+
+  it('keeps known error translations unchanged even for logged-in staff', () => {
+    assert.equal(
+      translateSupabaseError({ code: '42501', status: 403, message: 'permission denied' }, 'en', true),
+      "You don't have permission to perform this action. Check your role or sign in again.",
+    );
+    assert.equal(
+      translateSupabaseError({ code: '401', status: 401, message: 'jwt expired' }, 'en', true),
+      'Your session expired. Please sign in again.',
+    );
   });
 });

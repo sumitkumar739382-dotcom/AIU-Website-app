@@ -15,7 +15,6 @@ import { formatCategory, formatDay, formatDuration } from '../i18n.js';
 import { icon } from '../icons.js';
 import { showToast, state, strings, toggleSavedEvent } from '../store.js';
 import {
-  cardKeyActivate,
   infoLine,
   pageTopBar,
   renderBreadcrumb,
@@ -56,16 +55,11 @@ function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
     const tailMetaParts = [dayText, timeText, venueName].filter(Boolean);
     const durationText = isCompetitionEvent(ev) ? formatBrochureTiming(ev, '') : '';
 
+    const eventHref = `/events/${encodeURIComponent(ev.id)}`;
     host.appendChild(
       el(
         'article',
-        {
-          className: 'editorial-row editorial-row-clickable stack-xs',
-          role: 'button',
-          tabIndex: 0,
-          onClick: () => navigate(`/events/${encodeURIComponent(ev.id)}`),
-          onKeydown: cardKeyActivate(() => navigate(`/events/${encodeURIComponent(ev.id)}`)),
-        },
+        { className: 'editorial-row stack-xs' },
         el(
           'div',
           { className: 'row-between' },
@@ -87,8 +81,8 @@ function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
               type: 'button',
               className: 'icon-btn',
               'aria-label': isSaved ? s.saved_in_schedule : s.save_to_schedule,
-              onClick: (e) => {
-                e.stopPropagation();
+              'aria-pressed': isSaved ? 'true' : 'false',
+              onClick: () => {
                 toggleSavedEvent(ev.id);
                 rerender();
               },
@@ -96,15 +90,19 @@ function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
             icon(isSaved ? 'bookmarkCheck' : 'bookmark', 18, isSaved ? 'text-primary' : ''),
           ),
         ),
-        el('h2', { className: 'card-heading', text: state.prefs.lang === 'hi' && ev.hindiName ? ev.hindiName : ev.title }),
-        ev.hindiName && state.prefs.lang !== 'hi'
-          ? el('div', { className: 'text-sm text-primary font-semibold', text: ev.hindiName })
-          : null,
         el(
-          'div',
-          { className: 'row-between-wrap text-xs muted-text' },
-          durationText ? el('span', { text: durationText }) : null,
-          el('span', { className: 'text-link', text: s.view_details }),
+          'a',
+          { href: eventHref, className: 'row-hit-link stack-xs' },
+          el('h2', { className: 'card-heading', text: state.prefs.lang === 'hi' && ev.hindiName ? ev.hindiName : ev.title }),
+          ev.hindiName && state.prefs.lang !== 'hi'
+            ? el('div', { className: 'text-sm text-primary font-semibold', text: ev.hindiName })
+            : null,
+          el(
+            'div',
+            { className: 'row-between-wrap text-xs muted-text' },
+            durationText ? el('span', { text: durationText }) : null,
+            el('span', { className: 'text-link', text: s.view_details }),
+          ),
         ),
       ),
     );

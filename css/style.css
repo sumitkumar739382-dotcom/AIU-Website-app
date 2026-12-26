@@ -885,6 +885,23 @@ img {
   opacity: 0.85;
 }
 
+.row-hit-link {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+
+.row-hit-link:hover {
+  text-decoration: none;
+}
+
+.row-hit-link:hover .card-heading,
+.row-hit-link:hover .font-bold {
+  color: var(--bhu-maroon-dark);
+}
+
 .editorial-row-alert {
   background: var(--alert-crimson-container);
   color: var(--on-alert-crimson-container);
@@ -2352,6 +2369,25 @@ img {
 
 .data-table td .input-field {
   min-width: 170px;
+}
+
+@media (max-width: 767px) {
+  .admin-notice-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .admin-notice-row > .flex-1 {
+    width: 100%;
+    flex: none;
+  }
+
+  .admin-notice-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+  }
 }
 
 @media (max-width: 390px) {

@@ -1,4 +1,4 @@
-// Bootstrap the first developer account in Supabase
+// Bootstrap the first super_admin account in Supabase
 // Usage: SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node seed/seed_developer_supabase.mjs <userId> <displayName> <password> [--dry-run]
 import { spawnSync } from 'node:child_process';
 
@@ -15,7 +15,7 @@ if (password.length < 12 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password
 }
 const res = spawnSync(
   process.execPath,
-  ['admin/supabase_create_staff.mjs', userId, displayName, password, 'developer', ...rest],
+  ['admin/supabase_create_staff.mjs', userId, displayName, password, 'super_admin', ...rest],
   { stdio: 'inherit' },
 );
 process.exit(res.status ?? 1);
