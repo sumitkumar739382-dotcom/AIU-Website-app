@@ -11,7 +11,7 @@ import {
   submitLostFoundReport,
 } from '../api.js';
 import { RoleGuard, showToast, state, strings } from '../store.js';
-import { cardKeyActivate, closeModal, createResilientImg, openLightbox, openModal, pageTopBar } from './common.js';
+import { cardKeyActivate, closeModal, createResilientImg, openLightbox, openModal, pageBanner } from './common.js';
 
 const ui = {
   lfItems: null,
@@ -401,11 +401,13 @@ export function renderLostFound(container, rerender) {
   const root = el(
     'div',
     { className: 'stack-md' },
-    el(
-      'div',
-      { className: 'row-between-wrap' },
-      pageTopBar(s.lost_found_title, false),
-      el(
+    pageBanner({
+      title: s.lost_found_title,
+      subtitle: s.lost_found_banner_sub,
+      kicker: s.date_pill,
+      image: '/images/img_theatre_literary_arts.webp',
+      tone: 'maroon',
+      actions: el(
         'div',
         { className: 'row-wrap' },
         endpoint
@@ -413,7 +415,7 @@ export function renderLostFound(container, rerender) {
               'button',
               {
                 type: 'button',
-                className: ui.lfLoading ? 'btn btn-outline btn-sm btn-loading' : 'btn btn-outline btn-sm',
+                className: ui.lfLoading ? 'btn page-banner-btn btn-sm btn-loading' : 'btn page-banner-btn btn-sm',
                 disabled: ui.lfLoading,
                 'aria-busy': ui.lfLoading ? 'true' : false,
                 onClick: () => {
@@ -426,13 +428,13 @@ export function renderLostFound(container, rerender) {
             )
           : null,
         endpoint
-          ? el('button', { type: 'button', className: 'btn btn-primary btn-sm', onClick: openReportForm }, icon('upload', 15), s.lf_report_btn)
+          ? el('button', { type: 'button', className: 'btn page-banner-btn-accent btn-sm', onClick: openReportForm }, icon('upload', 15), s.lf_report_btn)
           : null,
         canViewStaffLf
-          ? el('button', { type: 'button', className: 'btn btn-secondary btn-sm', onClick: () => navigate('/admin') }, icon('shield', 15), s.lf_moderate_btn)
+          ? el('button', { type: 'button', className: 'btn page-banner-btn btn-sm', onClick: () => navigate('/admin') }, icon('shield', 15), s.lf_moderate_btn)
           : null,
       ),
-    ),
+    }),
     !endpoint
       ? el(
           'div',

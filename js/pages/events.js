@@ -1,4 +1,4 @@
-// Events list and event detail page renderers
+// Events list and event detail page renderers — bold banner, scrollable filters, colour-coded cards with large time badge
 import {
   categorySlug,
   clear,
@@ -16,7 +16,7 @@ import { icon } from '../icons.js';
 import { showToast, state, strings, toggleSavedEvent } from '../store.js';
 import {
   infoLine,
-  pageTopBar,
+  pageBanner,
   renderBreadcrumb,
   sectionHeader,
   venueMapById,
@@ -28,6 +28,48 @@ const ui = {
   eventDay: 0,
   eventSavedOnly: false,
 };
+
+const CATEGORY_ICONS = {
+  music: 'music',
+  dance: 'dance',
+  theatre: 'theatre',
+  literary: 'literary',
+  'fine-arts': 'fineArts',
+  miscellaneous: 'misc',
+};
+
+const CATEGORY_IMAGES = {
+  music: '/images/img_cultural_music_dance.webp',
+  dance: '/images/img_cultural_music_dance.webp',
+  theatre: '/images/img_theatre_literary_arts.webp',
+  literary: '/images/img_theatre_literary_arts.webp',
+  'fine-arts': '/images/img_theatre_literary_arts.webp',
+  miscellaneous: '/images/img_bhu_hero_banner.webp',
+};
+
+const CATEGORY_BANNER_TONES = {
+  music: 'rani',
+  dance: 'violet',
+  theatre: 'saffron',
+  literary: 'indigo',
+  'fine-arts': 'teal',
+  miscellaneous: 'marigold',
+};
+
+function categoryIconName(slug) {
+  return CATEGORY_ICONS[slug] || 'misc';
+}
+
+function splitTimeDisplay(rawTime) {
+  const clean = String(rawTime || '').trim();
+  if (!clean) return { main: 'TBA', period: '' };
+  const ampm = clean.match(/^(\d{1,2}:\d{2})\s*(AM|PM)$/i);
+  if (ampm) return { main: ampm[1], period: ampm[2].toUpperCase() };
+  const h24 = clean.match(/^(\d{1,2}:\d{2})(?::\d{2})?$/);
+  if (h24) return { main: h24[1], period: '' };
+  if (/to be announced/i.test(clean)) return { main: 'TBA', period: '' };
+  return { main: clean, period: '' };
+}
 
 function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
   clear(host);
@@ -45,63 +87,70 @@ function renderEventListCards(host, list, venueMap, savedSet, s, rerender) {
     const venueName = venueMap.get(ev.venueId)?.name || s.to_be_announced;
     const isSaved = savedSet.has(ev.id);
     const dateLabel = ev.day > 0 ? formatEventDate(ev.day, state.prefs.lang) : '';
-    const dayText =
-      ev.day > 0
-        ? `${formatDay(state.prefs.lang, ev.day)}${dateLabel ? ` (${dateLabel})` : ''}`
-        : s.to_be_announced;
-    const timeText = ev.startTime || s.to_be_announced;
+    const dayShort = ev.day > 0 ? formatDay(state.prefs.lang, ev.day) : '';
+    const timeParts = splitTimeDisplay(ev.startTime);
     const catLabel = formatCategory(state.prefs.lang, ev.category);
-    const catSlug = categorySlug(ev.category);
-    const tailMetaParts = [dayText, timeText, venueName].filter(Boolean);
+    const catSlug = categorySlug(ev.category) || 'miscellaneous';
+    const catToneClass = `cat-tone-${CATEGORY_ICONS[catSlug] ? catSlug : 'miscellaneous'}`;
     const durationText = isCompetitionEvent(ev) ? formatBrochureTiming(ev, '') : '';
-
     const eventHref = `/events/${encodeURIComponent(ev.id)}`;
+    const primaryTitle = state.prefs.lang === 'hi' && ev.hindiName ? ev.hindiName : ev.title;
+
     host.appendChild(
       el(
         'article',
-        { className: 'editorial-row stack-xs' },
+        { className: `event-card ${catToneClass}` },
         el(
           'div',
-          { className: 'row-between' },
-          el(
-            'div',
-            { className: 'meta-line' },
-            catLabel
-              ? el('span', {
-                  className: catSlug ? `cat-label cat-label-${catSlug}` : 'cat-label',
-                  text: catLabel,
-                })
-              : null,
-            catLabel && tailMetaParts.length > 0 ? ' · ' : null,
-            tailMetaParts.join(' · '),
-          ),
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'icon-btn',
-              'aria-label': isSaved ? s.saved_in_schedule : s.save_to_schedule,
-              'aria-pressed': isSaved ? 'true' : 'false',
-              onClick: () => {
-                toggleSavedEvent(ev.id);
-                rerender();
-              },
-            },
-            icon(isSaved ? 'bookmarkCheck' : 'bookmark', 18, isSaved ? 'text-primary' : ''),
-          ),
+          { className: 'event-time-badge' },
+          el('span', { className: 'event-time-main', text: timeParts.main }),
+          timeParts.period ? el('span', { className: 'event-time-period', text: timeParts.period }) : null,
+          dayShort ? el('span', { className: 'event-time-day', text: dayShort }) : null,
+          dateLabel ? el('span', { className: 'event-time-date', text: dateLabel }) : null,
         ),
         el(
-          'a',
-          { href: eventHref, className: 'row-hit-link stack-xs' },
-          el('h2', { className: 'card-heading', text: state.prefs.lang === 'hi' && ev.hindiName ? ev.hindiName : ev.title }),
-          ev.hindiName && state.prefs.lang !== 'hi'
-            ? el('div', { className: 'text-sm text-primary font-semibold', text: ev.hindiName })
-            : null,
+          'div',
+          { className: 'event-card-body' },
           el(
             'div',
-            { className: 'row-between-wrap text-xs muted-text' },
-            durationText ? el('span', { text: durationText }) : null,
-            el('span', { className: 'text-link', text: s.view_details }),
+            { className: 'event-card-top' },
+            catLabel
+              ? el(
+                  'span',
+                  { className: 'event-cat-kicker' },
+                  icon(categoryIconName(catSlug), 15),
+                  el('span', { text: catLabel }),
+                )
+              : el('span'),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: isSaved ? 'icon-btn event-save-btn saved' : 'icon-btn event-save-btn',
+                'aria-label': isSaved ? s.saved_in_schedule : s.save_to_schedule,
+                'aria-pressed': isSaved ? 'true' : 'false',
+                onClick: () => {
+                  toggleSavedEvent(ev.id);
+                  rerender();
+                },
+              },
+              icon(isSaved ? 'bookmarkCheck' : 'bookmark', 18),
+            ),
+          ),
+          el(
+            'a',
+            { href: eventHref, className: 'row-hit-link event-card-link' },
+            el('h2', { className: 'event-card-title', text: primaryTitle }),
+            ev.hindiName && state.prefs.lang !== 'hi'
+              ? el('div', { className: 'event-card-hindi', text: ev.hindiName })
+              : null,
+            el(
+              'div',
+              { className: 'event-card-meta' },
+              el('span', { className: 'event-meta-venue' }, icon('pin', 14), venueName),
+              durationText ? el('span', { className: 'event-meta-duration', text: `· ${durationText}` }) : null,
+            ),
+            el('span', { className: 'event-card-cta', text: `${s.view_details} →` }),
           ),
         ),
       ),
@@ -134,7 +183,7 @@ export function renderEvents(container, rerender) {
     });
   }
 
-  const listHost = el('div', { className: 'editorial-list' });
+  const listHost = el('div', { className: 'event-cards-grid' });
   renderEventListCards(listHost, filteredEvents(), venueMap, savedSet, s, rerender);
 
   const searchInput = el('input', {
@@ -150,10 +199,25 @@ export function renderEvents(container, rerender) {
     },
   });
 
+  const activeBannerTone =
+    ui.eventCategory === 'All'
+      ? 'violet'
+      : CATEGORY_BANNER_TONES[categorySlug(ui.eventCategory)] || 'violet';
+  const activeBannerImg =
+    ui.eventCategory === 'All'
+      ? '/images/img_cultural_music_dance.webp'
+      : CATEGORY_IMAGES[categorySlug(ui.eventCategory)] || '/images/img_cultural_music_dance.webp';
+
   const root = el(
     'div',
     { className: 'stack-md' },
-    pageTopBar(s.nav_events, false),
+    pageBanner({
+      title: s.nav_events,
+      subtitle: s.events_banner_sub,
+      kicker: `${state.events.length} ${s.events_count_suffix} · ${s.date_pill}`,
+      image: activeBannerImg,
+      tone: activeBannerTone,
+    }),
     el(
       'div',
       { className: 'search-box' },
@@ -163,44 +227,10 @@ export function renderEvents(container, rerender) {
     ),
     el(
       'div',
-      { className: 'events-filters stack-sm' },
+      { className: 'events-filters stack-xs' },
       el(
         'div',
-        { className: 'chip-row', role: 'group', 'aria-label': s.events_filter_categories },
-        ...categories.map((cat) =>
-          el(
-            'button',
-            {
-              type: 'button',
-              className: ui.eventCategory === cat ? 'chip active' : 'chip',
-              'aria-pressed': ui.eventCategory === cat ? 'true' : 'false',
-              dataset: cat === 'All' ? undefined : { category: categorySlug(cat) },
-              onClick: () => {
-                ui.eventCategory = cat;
-                rerender();
-              },
-            },
-            cat === 'All' ? s.all_categories : formatCategory(state.prefs.lang, cat),
-          ),
-        ),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: ui.eventSavedOnly ? 'chip active' : 'chip',
-            'aria-pressed': ui.eventSavedOnly ? 'true' : 'false',
-            onClick: () => {
-              ui.eventSavedOnly = !ui.eventSavedOnly;
-              rerender();
-            },
-          },
-          icon('bookmarkCheck', 15),
-          `${s.tile_schedule} (${savedSet.size})`,
-        ),
-      ),
-      el(
-        'div',
-        { className: 'chip-row', role: 'group', 'aria-label': s.events_filter_days },
+        { className: 'chip-row-scroll', role: 'group', 'aria-label': s.events_filter_days },
         el(
           'button',
           {
@@ -212,6 +242,7 @@ export function renderEvents(container, rerender) {
               rerender();
             },
           },
+          icon('calendar', 15),
           s.all_days,
         ),
         ...days.map((d) => {
@@ -231,6 +262,45 @@ export function renderEvents(container, rerender) {
           );
         }),
       ),
+      el(
+        'div',
+        { className: 'chip-row-scroll', role: 'group', 'aria-label': s.events_filter_categories },
+        ...categories.map((cat) => {
+          const isAll = cat === 'All';
+          const slug = isAll ? 'all' : categorySlug(cat) || 'miscellaneous';
+          const toneClass = isAll ? 'cat-tone-all' : `cat-tone-${CATEGORY_ICONS[slug] ? slug : 'miscellaneous'}`;
+          const active = ui.eventCategory === cat;
+          return el(
+            'button',
+            {
+              type: 'button',
+              className: active ? `chip chip-cat ${toneClass} active` : `chip chip-cat ${toneClass}`,
+              'aria-pressed': active ? 'true' : 'false',
+              dataset: isAll ? undefined : { category: slug },
+              onClick: () => {
+                ui.eventCategory = cat;
+                rerender();
+              },
+            },
+            icon(isAll ? 'grid' : categoryIconName(slug), 15),
+            isAll ? s.all_categories : formatCategory(state.prefs.lang, cat),
+          );
+        }),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: ui.eventSavedOnly ? 'chip chip-cat cat-tone-saved active' : 'chip chip-cat cat-tone-saved',
+            'aria-pressed': ui.eventSavedOnly ? 'true' : 'false',
+            onClick: () => {
+              ui.eventSavedOnly = !ui.eventSavedOnly;
+              rerender();
+            },
+          },
+          icon('bookmarkCheck', 15),
+          `${s.tile_schedule} (${savedSet.size})`,
+        ),
+      ),
     ),
     listHost,
   );
@@ -248,7 +318,13 @@ export function renderEventDetail(container, eventId, rerender) {
       el(
         'div',
         { className: 'stack-md' },
-        pageTopBar(s.nav_events),
+        pageBanner({
+          title: s.nav_events,
+          subtitle: s.events_banner_sub,
+          image: '/images/img_cultural_music_dance.webp',
+          tone: 'violet',
+          showBack: true,
+        }),
         el(
           'div',
           { className: 'fest-card fest-card-pad empty-state stack-sm' },
@@ -266,7 +342,8 @@ export function renderEventDetail(container, eventId, rerender) {
   const performers = state.performersByEvent[ev.id] || [];
 
   const catLabel = formatCategory(state.prefs.lang, ev.category);
-  const catSlug = categorySlug(ev.category);
+  const catSlug = categorySlug(ev.category) || 'miscellaneous';
+  const catToneClass = `cat-tone-${CATEGORY_ICONS[catSlug] ? catSlug : 'miscellaneous'}`;
   const durationText = isCompetitionEvent(ev) ? formatBrochureTiming(ev, '') : '';
   const detailDateLabel = ev.day > 0 ? formatEventDate(ev.day, state.prefs.lang) : '';
   const scheduleStr =
@@ -282,24 +359,28 @@ export function renderEventDetail(container, eventId, rerender) {
       { label: s.nav_events, href: '/events' },
       { label: ev.title },
     ]),
-    pageTopBar(ev.title),
+    pageBanner({
+      title: state.prefs.lang === 'hi' && ev.hindiName ? ev.hindiName : ev.title,
+      subtitle: ev.hindiName && state.prefs.lang !== 'hi' ? ev.hindiName : scheduleStr,
+      kicker: [catLabel, durationText].filter(Boolean).join(' · '),
+      image: CATEGORY_IMAGES[catSlug] || '/images/img_cultural_music_dance.webp',
+      tone: CATEGORY_BANNER_TONES[catSlug] || 'violet',
+      showBack: true,
+    }),
     el(
       'div',
-      { className: 'editorial-section stack-sm' },
+      { className: `editorial-section fest-card fest-card-pad ${catToneClass} stack-sm` },
       el(
         'div',
-        { className: 'meta-line' },
-        catLabel
-          ? el('span', {
-              className: catSlug ? `cat-label cat-label-${catSlug}` : 'cat-label',
-              text: catLabel,
-            })
-          : null,
-        catLabel && durationText ? ' · ' : null,
-        durationText || null,
+        { className: 'row-between-wrap' },
+        el(
+          'span',
+          { className: 'event-cat-kicker' },
+          icon(categoryIconName(catSlug), 16),
+          el('span', { text: catLabel }),
+        ),
+        el('div', { className: 'text-sm font-semibold', text: scheduleStr }),
       ),
-      ev.hindiName ? el('div', { className: 'text-primary font-bold', text: ev.hindiName }) : null,
-      el('div', { className: 'text-sm', text: scheduleStr }),
       venue
         ? el(
             'div',

@@ -3,14 +3,20 @@ import { clear, el, safeHttpsUrl } from '../utils.js';
 import { icon } from '../icons.js';
 import { HOSTELS } from '../static-content.js';
 import { strings } from '../store.js';
-import { createResilientImg, pageTopBar, sectionHeader } from './common.js';
+import { createResilientImg, pageBanner, sectionHeader } from './common.js';
 
 export function renderAccommodation(container) {
   const s = strings();
   const root = el(
     'div',
     { className: 'stack-md' },
-    pageTopBar(s.accommodation_title, false),
+    pageBanner({
+      title: s.accommodation_title,
+      subtitle: s.accommodation_banner_sub,
+      kicker: `${HOSTELS.length} · BHU`,
+      image: '/images/img_bhu_hero_banner.webp',
+      tone: 'marigold',
+    }),
     sectionHeader(s.accommodation_subtitle, '', String(HOSTELS.length)),
     el(
       'div',

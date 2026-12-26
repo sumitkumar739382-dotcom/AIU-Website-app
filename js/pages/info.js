@@ -3,7 +3,7 @@ import { clear, el, safeMailtoHref } from '../utils.js';
 import { icon } from '../icons.js';
 import { OFFICIAL_MESSAGES } from '../static-content.js';
 import { state, strings } from '../store.js';
-import { createResilientImg, infoLine, pageTopBar, sectionHeader } from './common.js';
+import { createResilientImg, infoLine, pageBanner, sectionHeader } from './common.js';
 
 const ui = {
   committeeSearch: '',
@@ -17,7 +17,14 @@ export function renderMessages(container, rerender) {
   const root = el(
     'div',
     { className: 'stack-md' },
-    pageTopBar(s.messages_title),
+    pageBanner({
+      title: s.messages_title,
+      subtitle: s.messages_banner_sub,
+      kicker: s.date_pill,
+      image: '/images/img_bhu_hero_banner.webp',
+      tone: 'indigo',
+      showBack: true,
+    }),
     sectionHeader(s.dignitary_messages_heading, '', String(OFFICIAL_MESSAGES.length)),
     el(
       'div',
@@ -115,7 +122,14 @@ export function renderCommittee(container, rerender) {
   const root = el(
     'div',
     { className: 'stack-md' },
-    pageTopBar(s.committee_title),
+    pageBanner({
+      title: s.committee_title,
+      subtitle: s.committee_banner_sub,
+      kicker: s.date_pill,
+      image: '/images/img_bhu_hero_banner.webp',
+      tone: 'violet',
+      showBack: true,
+    }),
     el(
       'div',
       { className: 'search-box' },
@@ -192,7 +206,14 @@ export function renderRulesInfo(container) {
   const root = el(
     'div',
     { className: 'stack-md' },
-    pageTopBar(s.rules_info_title),
+    pageBanner({
+      title: s.rules_info_title,
+      subtitle: s.rules_info_banner_sub,
+      kicker: s.date_pill,
+      image: '/images/img_theatre_literary_arts.webp',
+      tone: 'saffron',
+      showBack: true,
+    }),
     el(
       'section',
       { className: 'editorial-section stack-sm prose-measure' },
@@ -303,7 +324,14 @@ export function renderAbout(container, rerender) {
   const root = el(
     'div',
     { className: 'stack-md' },
-    pageTopBar(s.about_festival_title),
+    pageBanner({
+      title: s.about_festival_title,
+      subtitle: s.about_banner_sub,
+      kicker: s.date_pill,
+      image: '/images/img_bhu_hero_banner.webp',
+      tone: 'rani',
+      showBack: true,
+    }),
     el(
       'section',
       { className: 'editorial-section stack-sm prose-measure' },

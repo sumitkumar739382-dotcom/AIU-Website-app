@@ -272,6 +272,21 @@ const EN = {
   fest_showcase_arts_sub: 'Plays, debates, quiz, painting & rangoli',
   fest_showcase_campus_title: 'BHU Campus & Venues',
   fest_showcase_campus_sub: 'Explore halls & campus directions',
+  events_banner_sub: 'Filter by day or discipline across music, dance, theatre, literary and fine arts.',
+  venues_banner_sub: 'Interactive campus map, stage locations and directions across BHU.',
+  notices_banner_sub: 'Live schedule updates, pinned announcements and festival alerts.',
+  help_banner_sub: 'Festival desk, campus emergency contacts and quick answers.',
+  accommodation_banner_sub: 'Designated BHU hostels with direct Google Maps links.',
+  gallery_banner_sub: 'Moments and stage highlights across all five days of the festival.',
+  lost_found_banner_sub: 'Check reported lost items or submit a lost or found report securely.',
+  messages_banner_sub: 'Official welcome messages from AIU & BHU dignitaries.',
+  committee_banner_sub: 'Patron, office bearers and organising teams behind the festival.',
+  rules_info_banner_sub: 'Eligibility, cultural procession, stay, safety and appeals.',
+  about_banner_sub: 'Learn about Kashi Yuva Mahotsav, AIU and Banaras Hindu University.',
+  settings_banner_sub: 'Manage your saved schedule, language and app installation.',
+  notice_type_general: 'General',
+  notice_type_event: 'Event Update',
+  notice_type_alert: 'Alert',
 };
 
 const HI = {
@@ -547,6 +562,21 @@ const HI = {
   fest_showcase_arts_sub: 'नाटक, वाद-विवाद, क्विज़, चित्रकला व रंगोली',
   fest_showcase_campus_title: 'BHU परिसर व स्थल',
   fest_showcase_campus_sub: 'सभागार और परिसर के रास्ते देखें',
+  events_banner_sub: 'संगीत, नृत्य, रंगमंच, साहित्य और ललित कला की प्रतियोगिताएँ दिन व श्रेणी के अनुसार देखें।',
+  venues_banner_sub: 'बीएचयू परिसर मानचित्र, सभागार और दिशा-निर्देश।',
+  notices_banner_sub: 'प्रमुख घोषणाएँ, कार्यक्रम अपडेट और महोत्सव चेतावनियाँ।',
+  help_banner_sub: 'महोत्सव सहायता डेस्क, आपातकालीन नंबर और सामान्य प्रश्न।',
+  accommodation_banner_sub: 'महोत्सव हेतु चिह्नित बीएचयू छात्रावास और Google Maps लिंक।',
+  gallery_banner_sub: 'महोत्सव के पाँचों दिनों की झलकियाँ और मंचीय तस्वीरें।',
+  lost_found_banner_sub: 'खोए सामान की सूची देखें या सुरक्षित रूप से रिपोर्ट दर्ज करें।',
+  messages_banner_sub: 'AIU व BHU के गणमान्य व्यक्तियों के आधिकारिक संदेश।',
+  committee_banner_sub: 'संरक्षक, पदाधिकारी एवं आयोजन समिति के सदस्य।',
+  rules_info_banner_sub: 'पात्रता, सांस्कृतिक शोभायात्रा, आवास, सुरक्षा व अपील।',
+  about_banner_sub: 'काशी युवा महोत्सव, AIU और काशी हिन्दू विश्वविद्यालय का परिचय।',
+  settings_banner_sub: 'अपनी सहेजी गई समय-सारणी, भाषा और ऐप इंस्टॉल प्रबंधन।',
+  notice_type_general: 'सामान्य',
+  notice_type_event: 'प्रतियोगिता अपडेट',
+  notice_type_alert: 'चेतावनी',
 };
 
 export function getStrings(lang) {

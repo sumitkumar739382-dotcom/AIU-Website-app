@@ -1,9 +1,20 @@
-// Help page renderer — flat hairline-divided contacts, emergency numbers, FAQ, and staff link
+// Help page renderer — bold banner, compact contact cards with round call/email buttons, emergency numbers & FAQ
 import { clear, el, navigate, safeMailtoHref, safeTelHref } from '../utils.js';
 import { icon } from '../icons.js';
 import { BHU_EMERGENCY_GROUPS, FAQ_ITEMS } from '../static-content.js';
 import { state, strings } from '../store.js';
-import { pageTopBar, sectionHeader } from './common.js';
+import { pageBanner, sectionHeader } from './common.js';
+
+function getInitials(name) {
+  const words = String(name || '')
+    .replace(/^(prof\.|dr\.|shri|smt\.|mr\.|ms\.|mrs\.)\s*/i, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'KY';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
+}
 
 export function renderHelp(container) {
   const s = strings();
@@ -11,92 +22,147 @@ export function renderHelp(container) {
   const faqs = FAQ_ITEMS[state.prefs.lang] || FAQ_ITEMS.en;
 
   const quickLinks = [
-    { path: '/settings', label: s.settings_title },
-    { path: '/committee', label: s.tile_committee },
-    { path: '/rules-info', label: s.tile_rules_info },
-    { path: '/about', label: s.tile_about },
-    { path: '/accommodation', label: s.tile_accommodation },
+    { path: '/settings', label: s.settings_title, icon: 'settings' },
+    { path: '/committee', label: s.tile_committee, icon: 'users' },
+    { path: '/rules-info', label: s.tile_rules_info, icon: 'gavel' },
+    { path: '/about', label: s.tile_about, icon: 'info' },
+    { path: '/accommodation', label: s.tile_accommodation, icon: 'building' },
   ];
 
   const root = el(
     'div',
     { className: 'stack-lg' },
-    pageTopBar(s.nav_help, false),
+    pageBanner({
+      title: s.nav_help,
+      subtitle: s.help_banner_sub,
+      kicker: s.date_pill,
+      image: '/images/img_bhu_hero_banner.webp',
+      tone: 'maroon',
+    }),
     el(
       'nav',
-      { className: 'more-links-list', 'aria-label': s.more_links_heading },
+      { className: 'help-quick-nav', 'aria-label': s.more_links_heading },
       ...quickLinks.map((lnk) =>
-        el('a', { href: lnk.path, className: 'more-link-item', text: lnk.label }),
+        el(
+          'a',
+          { href: lnk.path, className: 'help-quick-link' },
+          icon(lnk.icon, 16),
+          el('span', { text: lnk.label }),
+        ),
       ),
     ),
     el(
       'section',
-      { className: 'editorial-section stack-sm' },
+      { className: 'stack-sm' },
       sectionHeader(s.emergency_contacts_title),
       el(
         'div',
-        { className: 'editorial-list' },
+        { className: 'contact-cards-grid' },
         ...(contacts.length > 0
-          ? contacts.map((c) =>
-              el(
-                'div',
-                { className: 'editorial-row stack-xs' },
+          ? contacts.map((c) => {
+              const callHref = c.phone ? safeTelHref(c.phone) : '';
+              const mailHref = c.email ? safeMailtoHref(c.email, s.welcome_title) : '';
+              return el(
+                'article',
+                { className: 'contact-card' },
+                el('div', { className: 'contact-avatar', 'aria-hidden': 'true', text: getInitials(c.name) }),
                 el(
                   'div',
-                  { className: 'stack-xs' },
-                  el('div', { className: 'font-bold', text: c.name }),
+                  { className: 'contact-card-info' },
+                  el('h3', { className: 'contact-card-name', text: c.name }),
+                  c.role ? el('div', { className: 'contact-card-role', text: c.role }) : null,
                   el('div', {
-                    className: 'text-sm muted-text',
-                    text: [c.role, c.phone || c.email || s.to_be_announced].filter(Boolean).join(' · '),
+                    className: 'contact-card-detail',
+                    text: c.phone || c.email || s.to_be_announced,
                   }),
                 ),
-                c.phone
-                  ? el('div', { className: 'row-wrap' }, el('a', { href: safeTelHref(c.phone), className: 'btn btn-danger btn-sm' }, s.call_now))
-                  : c.email
-                    ? el(
-                        'div',
-                        { className: 'row-wrap' },
-                        el(
-                          'a',
-                          { href: safeMailtoHref(c.email, s.welcome_title), className: 'btn btn-outline btn-sm' },
-                          s.email_now,
-                        ),
-                      )
-                    : null,
-              ),
-            )
+                callHref || mailHref
+                  ? el(
+                      'div',
+                      { className: 'contact-card-actions' },
+                      callHref
+                        ? el(
+                            'a',
+                            {
+                              href: callHref,
+                              className: 'contact-round-btn contact-round-call',
+                              'aria-label': `${s.call_now}: ${c.name}`,
+                              title: s.call_now,
+                            },
+                            icon('phone', 18),
+                          )
+                        : null,
+                      mailHref
+                        ? el(
+                            'a',
+                            {
+                              href: mailHref,
+                              className: 'contact-round-btn contact-round-mail',
+                              'aria-label': `${s.email_now}: ${c.name}`,
+                              title: s.email_now,
+                            },
+                            icon('mail', 18),
+                          )
+                        : null,
+                    )
+                  : null,
+              );
+            })
           : state.emergencyContacts.map((ec) =>
               el(
-                'div',
-                { className: 'editorial-row stack-xs' },
+                'article',
+                { className: 'contact-card' },
+                el('div', { className: 'contact-avatar contact-avatar-alert', 'aria-hidden': 'true' }, icon('shield', 18)),
                 el(
                   'div',
-                  { className: 'stack-xs' },
-                  el('div', { className: 'font-bold', text: ec.label }),
-                  el('div', { className: 'text-danger font-semibold text-sm', text: ec.phone }),
+                  { className: 'contact-card-info' },
+                  el('h3', { className: 'contact-card-name', text: ec.label }),
+                  el('div', { className: 'contact-card-detail text-danger font-semibold', text: ec.phone }),
                 ),
-                el('div', { className: 'row-wrap' }, el('a', { href: safeTelHref(ec.phone), className: 'btn btn-danger btn-sm' }, s.call_now)),
+                el(
+                  'div',
+                  { className: 'contact-card-actions' },
+                  el(
+                    'a',
+                    {
+                      href: safeTelHref(ec.phone),
+                      className: 'contact-round-btn contact-round-call',
+                      'aria-label': `${s.call_now}: ${ec.label}`,
+                      title: s.call_now,
+                    },
+                    icon('phone', 18),
+                  ),
+                ),
               ),
             )),
       ),
     ),
     el(
       'section',
-      { className: 'editorial-section stack-sm' },
+      { className: 'stack-sm' },
       sectionHeader(s.emergency_bhu_title),
       el(
         'div',
-        { className: 'editorial-list' },
+        { className: 'contact-cards-grid' },
         ...BHU_EMERGENCY_GROUPS.map((g) =>
           el(
-            'div',
-            { className: 'editorial-row stack-xs' },
-            el('div', { className: 'font-bold text-sm', text: g.title }),
+            'article',
+            { className: 'contact-card contact-card-group' },
             el(
               'div',
-              { className: 'row-wrap' },
-              ...g.phones.map((num) =>
-                el('a', { href: safeTelHref(num), className: 'btn btn-outline btn-sm emergency-num-link' }, num),
+              { className: 'contact-card-info' },
+              el('h3', { className: 'contact-card-name', text: g.title }),
+              el(
+                'div',
+                { className: 'row-wrap mt-sm' },
+                ...g.phones.map((num) =>
+                  el(
+                    'a',
+                    { href: safeTelHref(num), className: 'btn btn-outline btn-sm emergency-num-link' },
+                    icon('phone', 14),
+                    num,
+                  ),
+                ),
               ),
             ),
           ),
@@ -105,7 +171,7 @@ export function renderHelp(container) {
     ),
     el(
       'section',
-      { className: 'editorial-section stack-sm' },
+      { className: 'stack-sm' },
       sectionHeader(s.faq_title),
       el(
         'div',

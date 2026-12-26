@@ -5,7 +5,7 @@ import { icon } from '../icons.js';
 import { setLanguage, state, strings, toggleSavedEvent } from '../store.js';
 import {
   buildInstallCard,
-  pageTopBar,
+  pageBanner,
   sectionHeader,
   venueMapById,
 } from './common.js';
@@ -20,7 +20,14 @@ export function renderSettings(container, rerender) {
   const root = el(
     'div',
     { className: 'stack-lg' },
-    pageTopBar(s.settings_title),
+    pageBanner({
+      title: s.settings_title,
+      subtitle: s.settings_banner_sub,
+      kicker: s.date_pill,
+      image: '/images/img_cultural_music_dance.webp',
+      tone: 'ganga',
+      showBack: true,
+    }),
     el(
       'section',
       { className: 'editorial-section stack-sm' },

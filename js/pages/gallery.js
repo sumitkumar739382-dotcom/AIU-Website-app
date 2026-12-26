@@ -4,7 +4,7 @@ import { formatDay } from '../i18n.js';
 import { resolveGalleryImage } from '../static-content.js';
 import { fetchDriveImages, getCachedDriveImages } from '../api.js';
 import { driveUrl, state, strings } from '../store.js';
-import { cardKeyActivate, createResilientImg, openLightbox, pageTopBar } from './common.js';
+import { cardKeyActivate, createResilientImg, openLightbox, pageBanner } from './common.js';
 
 const ui = {
   galleryDay: 0,
@@ -69,7 +69,13 @@ export function renderGallery(container, rerender) {
   const root = el(
     'div',
     { className: 'stack-md' },
-    pageTopBar(s.gallery_title, false),
+    pageBanner({
+      title: s.gallery_title,
+      subtitle: s.gallery_banner_sub,
+      kicker: s.date_pill,
+      image: '/images/img_cultural_music_dance.webp',
+      tone: 'teal',
+    }),
     dUrl && ui.driveLoading
       ? el('p', { className: 'm-0 text-sm muted-text', 'aria-live': 'polite', text: s.gallery_loading_more })
       : dUrl && ui.driveError
@@ -93,7 +99,7 @@ export function renderGallery(container, rerender) {
         : null,
     el(
       'div',
-      { className: 'chip-row', role: 'group', 'aria-label': s.all_days },
+      { className: 'chip-row-scroll', role: 'group', 'aria-label': s.all_days },
       el(
         'button',
         {

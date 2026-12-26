@@ -26,6 +26,62 @@ export function pageTopBar(title, showBack = true) {
   );
 }
 
+export function pageBanner({
+  title,
+  subtitle = '',
+  kicker = '',
+  image = '/images/img_bhu_hero_banner.webp',
+  tone = 'violet',
+  showBack = false,
+  actions = null,
+}) {
+  const safeImg = safeMediaUrl(image) || '/images/img_bhu_hero_banner.webp';
+  return el(
+    'header',
+    { className: `page-banner page-banner-${tone}` },
+    el('img', {
+      src: safeImg,
+      alt: '',
+      className: 'page-banner-bg',
+      width: '1200',
+      height: '480',
+      loading: 'eager',
+      decoding: 'async',
+      'aria-hidden': 'true',
+      referrerpolicy: 'no-referrer',
+    }),
+    el('div', { className: 'page-banner-scrim', 'aria-hidden': 'true' }),
+    el(
+      'div',
+      { className: 'page-banner-inner' },
+      el(
+        'div',
+        { className: 'page-banner-main' },
+        showBack
+          ? el(
+              'button',
+              {
+                type: 'button',
+                className: 'page-banner-back',
+                'aria-label': strings().back_cd,
+                onClick: () => (window.history.length > 1 ? window.history.back() : navigate('/')),
+              },
+              icon('back', 20),
+            )
+          : null,
+        el(
+          'div',
+          { className: 'page-banner-copy' },
+          kicker ? el('span', { className: 'page-banner-kicker', text: kicker }) : null,
+          el('h1', { className: 'page-banner-title', text: title }),
+          subtitle ? el('p', { className: 'page-banner-sub', text: subtitle }) : null,
+        ),
+      ),
+      actions ? el('div', { className: 'page-banner-actions' }, actions) : null,
+    ),
+  );
+}
+
 export function sectionHeader(title, iconName = '', trailing = '') {
   return el(
     'div',

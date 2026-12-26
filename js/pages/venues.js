@@ -8,7 +8,7 @@ import {
   cardKeyActivate,
   createResilientImg,
   liveStatusBadge,
-  pageTopBar,
+  pageBanner,
   renderBreadcrumb,
   sectionHeader,
 } from './common.js';
@@ -308,7 +308,13 @@ export function renderVenues(container) {
   const root = el(
     'div',
     { className: 'stack-md venues-page' },
-    pageTopBar(s.nav_venues, false),
+    pageBanner({
+      title: s.nav_venues,
+      subtitle: s.venues_banner_sub,
+      kicker: venueCountLabel || s.date_pill,
+      image: '/images/img_bhu_hero_banner.webp',
+      tone: 'teal',
+    }),
     buildGoogleVenueMap(state.venues, s),
     sectionHeader(s.all_venues_heading, '', venueCountLabel),
     el(
@@ -320,34 +326,38 @@ export function renderVenues(container) {
         return el(
           'article',
           {
-            className: 'venue-item stack-xs',
+            className: 'venue-item venue-card',
             role: 'button',
             tabIndex: 0,
             onClick: () => navigate(`/venues/${encodeURIComponent(v.id)}`),
             onKeydown: cardKeyActivate(() => navigate(`/venues/${encodeURIComponent(v.id)}`)),
           },
-          photo
-            ? el(
-                'div',
-                { className: 'venue-photo-box' },
-                createResilientImg({
-                  src: photo,
-                  alt: v.name,
-                  width: '800',
-                  height: '450',
-                  loading: 'lazy',
-                }),
-              )
-            : null,
           el(
             'div',
-            { className: 'row-between-wrap text-xs' },
-            el('span', { className: 'muted-text font-semibold', text: capText }),
-            liveStatusBadge(v.liveStatus) || null,
+            { className: 'venue-photo-box venue-photo-hero' },
+            createResilientImg({
+              src: photo || '/images/img_bhu_hero_banner.webp',
+              alt: v.name,
+              width: '800',
+              height: '450',
+              loading: 'lazy',
+            }),
+            el(
+              'div',
+              { className: 'venue-photo-overlay' },
+              liveStatusBadge(v.liveStatus)
+                ? el('div', { className: 'venue-overlay-status' }, liveStatusBadge(v.liveStatus))
+                : null,
+              el('h2', { className: 'venue-overlay-title', text: v.name }),
+              el('span', { className: 'venue-overlay-cap', text: capText }),
+            ),
           ),
-          el('h2', { className: 'card-heading', text: v.name }),
-          el('p', { className: 'm-0 text-sm muted-text', text: v.description || s.to_be_announced }),
-          el('div', { className: 'text-sm text-link font-semibold', text: s.view_details }),
+          el(
+            'div',
+            { className: 'venue-card-body stack-xs' },
+            el('p', { className: 'm-0 text-sm muted-text', text: v.description || s.to_be_announced }),
+            el('div', { className: 'text-sm text-link font-semibold', text: `${s.view_details} →` }),
+          ),
         );
       }),
     ),
@@ -365,7 +375,13 @@ export function renderVenueDetail(container, venueId) {
       el(
         'div',
         { className: 'stack-md' },
-        pageTopBar(s.nav_venues),
+        pageBanner({
+          title: s.nav_venues,
+          subtitle: s.venues_banner_sub,
+          image: '/images/img_bhu_hero_banner.webp',
+          tone: 'teal',
+          showBack: true,
+        }),
         el('div', { className: 'fest-card fest-card-pad empty-state', text: s.empty_results }),
       ),
     );
@@ -385,22 +401,15 @@ export function renderVenueDetail(container, venueId) {
       { label: s.nav_venues, href: '/venues' },
       { label: venue.name },
     ]),
-    pageTopBar(venue.name),
-    el(
-      'div',
-      { className: 'row-wrap meta-line' },
-      liveStatusBadge(venue.liveStatus) || (venue.qrOnBrochure ? el('span', { text: s.brochure_qr_badge }) : null),
-      el('span', {
-        text: venue.capacity > 0 ? `${s.capacity_prefix} ${venue.capacity}` : s.to_be_announced,
-      }),
-    ),
-    photo
-      ? el(
-          'div',
-          { className: 'venue-photo-box' },
-          createResilientImg({ src: photo, alt: venue.name, width: '900', height: '506', loading: 'lazy' }),
-        )
-      : el('div', { className: 'fest-media-placeholder' }, el('span', { text: s.to_be_announced })),
+    pageBanner({
+      title: venue.name,
+      subtitle: venue.capacity > 0 ? `${s.capacity_prefix} ${venue.capacity}` : s.to_be_announced,
+      kicker: venue.qrOnBrochure ? s.brochure_qr_badge : s.nav_venues,
+      image: photo || '/images/img_bhu_hero_banner.webp',
+      tone: 'teal',
+      showBack: true,
+      actions: liveStatusBadge(venue.liveStatus) || null,
+    }),
     el('p', { className: 'm-0 leading-relaxed prose-measure', text: venue.description || s.to_be_announced }),
     el(
       'div',
