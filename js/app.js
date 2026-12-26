@@ -410,7 +410,7 @@ function renderShell() {
     footer.appendChild(
       el('p', {
         className: 'footer-credit',
-        text: 'Kashi Yuva Mahotsav 2027 · Banaras Hindu University, Varanasi',
+        text: '© 2027 Office of the Dean of Students, Banaras Hindu University, Varanasi · Kashi Yuva Mahotsav 2027',
       }),
     );
   }

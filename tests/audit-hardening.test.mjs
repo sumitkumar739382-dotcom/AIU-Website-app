@@ -144,4 +144,31 @@ describe('Launch audit hardening', () => {
     assert.equal(fs.existsSync('public/assets/aistudio/image_b8cec708.png'), false);
     assert.equal(fs.existsSync('public/assets/aistudio/image_fa01fdfc.png'), false);
   });
+
+  it('enforces 8-character minimum staff passwords, Dean of Students copyright, exclusive committee accordion, and removes My Contingent from settings', async () => {
+    const { isStrongStaffPassword } = await import('../js/utils.js');
+    assert.equal(isStrongStaffPassword('Abcd1234'), true);
+    assert.equal(isStrongStaffPassword('Abcd1234567890'), true);
+    assert.equal(isStrongStaffPassword('Abcd123'), false);
+    assert.equal(isStrongStaffPassword('abcdefgh'), false);
+    assert.equal(isStrongStaffPassword('12345678'), false);
+    assert.equal(isStrongStaffPassword(''), false);
+
+    const mig13 = fs.readFileSync('supabase/migrations/0013_password_min_8.sql', 'utf8');
+    const setup = fs.readFileSync('supabase/setup_all.sql', 'utf8');
+    assert.match(mig13, /length\(coalesce\(p_password, ''\)\) < 8/);
+    assert.match(mig13, /length\(coalesce\(p_new_password, ''\)\) < 8/);
+    assert.match(setup, /0013_password_min_8\.sql/);
+
+    const appJs = fs.readFileSync('js/app.js', 'utf8');
+    assert.match(appJs, /© 2027 Office of the Dean of Students, Banaras Hindu University/);
+
+    const infoJs = fs.readFileSync('js/pages/info.js', 'utf8');
+    assert.match(infoJs, /name:\s*'festival-committees'/);
+    assert.match(infoJs, /other\.open\s*=\s*false/);
+
+    const settingsJs = fs.readFileSync('js/pages/settings.js', 'utf8');
+    assert.doesNotMatch(settingsJs, /contingent_setting/);
+    assert.doesNotMatch(settingsJs, /setMyContingent/);
+  });
 });

@@ -425,7 +425,7 @@ export function navigate(path) {
  */
 export function isStrongStaffPassword(pw) {
   const s = String(pw || '');
-  return s.length >= 12 && /[A-Za-z]/.test(s) && /[0-9]/.test(s);
+  return s.length >= 8 && /[A-Za-z]/.test(s) && /[0-9]/.test(s);
 }
 
 /**

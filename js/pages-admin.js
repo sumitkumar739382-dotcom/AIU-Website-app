@@ -256,7 +256,7 @@ function renderForcePasswordChange(container, rerender) {
     className: 'input-field',
     autocomplete: 'new-password',
     required: true,
-    minLength: '12',
+    minLength: '8',
   });
   const confirmPw = el('input', {
     id: 'confirm-own-pw',
@@ -264,7 +264,7 @@ function renderForcePasswordChange(container, rerender) {
     className: 'input-field',
     autocomplete: 'new-password',
     required: true,
-    minLength: '12',
+    minLength: '8',
   });
   const errBox = el('div', { id: 'force-pw-error', className: 'field-error hidden', role: 'alert' });
   const btn = el('button', { type: 'submit', className: 'btn btn-primary btn-full', text: 'Update Password' });
@@ -279,7 +279,7 @@ function renderForcePasswordChange(container, rerender) {
         newPw.removeAttribute('aria-invalid');
         confirmPw.removeAttribute('aria-invalid');
         if (!isStrongStaffPassword(newPw.value)) {
-          errBox.textContent = 'Password must be at least 12 characters with at least one letter and one number.';
+          errBox.textContent = 'Password must be at least 8 characters with at least one letter and one number.';
           errBox.classList.remove('hidden');
           newPw.setAttribute('aria-invalid', 'true');
           newPw.setAttribute('aria-describedby', 'force-pw-error');
@@ -310,7 +310,7 @@ function renderForcePasswordChange(container, rerender) {
       },
     },
     el('h2', { className: 'card-heading-display', text: 'Change Temporary Password' }),
-    el('p', { className: 'text-sm muted-text m-0', text: 'For security, please set a new password (12+ characters with at least one letter and one digit).' }),
+    el('p', { className: 'text-sm muted-text m-0', text: 'For security, please set a new password (8+ characters with at least one letter and one digit).' }),
     fieldGroup('new-own-pw', 'New password', newPw),
     fieldGroup('confirm-own-pw', 'Confirm new password', confirmPw),
     errBox,
@@ -1145,7 +1145,7 @@ function renderStaffTab(host, rerender) {
 
   const uidIn = el('input', { id: 'st-uid', type: 'text', className: 'input-field', placeholder: 'e.g. stage_coord1', autocomplete: 'off', required: true });
   const nameIn = el('input', { id: 'st-name', type: 'text', className: 'input-field', placeholder: 'Full Name', autocomplete: 'off', required: true });
-  const pwIn = el('input', { id: 'st-pw', type: 'password', className: 'input-field', placeholder: 'Min 12 chars, letters + digits', autocomplete: 'new-password', required: true, minLength: '12' });
+  const pwIn = el('input', { id: 'st-pw', type: 'password', className: 'input-field', placeholder: 'Min 8 chars, letters + digits', autocomplete: 'new-password', required: true, minLength: '8' });
   const roleSel = el(
     'select',
     { id: 'st-role', className: 'input-field' },
@@ -1161,7 +1161,7 @@ function renderStaffTab(host, rerender) {
       onSubmit: async (e) => {
         e.preventDefault();
         if (!isStrongStaffPassword(pwIn.value)) {
-          showToast('Password must be 12+ characters with at least one letter and one digit.', 'error');
+          showToast('Password must be 8+ characters with at least one letter and one digit.', 'error');
           pwIn.focus();
           return;
         }
@@ -1209,7 +1209,7 @@ function renderStaffTab(host, rerender) {
                 {},
                 ...rows.map((st) => {
                   const isSelf = st.id === state.staff?.id;
-                  const resetPwIn = el('input', { type: 'password', className: 'input-field', placeholder: 'New 12+ char password', autocomplete: 'new-password', 'aria-label': `New password for ${st.userId}` });
+                  const resetPwIn = el('input', { type: 'password', className: 'input-field', placeholder: 'New 8+ char password', autocomplete: 'new-password', minLength: '8', 'aria-label': `New password for ${st.userId}` });
                   return el(
                     'tr',
                     {},
@@ -1290,7 +1290,7 @@ function renderStaffTab(host, rerender) {
                               disabled: isSelf,
                               onClick: async (ev) => {
                                 if (!isStrongStaffPassword(resetPwIn.value)) {
-                                  showToast('Password must be 12+ characters with at least one letter and one digit.', 'error');
+                                  showToast('Password must be 8+ characters with at least one letter and one digit.', 'error');
                                   resetPwIn.focus();
                                   return;
                                 }

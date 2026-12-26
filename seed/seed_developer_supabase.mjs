@@ -5,12 +5,12 @@ import { spawnSync } from 'node:child_process';
 const args = process.argv.slice(2);
 if (args.length < 3) {
   console.error('Usage: node seed/seed_developer_supabase.mjs <userId> <displayName> <password> [--dry-run]');
-  console.error('Password must be at least 12 characters and contain at least one letter and one digit.');
+  console.error('Password must be at least 8 characters and contain at least one letter and one digit.');
   process.exit(1);
 }
 const [userId, displayName, password, ...rest] = args;
-if (password.length < 12 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-  console.error('Password must be at least 12 characters and contain at least one letter and one digit.');
+if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+  console.error('Password must be at least 8 characters and contain at least one letter and one digit.');
   process.exit(1);
 }
 const res = spawnSync(

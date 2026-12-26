@@ -360,7 +360,17 @@ export function renderAbout(container, rerender) {
             ...committees.map((c) =>
               el(
                 'details',
-                { className: 'accordion-item' },
+                {
+                  className: 'accordion-item',
+                  name: 'festival-committees',
+                  onToggle: (e) => {
+                    const current = e.currentTarget;
+                    if (!current.open || !current.parentElement) return;
+                    current.parentElement.querySelectorAll('details[open]').forEach((other) => {
+                      if (other !== current) other.open = false;
+                    });
+                  },
+                },
                 el('summary', { className: 'accordion-summary' }, el('span', { text: c.name }), icon('chevronRight', 16)),
                 el(
                   'div',

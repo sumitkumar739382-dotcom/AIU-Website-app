@@ -1,12 +1,10 @@
-// Settings page renderer — flat editorial layout (Language, My Schedule, My Contingent, PWA Install, Privacy)
+// Settings page renderer — flat editorial layout (Language, My Schedule, PWA Install, Privacy)
 import { clear, downloadEventIcs, el } from '../utils.js';
 import { formatDay } from '../i18n.js';
 import { icon } from '../icons.js';
-import { setLanguage, setMyContingent, state, strings, toggleSavedEvent } from '../store.js';
+import { setLanguage, state, strings, toggleSavedEvent } from '../store.js';
 import {
   buildInstallCard,
-  closeModal,
-  openModal,
   pageTopBar,
   sectionHeader,
   venueMapById,
@@ -16,48 +14,6 @@ export function renderSettings(container, rerender) {
   const s = strings();
   const venueMap = venueMapById();
   const savedEvents = state.events.filter((e) => state.prefs.savedEventIds.includes(e.id));
-  const myContingent = state.contingents.find((c) => c.id === state.prefs.myContingentId);
-
-  const openContingentPicker = () => {
-    openModal(
-      el(
-        'div',
-        { className: 'stack-sm' },
-        el('h2', { className: 'card-heading', text: s.contingent_setting }),
-        el(
-          'button',
-          {
-            type: 'button',
-            className: !state.prefs.myContingentId ? 'btn btn-primary btn-full' : 'btn btn-outline btn-full',
-            onClick: () => {
-              setMyContingent('');
-              closeModal();
-              rerender();
-            },
-          },
-          s.not_selected,
-        ),
-        ...state.contingents.map((c) =>
-          el(
-            'button',
-            {
-              type: 'button',
-              className: c.id === state.prefs.myContingentId ? 'btn btn-primary btn-full' : 'btn btn-outline btn-full',
-              onClick: () => {
-                setMyContingent(c.id);
-                closeModal();
-                rerender();
-              },
-            },
-            `${c.universityName} (${c.state})`,
-          ),
-        ),
-        el('button', { type: 'button', className: 'btn btn-ghost', onClick: () => closeModal() }, s.close_button),
-      ),
-      false,
-      s.contingent_setting,
-    );
-  };
 
   const installBlock = buildInstallCard(rerender, true);
 
@@ -136,20 +92,6 @@ export function renderSettings(container, rerender) {
           { className: 'chip-row', role: 'group', 'aria-label': s.language_setting },
           el('button', { type: 'button', className: state.prefs.lang === 'en' ? 'chip active' : 'chip', 'aria-pressed': state.prefs.lang === 'en' ? 'true' : 'false', onClick: () => { setLanguage('en'); rerender(); } }, 'English'),
           el('button', { type: 'button', className: state.prefs.lang === 'hi' ? 'chip active' : 'chip', 'aria-pressed': state.prefs.lang === 'hi' ? 'true' : 'false', onClick: () => { setLanguage('hi'); rerender(); } }, 'हिन्दी'),
-        ),
-      ),
-      el(
-        'div',
-        { className: 'stack-xs' },
-        el('div', { className: 'font-bold', text: s.contingent_setting }),
-        el(
-          'div',
-          {},
-          el(
-            'button',
-            { type: 'button', className: 'btn btn-outline', onClick: openContingentPicker },
-            myContingent ? `${myContingent.universityName} (${myContingent.state})` : s.not_selected,
-          ),
         ),
       ),
     ),
